@@ -41,7 +41,7 @@ Follow the page for the project's framework, not the shadcn default: https://con
 ```json
 {
   "$schema": "https://ui.shadcn.com/schema.json",
-  "style": "base-nova",
+  "style": "ui-sdk-nova",
   "tsx": true,
   "rsc": true,
   "tailwind": { "config": "", "css": "", "baseColor": "neutral" },

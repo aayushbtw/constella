@@ -10,7 +10,7 @@ Paste this prompt into your coding agent to adapt the installation steps to your
 ```text
 Set up Constella components from https://constella.aayush.cv in this Next.js app by following https://constella.aayush.cv/docs/installation/next. The components install through the shadcn CLI and use StyleX instead of Tailwind.
 
-1. In components.json, add "registries": { "@constella": "https://constella.aayush.cv/r/{name}.json" }. If components.json does not exist, create it with "style": "base-nova", "tsx": true, "rsc": true, empty "tailwind" fields ("config": "", "css": "", "baseColor": "neutral"), and aliases for components, ui, lib, utils, and hooks under "@/". Do not run shadcn init because it configures Tailwind.
+1. In components.json, add "registries": { "@constella": "https://constella.aayush.cv/r/{name}.json" }. If components.json does not exist, create it with "style": "ui-sdk-nova", "tsx": true, "rsc": true, empty "tailwind" fields ("config": "", "css": "", "baseColor": "neutral"), and aliases for components, ui, lib, utils, and hooks under "@/". Do not run shadcn init because it configures Tailwind.
 2. Run npx shadcn@latest add @constella/button.
 3. Install @stylexjs/babel-plugin, @stylexjs/postcss-plugin, and autoprefixer as dev dependencies. Create babel.config.js with the next/babel preset and @stylexjs/babel-plugin using aliases that match the "@/*" path in tsconfig.json. Create postcss.config.js with @stylexjs/postcss-plugin reusing those Babel plugins and an include glob covering the app source files.
 4. At the top of app/globals.css (or src/app/globals.css), add @layer ui-sdk; followed by a relative @import of lib/constella/base.css (for example, "../lib/constella/base.css"). End the file with @stylex;.
@@ -27,7 +27,7 @@ Add `registries` to your `components.json` file. If the file does not exist, cre
 ```json
 {
   "$schema": "https://ui.shadcn.com/schema.json",
-  "style": "base-nova",
+  "style": "ui-sdk-nova",
   "tsx": true,
   "rsc": true,
   "tailwind": { "config": "", "css": "", "baseColor": "neutral" },

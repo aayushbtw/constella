@@ -292,6 +292,7 @@ Every part above was ported with no worked examples to copy. ui-sdk's repo has t
 | `apps/docs/app/sink/tiles/*.tsx` | The kitchen sink: parts composed into real screens (records, studio, motion, collections, pickers, overlays, forms) |
 | `examples/behaviors/react/` | Core behaviors: virtualizer, stick-to-bottom, grid focus, roving focus, announce, presence, undo stack |
 | `examples/experiments/react/` | Larger builds: chat, data grid, spreadsheet, week calendar, kanban |
+| `https://ui.shadcn.com/r/styles/ui-sdk-nova/<name>.json` | Each part composed in shadcn's style. Where it differs from ours, see the [Port cost](ARCHITECTURE.md#port-cost) row on shadcn |
 
 **How to review one.** Read our wrapper, its demos and its docs page against the reference. Look for:
 

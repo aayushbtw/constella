@@ -10,7 +10,7 @@ Paste this prompt into your coding agent to adapt the installation steps to your
 ```text
 Set up Constella components from https://constella.aayush.cv in this TanStack Start app by following https://constella.aayush.cv/docs/installation/tanstack-start. The components install through the shadcn CLI and use StyleX instead of Tailwind.
 
-1. In components.json, add "registries": { "@constella": "https://constella.aayush.cv/r/{name}.json" }. If components.json does not exist, create it with "style": "base-nova", "tsx": true, "rsc": false, empty "tailwind" fields ("config": "", "css": "", "baseColor": "neutral"), and aliases for components, ui, lib, utils, and hooks under "@/". Do not run shadcn init because it configures Tailwind.
+1. In components.json, add "registries": { "@constella": "https://constella.aayush.cv/r/{name}.json" }. If components.json does not exist, create it with "style": "ui-sdk-nova", "tsx": true, "rsc": false, empty "tailwind" fields ("config": "", "css": "", "baseColor": "neutral"), and aliases for components, ui, lib, utils, and hooks under "@/". Do not run shadcn init because it configures Tailwind.
 2. Run npx shadcn@latest add @constella/button.
 3. Install @stylexjs/unplugin as a dev dependency and add @stylexjs/unplugin/vite before the other plugins in vite.config.ts. Configure aliases matching the "@/*" path in tsconfig.json, set cssInjectionTarget to match the stylesheet linked by the root route, and set enableDebugDataProp to false.
 4. In development, render <link href="/virtual:stylex.css" rel="stylesheet" /> in the root route <head> and call import("virtual:stylex:runtime") inside a useEffect hook.
@@ -28,7 +28,7 @@ Add `registries` to your `components.json` file. If the file does not exist, cre
 ```json
 {
   "$schema": "https://ui.shadcn.com/schema.json",
-  "style": "base-nova",
+  "style": "ui-sdk-nova",
   "tsx": true,
   "rsc": false,
   "tailwind": { "config": "", "css": "", "baseColor": "neutral" },
