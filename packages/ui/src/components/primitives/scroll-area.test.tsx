@@ -91,8 +91,7 @@ test("a code block's pre is the viewport, its ref reaches it, and its root sits 
   expect(orientations(container)).toEqual(["horizontal"]);
 });
 
-// ui-sdk 0.1.0-beta.13 counts overflow in whole pixels, so Chromium makes a viewport with sub-pixel overflow a Tab stop; flip this once ui-sdk gives it `tabindex="-1"`.
-test("a viewport with sub-pixel overflow gets no tabindex", async () => {
+test("a viewport with sub-pixel overflow is not a tab stop", async () => {
   onTestFinished(() => {
     vi.restoreAllMocks();
   });
@@ -106,14 +105,9 @@ test("a viewport with sub-pixel overflow gets no tabindex", async () => {
   );
   expect(pre.current?.tagName).toBe("PRE");
 
-  await expect(
-    waitFor(
-      () => {
-        expect(pre.current?.hasAttribute("tabindex")).toBe(true);
-      },
-      { timeout: 200 }
-    )
-  ).rejects.toThrow();
+  await waitFor(() => {
+    expect(pre.current?.getAttribute("tabindex")).toBe("-1");
+  });
 });
 
 function SuggestionRow() {

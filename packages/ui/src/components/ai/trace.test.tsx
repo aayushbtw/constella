@@ -43,7 +43,12 @@ const agent = createAgent();
 const entries = () =>
   agent
     .snapshot()
-    .filter((entry) => entry.offPage !== true && entry.component !== "more");
+    .filter(
+      (entry) =>
+        entry.offPage !== true &&
+        entry.component !== "more" &&
+        entry.component !== "closed"
+    );
 
 function Run() {
   return (

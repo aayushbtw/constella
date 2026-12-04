@@ -230,11 +230,11 @@ test("an agent finds the parent and each child by its label and checks them", as
   expect(
     entries.map((entry) => [entry.component, entry.label, entry.actions])
   ).toEqual([
+    ["checkbox", "Fruits", ["setValue", "setAll"]],
     ["checkbox", "All fruits", ["setChecked"]],
     ["checkbox", "Pick apples", ["setChecked"]],
     ["checkbox", "Pick oranges", ["setChecked"]],
     ["checkbox", "Pick pears", ["setChecked"]],
-    ["checkbox", "Fruits", ["setValue", "setAll"]],
   ]);
 
   const group = await agent.act({

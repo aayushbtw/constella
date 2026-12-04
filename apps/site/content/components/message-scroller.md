@@ -59,17 +59,7 @@ MessageScrollerProvider
 
 ## Older Messages
 
-Call `prepend` from `useMessageScroller` right before adding older messages above, so the message in view stays where it is. At the end, the thread stays at the end.
-
-```tsx
-const { prepend } = useMessageScroller();
-
-async function loadOlder() {
-  const older = await fetchOlderTurns();
-  prepend();
-  setTurns((turns) => [...older, ...turns]);
-}
-```
+Older messages added above keep the message in view where it is, with nothing to call, as long as `MessageScrollerContent` is the viewport's only child. At the end, the thread stays at the end.
 
 ## Agent
 
@@ -99,7 +89,7 @@ Each `MessageScrollerItem` is a row, so a reply's actions carry its opening word
 | `MessageScrollerContent` | An `ol` that announces each new turn (`aria-live="polite"`); **hold only `MessageScrollerItem`s in it**, since a list takes no other children |
 | `MessageScrollerItem` | An `li`; `messageId`, for `scrollToMessage`; `scrollAnchor` |
 | `MessageScrollerButton` | A pill that rises in while there's more below; named "Scroll to end" unless given `aria-label` |
-| `useMessageScroller` | `scrollToEnd`, `scrollToStart`, `scrollToMessage(messageId)`, each taking `{ behavior }`; `prepend()` |
+| `useMessageScroller` | `scrollToEnd`, `scrollToStart`, `scrollToMessage(messageId)`, each taking `{ behavior }` |
 | `useMessageScrollerState` | `following`, `atBottom`, `unseen` |
 
 | Attribute | On | Present while |

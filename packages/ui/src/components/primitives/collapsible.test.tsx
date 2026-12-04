@@ -100,7 +100,12 @@ test("an agent finds each collapsible by its trigger and opens it", async () => 
 
   const entries = agent
     .snapshot()
-    .filter((entry) => entry.offPage !== true && entry.component !== "more");
+    .filter(
+      (entry) =>
+        entry.offPage !== true &&
+        entry.component !== "more" &&
+        entry.component !== "closed"
+    );
   for (const entry of entries) {
     expect(
       entry.label,

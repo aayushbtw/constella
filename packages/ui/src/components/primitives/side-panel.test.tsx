@@ -166,7 +166,7 @@ test("Escape closes it while focus is in it", async () => {
   });
 });
 
-test("Escape with focus on the page leaves it open, as ui-sdk documents for a non-modal dialog", async () => {
+test("Escape with focus on the page leaves it open and the key unhandled, as ui-sdk documents for a non-modal dialog", async () => {
   render(<Activity />);
   await openRow();
   const other = row("Changed model");
@@ -179,7 +179,7 @@ test("Escape with focus on the page leaves it open, as ui-sdk documents for a no
   other.dispatchEvent(escape);
 
   expect(screen.getByRole("dialog")).toBeTruthy();
-  expect(escape.defaultPrevented).toBe(true);
+  expect(escape.defaultPrevented).toBe(false);
 });
 
 test("kept mounted, the closed panel is named, and an agent opens a row by its words", async () => {

@@ -70,8 +70,8 @@ test("an agent finds every textarea by its label and fills it", async () => {
   ).toEqual([
     ["textarea", "Feedback", undefined],
     ["textarea", "Reply", undefined],
-    ["textarea", "Review", undefined],
     ["field", "Review", ["Write at least 20 characters."]],
+    ["textarea", "Review", undefined],
     ["textarea", "Message", undefined],
   ]);
 

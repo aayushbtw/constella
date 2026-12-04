@@ -245,11 +245,11 @@ test("an agent answers each question, skips one and submits the form data", asyn
       .filter((entry) => entry.component === "checkbox")
       .map((entry) => [entry.label, entry.actions])
   ).toEqual([
+    ["What should every progress update include?", ["setValue", "setAll"]],
     ["Progress", ["setChecked"]],
     ["Decisions", ["setChecked"]],
     ["Risks", ["setChecked"]],
     ["Next step", ["setChecked"]],
-    ["What should every progress update include?", ["setValue", "setAll"]],
   ]);
 
   const back = await agent.act({

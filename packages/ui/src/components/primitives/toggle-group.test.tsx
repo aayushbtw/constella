@@ -158,11 +158,11 @@ test("an agent finds the group and every toggle by name and presses one", async 
     .filter((entry) => entry.offPage !== true && entry.component !== "more")
     .map((entry) => entry.label);
   expect(labels).toEqual([
+    "Formatting",
     "Bold",
     "Italic",
     "Underline",
     "Strike",
-    "Formatting",
   ]);
 
   const result = await agent.act({

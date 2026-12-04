@@ -87,7 +87,12 @@ test("an agent finds the tabs by the list's name and picks one", async () => {
   render(<Ranges />);
   const entries = agent
     .snapshot()
-    .filter((entry) => entry.offPage !== true && entry.component !== "more");
+    .filter(
+      (entry) =>
+        entry.offPage !== true &&
+        entry.component !== "more" &&
+        entry.component !== "closed"
+    );
   expect(entries.map((entry) => entry.label)).toEqual(["Range"]);
 
   const result = await agent.act({

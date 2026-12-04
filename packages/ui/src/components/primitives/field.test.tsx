@@ -165,8 +165,8 @@ test("an agent finds every control in the set by its label", () => {
   ).toEqual([
     ["input", "Card Number", undefined],
     ["input", "Email", undefined],
-    ["textarea", "Comments", undefined],
     ["field", "Comments", ["Too short."]],
+    ["textarea", "Comments", undefined],
     ["checkbox", "Accept terms", undefined],
     ["switch", expect.stringContaining("Mentions"), undefined],
   ]);

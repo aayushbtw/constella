@@ -619,7 +619,11 @@ test("an agent pages through the rows and changes how many show", async () => {
     page: 1,
   });
 
-  await run({ action: "previous", ref: "Pagination" });
+  const atFirst = await agent.act({
+    steps: [{ action: "previous", ref: "Pagination" }],
+  });
+  expect(atFirst.ok).toBe(false);
+  expect(atFirst.error?.message).toContain("changed nothing");
   expect(shown("1–10 of 25")).toBeTruthy();
 
   await run({ action: "next", ref: "Pagination" });
@@ -634,7 +638,11 @@ test("an agent pages through the rows and changes how many show", async () => {
   expect(shown("21–25 of 25")).toBeTruthy();
   await heard("21–25 of 25");
 
-  await run({ action: "next", ref: "Pagination" });
+  const atLast = await agent.act({
+    steps: [{ action: "next", ref: "Pagination" }],
+  });
+  expect(atLast.ok).toBe(false);
+  expect(atLast.error?.message).toContain("changed nothing");
   expect(shown("21–25 of 25")).toBeTruthy();
 });
 

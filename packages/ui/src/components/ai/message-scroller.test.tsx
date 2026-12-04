@@ -100,6 +100,18 @@ beforeEach(() => {
       return new DOMRect(0, 0, 300, viewportHeight);
     }
   );
+  vi.spyOn(Element.prototype, "getClientRects").mockImplementation(
+    function rects(this: Element): DOMRectList {
+      const list =
+        this instanceof HTMLElement &&
+        this.dataset.slot === "message-scroller-item"
+          ? [this.getBoundingClientRect()]
+          : [];
+      return Object.assign(list, {
+        item: (index: number) => list[index] ?? null,
+      });
+    }
+  );
   onTestFinished(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
@@ -157,7 +169,7 @@ function Controls({
   onAsk: () => void;
   onLoadOlder: () => void;
 }) {
-  const { prepend, scrollToMessage, scrollToStart } = useMessageScroller();
+  const { scrollToMessage, scrollToStart } = useMessageScroller();
   const { following } = useMessageScrollerState();
   return (
     <>
@@ -165,13 +177,7 @@ function Controls({
       <button onClick={onAsk} type="button">
         Ask
       </button>
-      <button
-        onClick={() => {
-          prepend();
-          onLoadOlder();
-        }}
-        type="button"
-      >
+      <button onClick={onLoadOlder} type="button">
         Load older
       </button>
       <button
@@ -318,7 +324,7 @@ test("scrollToMessage brings a registered message to the top, and scrollToStart 
   expect(following()).toBe("false");
 });
 
-test("prepend before older messages load above keeps the message in view where it was", () => {
+test("older messages loaded above keep the message in view where it was", () => {
   render(<Thread defaultScrollPosition="start" />);
   stubScroller(1000);
   expect(layout.top).toBe(0);
@@ -347,7 +353,7 @@ test("the viewport is a tab stop only while it overflows and holds no control", 
     </MessageScrollerProvider>
   );
   const conversation = screen.getByRole("region", { name: "Conversation" });
-  expect(conversation.hasAttribute("tabindex")).toBe(false);
+  expect(conversation.getAttribute("tabindex")).toBe("-1");
 
   stubScroller(1000);
   await waitFor(() => {

@@ -173,9 +173,6 @@ function createMessageScroller(position: MessageScrollerPosition) {
       content?.focus({ preventScroll: true });
     },
     actions: {
-      prepend: () => {
-        stick.prepend();
-      },
       scrollToEnd: (options?: MessageScrollerScrollOptions) => {
         stick.scrollToBottom(options);
       },

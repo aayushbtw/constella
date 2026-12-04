@@ -145,8 +145,8 @@ test("an agent sees the trigger around an avatar by name, and the avatar only as
       label,
     }))
   ).toEqual([
-    { actions: 0, component: "avatar", label: "Ada Lovelace" },
     { actions: 2, component: "popover", label: "Account" },
+    { actions: 0, component: "avatar", label: "Ada Lovelace" },
     { actions: 2, component: "popover", label: "Sort" },
   ]);
 });
