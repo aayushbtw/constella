@@ -311,6 +311,6 @@ Constella's AI and TanStack components are tested against the ui-sdk agent bridg
 | [Trace](/docs/components/trace#agent) | A step without a trigger is listed with no name. |
 | [Markdown](/docs/components/markdown#agent) | Two code blocks in the same language share a copy button name, so clicking by name fails. |
 | [Message](/docs/components/message#agent) | Actions on a standalone Message (outside a Message Scroller) or on two replies starting with the same words share a name and must be clicked by ref. |
-| [Prompt Input](/docs/components/prompt-input#agent) | Agents cannot insert a slash command. In ui-sdk beta.17, `insert` replaces the query with raw text. |
+| [Prompt Input](/docs/components/prompt-input#agent) | Agents cannot insert a slash command. In ui-sdk beta.24, `insert` replaces the query with raw text. |
 | Scroll Area in [Data Table](/docs/components/data-table#agent), [Markdown](/docs/components/markdown#agent), and [Suggestions](/docs/components/suggestions#agent) | Some scroll areas are listed with no name and no actions. |
 | [Citation](/docs/components/citation#agent) | Calling `setOpen` on a card shared by multiple pills opens it empty because no pill selected its sources. |
