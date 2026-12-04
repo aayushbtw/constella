@@ -33,7 +33,7 @@ type SegmentedControlProps<Value extends string = string> = Styled<
 const vertical = ":is([data-orientation='vertical'])";
 
 const pickedBeforePillPlaced =
-  ":is([data-checked]):not([data-slot='segmented-control-indicator'][style*='--segmented-control-indicator-width'] ~ *)";
+  ":is([data-checked]):not([data-slot='segmented-control-indicator'][data-visible] ~ *)";
 
 const pickedByKeyboard =
   ":is([data-slot='segmented-control']:has(:focus-visible) > *)";

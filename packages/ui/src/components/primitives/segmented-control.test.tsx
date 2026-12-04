@@ -63,14 +63,13 @@ test("the pill renders first, before the items, so the fallback fill can find it
   expect(radio("Week").dataset.slot).toBe("segmented-control-item");
 });
 
-test("placed without sliding: the pill carries the width the fallback fill reads, with no direction yet", async () => {
+test("placed without sliding: the pill is marked visible, which the fallback fill reads, with no direction yet", async () => {
   render(<Ranges defaultValue="week" />);
+  expect(indicator()?.dataset.visible).toBeUndefined();
   await act(async () => {
     await Promise.resolve();
   });
-  expect(
-    indicator()?.style.getPropertyValue("--segmented-control-indicator-width")
-  ).not.toBe("");
+  expect(indicator()?.dataset.visible).toBe("");
   expect(indicator()?.dataset.activationDirection).toBe("none");
 });
 
