@@ -6,17 +6,19 @@
  *
  * ```ts
  * negotiate(GET("/docs", { Accept: "text/markdown" }), origins)          // → app("/docs/index.md"), Vary: Accept
- * negotiate(GET("/docs", { Accept: "*\/*" }), origins)                   // → assets("/docs") then app("/docs"), Vary: Accept
+ * negotiate(GET("//evil.com/docs", { Accept: "text/markdown" }), origins) // → app at the request's origin, path "//evil.com/docs/index.md"
+ * negotiate(GET("/docs", { Accept: "*\/*" }), origins)                  // → assets("/docs") then app("/docs"), Vary: Accept
  * negotiate(GET("/r/button.json", { Accept: "text/markdown" }), origins) // → assets then app, no added Vary unless 404
  * negotiate(POST("/docs", { Accept: "text/markdown" }), origins)         // → app("/docs") directly, unchanged
  * ```
  *
  * `negotiate` sits in front of every site request. It looks simple until a
  * client sends `Accept: text/markdown; q = 0.2, text/html; q=0.5`, an upstream
- * `/index.md` route returns `500` or `301` or uppercase `TEXT/MARKDOWN`, or a
- * response already carries `Vary: Accept`. Each of those silently serves the
- * wrong representation, turns an outage or redirect into a `404`, or duplicates
- * `Vary` tokens.
+ * `/index.md` route returns `500` or `301` or uppercase `TEXT/MARKDOWN`, a
+ * response already carries `Vary: Accept`, or the path starts with `//`, which
+ * URL resolution reads as a new host. Each of those silently serves the wrong
+ * representation, turns an outage or redirect into a `404`, duplicates `Vary`
+ * tokens, or answers with another page's Markdown.
  *
  * Four moving parts govern every request: page-versus-asset classification (a
  * pathname whose last segment has no dot is a page), `Accept` quality
@@ -31,14 +33,17 @@
  * - Markdown preference on page requests: for every `GET` or `HEAD` request to
  *   a page URL whose `Accept` header asks for `text/markdown` with a positive
  *   quality at least as high as HTML, `negotiate` fetches `<pathname without
- *   trailing slash>/index.md` from `app` and serves a `text/markdown` response
+ *   trailing slash>/index.md` from `app` at the request's own origin, even
+ *   when the pathname repeats slashes, and serves a `text/markdown` response
  *   (case-insensitively) or preserves non-`404` upstream errors and redirects
  *   with `Vary: Accept`, returning a `404` Markdown not-found response with
  *   `Vary: Accept` only when no Markdown route matched.
  *   Authority: `apps/site/content/docs/agents.md:35`, `src/lib/negotiation.ts:25,59`,
  *   and decision by Aayush (GitHub aayushbtw), 2026-12-07: preserve upstream
  *   non-404 errors/redirects, honor spaces around `q=`, and match `text/markdown`
- *   case-insensitively.
+ *   case-insensitively. Maintainer decision 2026-12-07 (autopilot follow-up of
+ *   PR 172): the Markdown request keeps the request's origin and asks for the
+ *   request's own path plus `/index.md`.
  * - Assets-first fallback and `Vary: Accept`: for every `GET` or `HEAD` request
  *   that targets a non-page URL or does not prefer Markdown, `negotiate` calls
  *   `assets` first, falls back to `app` if and only if `assets` returns `404`,
@@ -61,11 +66,12 @@
  *   to a `Response` without throwing.
  *   Authority: `src/server.ts:11-13`.
  *
- * The pure model computes expected origin calls, status, content type, and
- * `Vary` tokens directly from the resolved plan. Constructed histories force
- * every boundary (spaces around `q=`, uppercase `TEXT/MARKDOWN`, upstream `500`
- * and `301` on `/index.md`, existing `Vary: Accept` and `Vary: *`, root `/`,
- * asset fallback, and non-`GET`/`HEAD` pass-through).
+ * The pure model computes expected origin calls (fetcher, URL origin and
+ * pathname), status, content type, and `Vary` tokens directly from the
+ * resolved plan. Constructed histories force every boundary (spaces around
+ * `q=`, uppercase `TEXT/MARKDOWN`, upstream `500` and `301` on `/index.md`,
+ * existing `Vary: Accept` and `Vary: *`, root `/`, a leading `//`, a repeated
+ * inner slash, asset fallback, and non-`GET`/`HEAD` pass-through).
  *
  * Limits: duplicate media types in `Accept` are deduplicated in the grammar;
  * `HEAD` 404 body stripping, query-string preservation on `/index.md` rewrites,
@@ -113,6 +119,8 @@ interface AcceptRangeSpec {
 
 interface NegotiationHistory {
   readonly method: HttpMethod;
+  readonly leadingSlashes: 1 | 2 | 3;
+  readonly innerSlashes: 1 | 2;
   readonly segments: ReadonlyArray<string>;
   readonly trailingSlash: boolean;
   readonly extension: Extension;
@@ -138,8 +146,14 @@ interface ResolvedPlan {
   readonly appVary: VaryPreset;
 }
 
+interface UpstreamCall {
+  readonly origin: "app" | "assets";
+  readonly urlOrigin: string;
+  readonly pathname: string;
+}
+
 interface ExpectedOutcome {
-  readonly calls: ReadonlyArray<{ origin: "app" | "assets"; pathname: string }>;
+  readonly calls: ReadonlyArray<UpstreamCall>;
   readonly status: number;
   readonly contentTypePrefix: string | null;
   readonly location: string | null;
@@ -148,7 +162,7 @@ interface ExpectedOutcome {
 }
 
 interface ObservedOutcome {
-  readonly calls: ReadonlyArray<{ origin: "app" | "assets"; pathname: string }>;
+  readonly calls: ReadonlyArray<UpstreamCall>;
   readonly status: number;
   readonly contentTypePrefix: string | null;
   readonly location: string | null;
@@ -194,6 +208,8 @@ const varyPresetArb = fc.constantFrom<VaryPreset>(
 
 const historyArb: fc.Arbitrary<NegotiationHistory> = fc.record({
   method: fc.constantFrom<HttpMethod>("GET", "HEAD", "POST", "PUT", "DELETE"),
+  leadingSlashes: fc.constantFrom<1 | 2 | 3>(1, 2, 3),
+  innerSlashes: fc.constantFrom<1 | 2>(1, 2),
   segments: fc.array(segmentArb, { minLength: 0, maxLength: 3 }),
   trailingSlash: fc.boolean(),
   extension: fc.constantFrom<Extension>("", ".json", ".md", ".css"),
@@ -242,11 +258,13 @@ function deduplicateRanges(
 }
 
 function resolvePlan(history: NegotiationHistory): ResolvedPlan {
+  const lead = "/".repeat(history.leadingSlashes);
   let pathname: string;
   if (history.segments.length === 0) {
-    pathname = history.extension === "" ? "/" : `/index${history.extension}`;
+    pathname =
+      history.extension === "" ? lead : `${lead}index${history.extension}`;
   } else {
-    const base = `/${history.segments.join("/")}`;
+    const base = `${lead}${history.segments.join("/".repeat(history.innerSlashes))}`;
     if (history.extension !== "") {
       pathname = `${base}${history.extension}`;
     } else {
@@ -309,7 +327,7 @@ function modelNegotiate(plan: ResolvedPlan): ExpectedOutcome {
   if (plan.method !== "GET" && plan.method !== "HEAD") {
     const hasBody = plan.appPageStatus !== 204 && plan.appPageStatus !== 304;
     return {
-      calls: [{ origin: "app", pathname: plan.pathname }],
+      calls: [{ origin: "app", urlOrigin: ORIGIN, pathname: plan.pathname }],
       status: plan.appPageStatus,
       contentTypePrefix: hasBody ? "text/html" : null,
       location: null,
@@ -321,8 +339,11 @@ function modelNegotiate(plan: ResolvedPlan): ExpectedOutcome {
   const wantsMarkdown = modelPrefersMarkdown(plan);
 
   if (plan.isPage && wantsMarkdown) {
+    // Same origin as the request, even when the pathname starts with `//`.
     const mdPath = `${plan.pathname.replace(/\/$/u, "")}/index.md`;
-    const calls = [{ origin: "app" as const, pathname: mdPath }];
+    const calls = [
+      { origin: "app" as const, urlOrigin: ORIGIN, pathname: mdPath },
+    ];
 
     switch (plan.appMarkdownOutcome) {
       case "md-lower":
@@ -370,7 +391,7 @@ function modelNegotiate(plan: ResolvedPlan): ExpectedOutcome {
   if (plan.assetStatus !== 404) {
     const hasBody = plan.assetStatus !== 304;
     return {
-      calls: [{ origin: "assets", pathname: plan.pathname }],
+      calls: [{ origin: "assets", urlOrigin: ORIGIN, pathname: plan.pathname }],
       status: plan.assetStatus,
       contentTypePrefix: hasBody ? "application/octet-stream" : null,
       location: null,
@@ -382,8 +403,8 @@ function modelNegotiate(plan: ResolvedPlan): ExpectedOutcome {
   }
 
   const calls = [
-    { origin: "assets" as const, pathname: plan.pathname },
-    { origin: "app" as const, pathname: plan.pathname },
+    { origin: "assets" as const, urlOrigin: ORIGIN, pathname: plan.pathname },
+    { origin: "app" as const, urlOrigin: ORIGIN, pathname: plan.pathname },
   ];
 
   if (wantsMarkdown && plan.appPageStatus === 404) {
@@ -411,11 +432,16 @@ function modelNegotiate(plan: ResolvedPlan): ExpectedOutcome {
 }
 
 function makeFakeOrigins(plan: ResolvedPlan) {
-  const calls: Array<{ origin: "app" | "assets"; pathname: string }> = [];
+  const calls: UpstreamCall[] = [];
 
   const assets = {
     fetch(req: Request): Response {
-      calls.push({ origin: "assets", pathname: new URL(req.url).pathname });
+      const url = new URL(req.url);
+      calls.push({
+        origin: "assets",
+        urlOrigin: url.origin,
+        pathname: url.pathname,
+      });
       const headers = new Headers();
       if (plan.assetVary !== "") headers.set("Vary", plan.assetVary);
       if (plan.assetStatus === 304) {
@@ -431,8 +457,8 @@ function makeFakeOrigins(plan: ResolvedPlan) {
 
   const app = {
     fetch(req: Request): Response {
-      const pathname = new URL(req.url).pathname;
-      calls.push({ origin: "app", pathname });
+      const { origin: urlOrigin, pathname } = new URL(req.url);
+      calls.push({ origin: "app", urlOrigin, pathname });
       const headers = new Headers();
       if (plan.appVary !== "") headers.set("Vary", plan.appVary);
 
@@ -529,9 +555,9 @@ oracleProperty({
   owns: ["src/lib/negotiation.ts#negotiate"],
   law: {
     statement:
-      "For every GET or HEAD request to a page URL whose Accept header asks for text/markdown with a positive quality at least as high as HTML, negotiate fetches <pathname without trailing slash>/index.md from app, serves text/markdown case-insensitively or preserves non-404 upstream errors/redirects with Vary: Accept, and returns a 404 Markdown not-found response only when no Markdown route matched.",
+      "For every GET or HEAD request to a page URL whose Accept header asks for text/markdown with a positive quality at least as high as HTML, negotiate fetches <pathname without trailing slash>/index.md from app at the request's own origin, even when the pathname repeats slashes, serves text/markdown case-insensitively or preserves non-404 upstream errors/redirects with Vary: Accept, and returns a 404 Markdown not-found response only when no Markdown route matched.",
     authority:
-      "apps/site/content/docs/agents.md:35, src/lib/negotiation.ts:25,59; Decision by Aayush (GitHub aayushbtw), 2026-12-07: preserve upstream 5xx/3xx on /index.md, honor spaces around q=, and match text/markdown case-insensitively.",
+      "apps/site/content/docs/agents.md:35, src/lib/negotiation.ts:25,59; Decision by Aayush (GitHub aayushbtw), 2026-12-07: preserve upstream 5xx/3xx on /index.md, honor spaces around q=, and match text/markdown case-insensitively. Maintainer decision 2026-12-07 (autopilot follow-up of PR 172): the Markdown request keeps the request's origin and asks for the request's own path plus /index.md.",
     limits:
       "Duplicate media types in Accept are deduplicated; HEAD 404 body stripping, query-string preservation on /index.md, and malformed q= values are outside this law.",
   },
@@ -547,12 +573,61 @@ oracleProperty({
       "md-q-spaces-rejected",
       "md-not-found-fallback",
       "md-root-page",
+      "md-leading-double-slash",
+      "md-inner-double-slash",
       "md-tie-with-html",
       "text-wildcard-beats-md",
       "any-wildcard-beats-md",
     ],
     measured: ["html-served"],
     constructed: [
+      {
+        name: "md-leading-double-slash",
+        enters: ["md-served", "md-leading-double-slash"],
+        build: (base): NegotiationHistory => ({
+          ...base,
+          method: "GET",
+          leadingSlashes: 2,
+          segments: ["docs", "button"],
+          trailingSlash: true,
+          extension: "",
+          acceptPresent: true,
+          acceptRanges: [
+            {
+              type: "text/markdown",
+              qTenths: null,
+              spaceAroundEq: false,
+              extraParam: false,
+              upperCase: false,
+            },
+          ],
+          appMarkdownOutcome: "md-lower",
+        }),
+      },
+      {
+        name: "md-inner-double-slash",
+        enters: ["md-served", "md-inner-double-slash"],
+        build: (base): NegotiationHistory => ({
+          ...base,
+          method: "GET",
+          leadingSlashes: 1,
+          innerSlashes: 2,
+          segments: ["docs", "button"],
+          trailingSlash: true,
+          extension: "",
+          acceptPresent: true,
+          acceptRanges: [
+            {
+              type: "text/markdown",
+              qTenths: null,
+              spaceAroundEq: false,
+              extraParam: false,
+              upperCase: false,
+            },
+          ],
+          appMarkdownOutcome: "md-lower",
+        }),
+      },
       {
         name: "md-page-served",
         enters: ["md-served"],
@@ -699,6 +774,7 @@ oracleProperty({
         build: (base): NegotiationHistory => ({
           ...base,
           method: "GET",
+          leadingSlashes: 1,
           segments: [],
           trailingSlash: false,
           extension: "",
@@ -833,6 +909,12 @@ oracleProperty({
         states.push("md-not-found-fallback");
       }
       if (plan.pathname === "/") states.push("md-root-page");
+      if (plan.pathname.startsWith("//")) {
+        states.push("md-leading-double-slash");
+      }
+      if (/[^/]\/\/+[^/]/u.test(plan.pathname)) {
+        states.push("md-inner-double-slash");
+      }
       if (mdQ > 0 && mdQ === htmlQ) states.push("md-tie-with-html");
     } else if (plan.isPage && !prefersMd) {
       if (
@@ -941,6 +1023,26 @@ oracleProperty({
             ? { ...o, value: { ...(o.value as ObservedOutcome), status: 404 } }
             : o
         ),
+    },
+    {
+      name: "wrong-origin-rejected",
+      law: "markdown preference",
+      history: { constructed: "md-leading-double-slash" },
+      corrupt: (trace) =>
+        trace.map((o) => {
+          if (o.checkpoint !== "outcome") return o;
+          const outcome = o.value as ObservedOutcome;
+          return {
+            ...o,
+            value: {
+              ...outcome,
+              calls: outcome.calls.map((call) => ({
+                ...call,
+                urlOrigin: "https://docs",
+              })),
+            },
+          };
+        }),
     },
   ],
 });
