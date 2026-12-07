@@ -102,20 +102,6 @@ NavigationMenu
 
 Each item holds a trigger and its panel, or a single link. A link in a panel is a row; a link at the top level looks like a trigger. Give each panel's list its own width; the panel takes that size.
 
-## Router Link
-
-Pass your router's link as `render`. Set `current` on the link for the page being read.
-
-```tsx
-import { Link } from "@tanstack/react-router";
-
-<NavigationMenuItem>
-  <NavigationMenuLink current render={<Link to="/docs" />}>
-    Docs
-  </NavigationMenuLink>
-</NavigationMenuItem>;
-```
-
 ## Navigation Menu Indicator
 
 Put a `NavigationMenuIndicator` after the list to draw a line under the open trigger, or under the `current` link while every panel is closed.
@@ -137,6 +123,20 @@ Put a `NavigationMenuIndicator` after the list to draw a line under the open tri
   </NavigationMenuList>
   <NavigationMenuIndicator />
 </NavigationMenu>
+```
+
+## Router Link
+
+Pass your router's link as `render`. Set `current` on the link for the page being read.
+
+```tsx
+import { Link } from "@tanstack/react-router";
+
+<NavigationMenuItem>
+  <NavigationMenuLink current render={<Link to="/docs" />}>
+    Docs
+  </NavigationMenuLink>
+</NavigationMenuItem>;
 ```
 
 ## RTL

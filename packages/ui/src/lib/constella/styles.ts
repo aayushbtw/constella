@@ -181,8 +181,8 @@ const typeStyles = stylex.create({
   },
 });
 
-// ui-sdk sets `data-open` on a collapsible's trigger too, and gives a hover card or combobox
-// trigger no `aria-haspopup`. StyleX compiles an imported selector key to a descendant
+// ui-sdk sets `data-open` on a collapsible's trigger too, and gives a hover card, combobox or
+// navigation menu trigger no `aria-haspopup`. StyleX compiles an imported selector key to a descendant
 // selector, so button.tsx and prompt-input.tsx repeat this one.
 const popupOpen =
   ":where([aria-haspopup], [data-slot='hover-card-trigger'], [data-slot='combobox-trigger'], [data-slot='navigation-menu-trigger'])[data-open]";

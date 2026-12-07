@@ -143,6 +143,13 @@ const styles = stylex.create({
     transitionTimingFunction: easings.crossfade,
     width: "max-content",
   },
+  nestedContent: {
+    maxHeight: "var(--available-height)",
+    overflowY: "auto",
+    paddingBlock: space.xxs,
+    paddingInline: space.xxs,
+    width: "max-content",
+  },
   link: {
     alignItems: { default: "stretch", ":is([data-has-icon])": "center" },
     backgroundColor: {
@@ -175,33 +182,44 @@ const styles = stylex.create({
   // ui-sdk measures `--active-item-left` from the physical left, so the line anchors there too.
   indicator: {
     backgroundColor: colors.accentSolid,
-    borderStartStartRadius: radii.full,
-    borderStartEndRadius: radii.full,
-    borderEndStartRadius: radii.full,
-    borderEndEndRadius: radii.full,
-    height: strokes.indicator,
+    height: {
+      default: strokes.indicator,
+      [vertical]: "var(--active-item-height)",
+    },
     left: 0,
     opacity: { default: 0, ":is([data-visible])": 1 },
     pointerEvents: "none",
     position: "absolute",
-    top: `calc(var(--active-item-top) + var(--active-item-height) - ${strokes.indicator})`,
-    transform: "translateX(var(--active-item-left))",
+    top: {
+      default: `calc(var(--active-item-top) + var(--active-item-height) - ${strokes.indicator})`,
+      [vertical]: 0,
+    },
+    transform: {
+      default: "translateX(var(--active-item-left))",
+      [vertical]: {
+        default: "translate(var(--active-item-left), var(--active-item-top))",
+        [rtl]: `translate(calc(var(--active-item-left) + var(--active-item-width) - ${strokes.indicator}), var(--active-item-top))`,
+      },
+    },
     transitionDuration: {
       default: durations.hover,
       ":is([data-moving])": {
-        default: `${durations.hover}, ${durations.move}, ${durations.move}`,
+        default: `${durations.hover}, ${durations.move}, ${durations.move}, ${durations.move}`,
         [media.reducedMotion]: durations.hover,
       },
     },
     transitionProperty: {
       default: "opacity",
       ":is([data-moving])": {
-        default: "opacity, transform, width",
+        default: "opacity, transform, width, height",
         [media.reducedMotion]: "opacity",
       },
     },
     transitionTimingFunction: easings.inOut,
-    width: "var(--active-item-width)",
+    width: {
+      default: "var(--active-item-width)",
+      [vertical]: strokes.indicator,
+    },
   },
 });
 
@@ -222,6 +240,8 @@ const moveFor = Number.parseFloat(durations.move);
 const Motion = createContext({ moving: false, skip: false });
 
 const InPanel = createContext(false);
+
+const Nested = createContext(false);
 
 function Viewport() {
   const { moving, skip } = use(Motion);
@@ -245,7 +265,10 @@ function Viewport() {
   );
 }
 
-/** Always renders the viewport, so every panel opens in one shared popup. */
+/**
+ * Renders the viewport, so every panel opens in one shared popup. A menu nested in a panel
+ * renders none, so its panels open beside their triggers.
+ */
 function NavigationMenu<Value extends string = string>({
   children,
   onOpenChangeComplete,
@@ -257,6 +280,7 @@ function NavigationMenu<Value extends string = string>({
     onValueChange,
     skipsMotion
   );
+  const nested = use(InPanel);
   const [moving, setMoving] = useState(false);
   const open = useRef((props.value ?? props.defaultValue ?? null) !== null);
   const settle = useRef(0);
@@ -270,40 +294,44 @@ function NavigationMenu<Value extends string = string>({
   );
 
   return (
-    <Motion value={state}>
-      <NavigationMenuPrimitive<Value>
-        onOpenChangeComplete={(isOpen) => {
-          if (!isOpen) {
-            reset();
-          }
-          onOpenChangeComplete?.(isOpen);
-        }}
-        onValueChange={(next, details) => {
-          handleValueChange(next, details);
-          if (details.canceled) {
-            return;
-          }
-          const switching = open.current && next !== null;
-          open.current = next !== null;
-          clearTimeout(settle.current);
-          if (!switching) {
-            setMoving(false);
-            return;
-          }
-          // ui-sdk rewrites the viewport's inset right after this callback, so the transition has to be on first.
-          flushSync(() => {
-            setMoving(true);
-          });
-          settle.current = window.setTimeout(() => {
-            setMoving(false);
-          }, moveFor);
-        }}
-        {...withStyles(props, stylex.props(styles.root, sx))}
-      >
-        {children}
-        <Viewport />
-      </NavigationMenuPrimitive>
-    </Motion>
+    <InPanel value={false}>
+      <Nested value={nested}>
+        <Motion value={state}>
+          <NavigationMenuPrimitive<Value>
+            onOpenChangeComplete={(isOpen) => {
+              if (!isOpen) {
+                reset();
+              }
+              onOpenChangeComplete?.(isOpen);
+            }}
+            onValueChange={(next, details) => {
+              handleValueChange(next, details);
+              if (details.canceled) {
+                return;
+              }
+              const switching = open.current && next !== null;
+              open.current = next !== null;
+              clearTimeout(settle.current);
+              if (!switching) {
+                setMoving(false);
+                return;
+              }
+              // ui-sdk rewrites the viewport's inset right after this callback, so the transition has to be on first.
+              flushSync(() => {
+                setMoving(true);
+              });
+              settle.current = window.setTimeout(() => {
+                setMoving(false);
+              }, moveFor);
+            }}
+            {...withStyles(props, stylex.props(styles.root, sx))}
+          >
+            {children}
+            {nested ? null : <Viewport />}
+          </NavigationMenuPrimitive>
+        </Motion>
+      </Nested>
+    </InPanel>
   );
 }
 
@@ -362,11 +390,28 @@ function NavigationMenuContent({
   sx,
   ...props
 }: Styled<ComponentProps<typeof NavigationMenuContentPrimitive>>) {
+  const nested = use(Nested);
   return (
     <InPanel value>
       <NavigationMenuContentPrimitive
         data-skip-motion={use(Motion).skip || undefined}
-        {...withStyles(props, stylex.props(styles.content, sx))}
+        sideOffset={nested ? Number(offsets.popover) : undefined}
+        {...withStyles(
+          props,
+          nested
+            ? stylex.props(
+                [
+                  typeStyles.textSm,
+                  popupReset.base,
+                  popupReset.borderless,
+                  popupSurface.base,
+                  styles.nestedContent,
+                ],
+                popupMotion.popover,
+                sx
+              )
+            : stylex.props(styles.content, sx)
+        )}
       />
     </InPanel>
   );

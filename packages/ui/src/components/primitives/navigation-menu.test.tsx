@@ -178,6 +178,55 @@ test("a click on a panel link closes the menu", () => {
   expect(trigger("Status").getAttribute("aria-expanded")).toBe("false");
 });
 
+test("a menu nested in a panel renders no viewport, and its top-level links stay buttons", () => {
+  render(
+    <NavigationMenu aria-label="Main">
+      <NavigationMenuList>
+        <NavigationMenuItem value="components">
+          <NavigationMenuTrigger>Components</NavigationMenuTrigger>
+          <NavigationMenuContent>
+            <NavigationMenu orientation="vertical">
+              <NavigationMenuList>
+                <NavigationMenuItem value="overlays">
+                  <NavigationMenuTrigger>Overlays</NavigationMenuTrigger>
+                  <NavigationMenuContent>
+                    <NavigationMenuLink href="#dialog">
+                      Dialog
+                    </NavigationMenuLink>
+                  </NavigationMenuContent>
+                </NavigationMenuItem>
+                <NavigationMenuItem>
+                  <NavigationMenuLink href="#forms">Forms</NavigationMenuLink>
+                </NavigationMenuItem>
+              </NavigationMenuList>
+            </NavigationMenu>
+          </NavigationMenuContent>
+        </NavigationMenuItem>
+        <NavigationMenuItem>
+          <NavigationMenuLink href="#docs">Docs</NavigationMenuLink>
+        </NavigationMenuItem>
+      </NavigationMenuList>
+    </NavigationMenu>
+  );
+  fireEvent.click(trigger("Components"));
+  fireEvent.click(trigger("Overlays"));
+  expect(
+    document.querySelectorAll("[data-slot='navigation-menu-viewport']")
+  ).toHaveLength(1);
+  expect(screen.getByRole("link", { name: "Forms" }).className).toBe(
+    screen.getByRole("link", { name: "Docs" }).className
+  );
+  const dialog = screen.getByRole("link", { name: "Dialog" });
+  expect(dialog.className).not.toBe(
+    screen.getByRole("link", { name: "Docs" }).className
+  );
+  const panel = dialog.closest<HTMLElement>(
+    "[data-slot='navigation-menu-content']"
+  );
+  expect(panel?.hidden).toBe(false);
+  expect(panel?.parentElement?.dataset.slot).toBe("navigation-menu-item");
+});
+
 test("an agent finds the menu by its label, and every item by its trigger's name", async () => {
   render(<Site />);
   const entries = () =>
