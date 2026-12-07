@@ -313,4 +313,11 @@ Use the `invalid` prop on `Field` to mark the input. On a bare input, add `aria-
 
 ## API Reference
 
-`InputOTP` takes `size` (`"sm"`, `"default"` or `"lg"`). `InputOTPSeparator` shows a minus icon when it has no children. Every part takes `sx`, applied last, and keeps ui-sdk's `data-slot` names (`otp-input`, `otp-input-slot`). For the rest, see [UI SDK OTP Input](https://ui-sdk.dev/docs/react/components/otp-input).
+`InputOTP` takes every prop of [UI SDK OTP Input](https://ui-sdk.dev/docs/react/components/otp-input), plus:
+
+| Prop   | Type                        | Default     |
+| ------ | --------------------------- | ----------- |
+| `size` | `"sm" \| "default" \| "lg"` | `"default"` |
+| `sx`   | `Sx`, applied last          |             |
+
+`InputOTPSeparator` shows a minus icon when it has no children. Every part takes `sx`, applied last, and keeps ui-sdk's `data-slot` names (`otp-input`, `otp-input-group`, `otp-input-slot`, `otp-input-separator`).
