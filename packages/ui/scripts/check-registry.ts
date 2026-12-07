@@ -11,6 +11,7 @@ const root = path.join(import.meta.dirname, "..");
 const repo = path.join(root, "../..");
 // shadcn expects the app to provide React.
 const provided = new Set(["react", "react-dom"]);
+const exactVersion = /^\d+\.\d+\.\d+(?:-[\w.]+)?$/u;
 
 const registry = registrySchema.parse(
   JSON.parse(await readFile(path.join(root, "registry.json"), "utf-8"))
@@ -182,12 +183,18 @@ for (const item of registry.items) {
     declared.add(name);
     if (pin === undefined) {
       errors.push(`${item.name} lists ${name}, which package.json doesn't`);
-    } else if (
-      !("error" in pin) &&
-      (range === undefined ? /^\d/u.test(pin.range) : range !== pin.range)
-    ) {
+      continue;
+    }
+    if ("error" in pin) {
+      continue;
+    }
+    // npm saves a bare version with ^, so an exact pin ships as the range X - X.
+    const expected = exactVersion.test(pin.range)
+      ? `${pin.range} - ${pin.range}`
+      : pin.range;
+    if (range === undefined ? /^\d/u.test(pin.range) : range !== expected) {
       errors.push(
-        `${item.name} lists ${dep}, but ${pin.source} has ${name}@${pin.range}`
+        `${item.name} lists ${dep}, but ${pin.source} has ${name}@${pin.range}, so the item must list ${name}@${expected}`
       );
     }
   }
