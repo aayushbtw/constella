@@ -252,7 +252,7 @@ A read-only audit of `ui-sdk` at dac4fe3a listed ui-sdk features that improve pa
 | Combobox | Async search with debounce, stale results dropped, loading/error | `useAsyncOptions` + `ComboboxStatus` (combobox.md:1780) | combobox.tsx:688 | M | med | todo |
 | Tooltip | Platform shortcut glyphs and `aria-keyshortcuts` | `shortcut` + `TooltipShortcut` (tooltip.md:154) | tooltip.tsx:101, demos/tooltip.tsx:60 | S | med | todo |
 | Tooltip | Info tips open on tap | `toggleable` (tooltip.md:261) | tooltip.tsx:54 | S | med | todo |
-| Sheet | Grab handle, snap points, arrow-key resize | `DrawerHandle` (drawer.md:914), `snapPoints` (drawer.md:260) | sheet.tsx:117 | M | med | todo |
+| Sheet | Grab handle, snap points, arrow-key resize | `DrawerHandle` (drawer.md:914), `snapPoints` (drawer.md:260) | drawer.tsx | M | med | `shipped` on Drawer, landed on `main` with no PR. Sheet stays without a handle |
 | Dialog, Sheet | Unsaved form survives Escape / outside press | `dismissible={false}` + `onDismissAttempt` (dialog.md:678) | dialog.tsx:166 | S | med | todo |
 | Select | One-press clear | `SelectClear` (select.md:480) | select.tsx:457 | S | med | todo |
 | Avatar | No initials flash before a fast image | fallback `delay` (avatar.md:97) | avatar.tsx:325 | S | med | todo |

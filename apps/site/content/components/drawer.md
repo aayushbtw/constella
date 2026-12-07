@@ -105,7 +105,7 @@ Use the `side` prop on `Drawer` to choose the edge it comes from. A drag toward 
 
 ## Handle
 
-Add `DrawerHandle` as the first child of `DrawerContent` to show a grab bar. With one snap point, the handle is a decorative bar. With two or more, it is a button that moves the drawer to the next snap point.
+Add `DrawerHandle` as the first child of `DrawerContent` to show a grab bar. With no snap points or one, the handle is a decorative bar. With two or more, it is a button that moves the drawer to the next snap point.
 
 <!-- ::demo name="drawer-handle" -->
 

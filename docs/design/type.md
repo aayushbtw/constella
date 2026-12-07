@@ -7,7 +7,7 @@ After Interfere's: headings rank 1 (largest) to 6, text steps around `textBase`,
 | Step | Size / line height (px at a 16px root) | For |
 | --- | --- | --- |
 | `heading1`–`heading6` | 56/56, 44/56, 36/44, 28/36, 24/32, 20/24, `letterSpacings.heading` | Page and section titles in the app; a Markdown h1 takes `heading6` |
-| `textLg` | 18/24 | A side panel's title; Markdown h2–h4 and a docs page's h2, in semibold |
+| `textLg` | 18/24 | A side panel's and a drawer's title; Markdown h2–h4 and a docs page's h2, in semibold |
 | `textBase` | 16/24 | Reading copy: the docs, an app's pages, a chat's messages and composer; a dialog, card or field set's title, in medium; a docs page's h3, in semibold |
 | `textProse` | 16/28 | Running prose read at length: a chat's answer (Markdown) |
 | `textMd` | 14/20 | Rows read at a glance, a step over the controls around them: a sidebar's, a default item's, a table's, a default menu's, select's and command's |

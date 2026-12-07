@@ -135,6 +135,10 @@ Pagination sits under the table: the range in `textSecondary` at the start; rows
 
 Its popup is `raised` on `radii.xl`, centered in the window and kept `space.md` clear of every edge. It sits in the top layer, above every z-index. A popup opened from it (a menu, a tooltip) joins the top layer after it, so it paints on top. Its backdrop is `overlay` over the page blurred by `blurs.backdrop`, so the page behind recedes without reading as content. A dialog opened from another sits on top, and the one behind steps back like a toast stack: shrinks by `motion.stackScale` and peeks `space.sm` above it. Opened from the keyboard or closed with Esc or a key on its buttons, it appears and leaves at once; Alert Dialog and Command Dialog do the same. A dialog opened by the app, like the assistant's confirm, still fades in. The one behind still steps back under a dialog opened at once.
 
+## Drawer
+
+Rises from the bottom on Sheet's spring and leaves the same way. Its corners facing the page round at `radii.xl`, and a top or bottom drawer stops `space.xl` short of the far edge and at `sizes.dialogLg` wide, centered, so it reads as a sheet over the page, not the page itself. A bar at its top edge says it drags; with two or more snap points the bar is a handle that steps between them. It drags from anywhere, its body included, since a drawer's job is to move. A nested drawer steps the one beneath back as a stacked dialog does: up `space.sm` and smaller by `motion.stackScale`, following the drag. It is Sheet's surface and footer bar, so the two read as one family.
+
 ## Empty state
 
 Centered, balanced text in a short measure (`sizes.measure`), led by its media: an icon on a `fill` tile a control tall, or an avatar as it is. It draws no box of its own, so it sits in whatever holds its place, a card or a page.
@@ -236,10 +240,6 @@ A 1px `borderSubtle` line: it groups content, it doesn't bound a control. A vert
 ## Sheet
 
 Travels the whole way in from its edge on a critically damped spring, `motion.sheetResponse`, that settles inside 300ms, and leaves the same way: in and out along one path, so where it went is where it comes from. Its sides are physical, like the slide. A swipe toward its edge from the header or footer carries it along and closes it; pulled the other way it stretches a little and springs back, with its fill drawn past the edge so no gap opens. The body doesn't swipe, so its text selects. Under reduced motion it fades in, and on close it leaves at once while the backdrop fades. A keyboard open or Esc still slides: ui-sdk's Drawer moves the sheet itself and has no instant open or close yet. It is the dialog's surface (backdrop, `raised`, `shadows.xl`, footer bar), so a side panel and its narrow-window sheet read alike.
-
-## Drawer
-
-Rises from the bottom on Sheet's spring and leaves the same way. Its corners facing the page round at `radii.xl`, and a top or bottom drawer stops `space.xl` short of the far edge and at `sizes.dialogLg` wide, centered, so it reads as a sheet over the page, not the page itself. A bar at its top edge says it drags; with two or more snap points the bar is a handle that steps between them. It drags from anywhere, its body included, since a drawer's job is to move. A nested drawer steps the one beneath back as a stacked dialog does: up `space.sm` and smaller by `motion.stackScale`, following the drag. It is Sheet's surface and footer bar, so the two read as one family.
 
 ## Settings dialog
 
