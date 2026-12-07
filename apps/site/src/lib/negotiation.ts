@@ -64,8 +64,7 @@ async function negotiate(request: Request, { app, assets }: Origins) {
 
   if (isPage && wantsMarkdown) {
     const markdownUrl = new URL(
-      `${url.pathname.replace(/\/$/u, "")}/index.md`,
-      url
+      `${url.origin}${url.pathname.replace(/\/$/u, "")}/index.md`
     );
 
     const markdown = await app.fetch(new Request(markdownUrl, request));
@@ -73,7 +72,7 @@ async function negotiate(request: Request, { app, assets }: Origins) {
       .toLowerCase()
       .startsWith("text/markdown");
 
-    // A path no Markdown route matches gets the router's own answer, not Markdown.
+    // The router answers an unmatched path with its HTML 404, and an HTML 200 is a page route, not Markdown.
     const isUnmatchedRoute =
       !isMarkdown && (markdown.status === 200 || markdown.status === 404);
 
