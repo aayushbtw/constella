@@ -60,14 +60,12 @@ const dragging = ":is([data-dragging])";
 const afterHandle =
   ":is([data-side='bottom'] > [data-slot='drawer-handle'] + *)";
 
-// A page edge stays in view above a full drawer, so it still reads as a sheet over the page.
-const tallest = `calc(100% - ${space.xl})`;
+const tallestLeavingPageEdge = `calc(100% - ${space.xl})`;
 const stack = "var(--drawer-stack, 0)";
 const lift = `calc(${stack} * ${space.sm})`;
 const shrink = `scale(calc(1 - ${stack} * ${motion.stackScale}))`;
-const handlePadding = `calc((${sizes.hitArea} - ${space.xxs}) / 2)`;
-// Centers a side drawer's bar in the sheet's inline padding.
-const handleInset = `calc(${space.md} / 2 - ${sizes.hitArea} / 2)`;
+const handleHitSlop = `calc((${sizes.hitArea} - ${space.xxs}) / 2)`;
+const sideHandleInset = `calc(${space.md} / 2 - ${sizes.hitArea} / 2)`;
 
 const styles = stylex.create({
   drawer: {
@@ -93,10 +91,10 @@ const styles = stylex.create({
     },
     marginInlineEnd: { default: null, [vertical]: "auto" },
     marginInlineStart: { default: null, [vertical]: "auto" },
-    maxHeight: { default: "100%", [vertical]: tallest },
+    maxHeight: { default: "100%", [vertical]: tallestLeavingPageEdge },
     maxWidth: { default: null, [vertical]: sizes.dialogLg },
     // ui-sdk caps snap points at the sheet's CSS size, so `1` needs the sheet at its tallest.
-    minHeight: { default: null, [snapped]: tallest },
+    minHeight: { default: null, [snapped]: tallestLeavingPageEdge },
     // `translate` is the drawer's own; ui-sdk animates --drawer-stack per frame, so no transition.
     transform: {
       default: null,
@@ -117,7 +115,6 @@ const styles = stylex.create({
   header: {
     paddingBlockStart: { default: space.md, [afterHandle]: 0 },
   },
-  // The bar is the content box; the padding around it makes the hit area.
   handle: {
     alignSelf: "center",
     backgroundClip: "content-box",
@@ -133,16 +130,16 @@ const styles = stylex.create({
     cursor: { default: "grab", ":active": "grabbing" },
     flexShrink: 0,
     height: sizes.hitArea,
-    left: { default: null, [inSide.right]: handleInset },
+    left: { default: null, [inSide.right]: sideHandleInset },
     marginBlockEnd: { default: null, [inSideways]: "auto" },
     marginBlockStart: { default: null, [inSideways]: "auto" },
     order: { default: null, [inSide.top]: 1 },
-    paddingBlockEnd: { default: handlePadding, [inSideways]: 0 },
-    paddingBlockStart: { default: handlePadding, [inSideways]: 0 },
-    paddingInlineEnd: { default: 0, [inSideways]: handlePadding },
-    paddingInlineStart: { default: 0, [inSideways]: handlePadding },
+    paddingBlockEnd: { default: handleHitSlop, [inSideways]: 0 },
+    paddingBlockStart: { default: handleHitSlop, [inSideways]: 0 },
+    paddingInlineEnd: { default: 0, [inSideways]: handleHitSlop },
+    paddingInlineStart: { default: 0, [inSideways]: handleHitSlop },
     position: { default: null, [inSideways]: "absolute" },
-    right: { default: null, [inSide.left]: handleInset },
+    right: { default: null, [inSide.left]: sideHandleInset },
     top: { default: null, [inSideways]: 0 },
     transitionDuration: durations.hover,
     transitionProperty: "background-color",
@@ -186,7 +183,6 @@ function DrawerClose({
   return <DrawerClosePrimitive {...withStyles(props, stylex.props(sx))} />;
 }
 
-/** Renders the backdrop and the sheet. */
 function DrawerContent({ children, sx, ...props }: DrawerContentProps) {
   return (
     <>

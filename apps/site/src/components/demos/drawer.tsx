@@ -327,7 +327,6 @@ function DrawerNonModalDemo() {
   );
 }
 
-// The media token is a full at-rule; matchMedia takes only its query.
 const desktopQuery = media.md.slice("@media ".length);
 
 function subscribe(onChange: () => void) {

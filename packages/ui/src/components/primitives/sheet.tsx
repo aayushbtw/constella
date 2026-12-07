@@ -112,7 +112,6 @@ const styles = stylex.create({
   },
 });
 
-// Shared with Drawer, so its surface and sections never drift from Sheet's.
 const sheetStyles = {
   body: styles.body,
   footer: styles.footer,
