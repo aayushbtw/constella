@@ -32,6 +32,9 @@ Calendar
     ├── CalendarHeading
     ├── CalendarNext
     └── CalendarGrid
+        ├── CalendarCaption
+        │   ├── CalendarMonthSelect
+        │   └── CalendarYearSelect
         ├── CalendarWeekdays
         │   └── CalendarWeekday
         └── CalendarWeeks
@@ -98,6 +101,35 @@ Pass `today` on a page rendered on the server, so the server and the browser mar
 <Calendar aria-label="Due date" today="2026-06-18" timeZone="UTC" />
 ```
 
+## Month and Year Selects
+
+Put `CalendarMonthSelect` and `CalendarYearSelect` in a `CalendarCaption` to jump straight to a month, such as a birth date. The years run from `min` to `max`, and months outside them are disabled.
+
+<!-- ::demo name="calendar-selects" -->
+
+```tsx
+<Calendar
+  aria-label="Date of birth"
+  defaultMonth="1990-06"
+  min="1930-01-01"
+  max="2026-06-18"
+>
+  <CalendarMonths>
+    <CalendarHeading sx={visuallyHidden.base} />
+    <CalendarGrid>
+      <CalendarCaption>
+        <CalendarMonthSelect />
+        <CalendarYearSelect />
+      </CalendarCaption>
+      <CalendarWeekdays />
+      <CalendarWeeks />
+    </CalendarGrid>
+  </CalendarMonths>
+</Calendar>
+```
+
+**Leave out `CalendarPrevious` and `CalendarNext`**: the selects take their room, and a long month would run under them. Keep `CalendarHeading`, visually hidden, so screen readers still hear the month change.
+
 ## API Reference
 
 `Calendar` has `role="group"`. Name it with `aria-label`, so screen readers and agents can find it. Every part takes `sx`, applied last.
@@ -116,12 +148,28 @@ Takes every prop of [UI SDK Calendar](https://ui-sdk.dev/docs/react/components/c
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `months` | `number` | `1` | How many grids it renders side by side. Match the `months` prop on `Calendar`. |
+| `children` | `ReactNode` | The arrows, a hidden `CalendarHeading` and `months` grids | The parts to render. |
 
 ### CalendarGrid
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `offset` | `number` | `0` | Which of the months shown it is, from `0`. |
-| `children` | `ReactNode` | `CalendarWeekdays` and `CalendarWeeks` | The grid's rows, after its caption. |
+| `children` | `ReactNode` | `CalendarCaption`, `CalendarWeekdays` and `CalendarWeeks` | The grid's caption and rows. |
+
+### CalendarCaption
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | The month's name, hidden from screen readers | What the caption shows, such as the month and year selects. |
+
+### CalendarMonthSelect and CalendarYearSelect
+
+A native `select` under a face styled like a small [Select](/docs/components/select) trigger. Takes every prop of ui-sdk's part except `render`.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `aria-label` | `string` | `"Month"` or `"Year"` | The select's name. |
+| `sx` | `Sx` |  | Styles the face, not the native `select`. |
 
 `CalendarWeekdays` takes a function of the column's index, and `CalendarWeeks` a function of each cell, as on ui-sdk. `CalendarDay` takes `value`, the day's ISO date. For the rest, see [UI SDK Calendar](https://ui-sdk.dev/docs/react/components/calendar).

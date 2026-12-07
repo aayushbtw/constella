@@ -286,6 +286,20 @@ const sizeStyles = {
   sm: [typeStyles.captionLg, styles.sm],
 } satisfies Record<SelectSize, stylex.StyleXStyles | null>;
 
+/** A trigger's styles for an element that can't be a SelectTrigger, like a native select's face; `icon` wraps its glyph. */
+function selectTriggerStyles({ size = "default" }: { size?: SelectSize } = {}) {
+  return {
+    icon: styles.icon,
+    trigger: [
+      [typeStyles.textSm, styles.trigger],
+      stateStyles.outline,
+      joinStyles.md,
+      joinStyles.edges,
+      sizeStyles[size],
+    ],
+  };
+}
+
 function Glyph({
   icon,
   size = "default",
@@ -393,23 +407,14 @@ function SelectTrigger({
   sx,
   ...props
 }: SelectTriggerProps) {
+  const trigger = selectTriggerStyles({ size });
   return (
     <SelectTriggerPrimitive
       data-size={size}
-      {...withStyles(
-        props,
-        stylex.props(
-          [typeStyles.textSm, styles.trigger],
-          stateStyles.outline,
-          joinStyles.md,
-          joinStyles.edges,
-          sizeStyles[size],
-          sx
-        )
-      )}
+      {...withStyles(props, stylex.props(trigger.trigger, sx))}
     >
       {children}
-      <span aria-hidden {...stylex.props(styles.icon)}>
+      <span aria-hidden {...stylex.props(trigger.icon)}>
         <Glyph icon={UnfoldMoreIcon} size={size} />
       </span>
     </SelectTriggerPrimitive>
@@ -615,6 +620,7 @@ export {
   SelectSeparator,
   selectSizes,
   SelectTrigger,
+  selectTriggerStyles,
   SelectValue,
 };
 export type { SelectContentProps, SelectSize, SelectTriggerProps };

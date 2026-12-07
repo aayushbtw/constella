@@ -73,7 +73,11 @@ import {
   ButtonGroupSplitDemo,
   ButtonGroupTextDemo,
 } from "~/components/demos/button-group";
-import { CalendarDemo, CalendarRangeDemo } from "~/components/demos/calendar";
+import {
+  CalendarDemo,
+  CalendarRangeDemo,
+  CalendarSelectsDemo,
+} from "~/components/demos/calendar";
 import {
   CardActionDemo,
   CardDemo,
@@ -700,6 +704,7 @@ const demos = {
   message: MessageDemo,
   calendar: CalendarDemo,
   "calendar-range": CalendarRangeDemo,
+  "calendar-selects": CalendarSelectsDemo,
   "date-range-picker": DateRangePickerDemo,
   "date-range-picker-presets": DateRangePickerPresetsDemo,
   pagination: PaginationDemo,

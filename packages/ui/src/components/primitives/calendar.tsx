@@ -1,23 +1,31 @@
 "use client";
 
-import { ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import {
+  ArrowLeft01Icon,
+  ArrowRight01Icon,
+  UnfoldMoreIcon,
+} from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import * as stylex from "@stylexjs/stylex";
 import {
   CalendarDay as CalendarDayPrimitive,
   CalendarGrid as CalendarGridPrimitive,
   CalendarHeading as CalendarHeadingPrimitive,
+  CalendarMonthSelect as CalendarMonthSelectPrimitive,
   CalendarNext as CalendarNextPrimitive,
   CalendarPrevious as CalendarPreviousPrimitive,
   Calendar as CalendarPrimitive,
   CalendarWeekday as CalendarWeekdayPrimitive,
   CalendarWeekdays as CalendarWeekdaysPrimitive,
   CalendarWeeks as CalendarWeeksPrimitive,
+  CalendarYearSelect as CalendarYearSelectPrimitive,
 } from "@ui-sdk/react/calendar";
 import type { CalendarGridCell } from "@ui-sdk/react/calendar";
+import { createContext, use } from "react";
 import type { ComponentProps, ReactNode } from "react";
 
 import { buttonStyles } from "@/components/primitives/button";
+import { selectTriggerStyles } from "@/components/primitives/select";
 import type { Sx } from "@/lib/constella/styles";
 import {
   controlIconSize,
@@ -44,6 +52,10 @@ type StepProps = Styled<
   Omit<ComponentProps<typeof CalendarPreviousPrimitive>, "render">
 >;
 
+type SelectProps = Styled<
+  Omit<ComponentProps<typeof CalendarMonthSelectPrimitive>, "render">
+>;
+
 const rtl = ":is([dir='rtl'], [dir='rtl'] *)";
 const inMonths = ":is([data-slot='calendar-months'] > *)";
 
@@ -54,6 +66,7 @@ const startOnly = ":is([data-range-start]):not([data-range-end])";
 const endOnly = ":is([data-range-end]):not([data-range-start])";
 const muted = ":is([data-outside], [data-disabled]):not([data-selected])";
 const idle = ":not([data-disabled], [data-selected])";
+const withSelects = ":has(> [data-slot='calendar-select'])";
 
 const dayFill = {
   default: "transparent",
@@ -106,9 +119,32 @@ const styles = stylex.create({
     height: sizes.controlMd,
     lineHeight: sizes.controlMd,
     marginBlockEnd: `calc(${space.sm} - ${space.xxs})`,
-    paddingInlineEnd: sizes.controlMd,
-    paddingInlineStart: sizes.controlMd,
+    paddingInlineEnd: { default: sizes.controlMd, [withSelects]: 0 },
+    paddingInlineStart: { default: sizes.controlMd, [withSelects]: 0 },
     textAlign: "center",
+  },
+  face: {
+    display: "inline-flex",
+    fontWeight: fontWeights.regular,
+    marginInlineStart: {
+      default: null,
+      ":is([data-slot='calendar-select'] + *)": space.xs,
+    },
+    position: "relative",
+    verticalAlign: "middle",
+  },
+  nativeOverlay: {
+    cursor: "inherit",
+    height: "100%",
+    insetBlockStart: 0,
+    insetInlineStart: 0,
+    marginBlockEnd: 0,
+    marginBlockStart: 0,
+    marginInlineEnd: 0,
+    marginInlineStart: 0,
+    opacity: 0,
+    position: "absolute",
+    width: "100%",
   },
   weekday: {
     color: colors.textSecondary,
@@ -178,22 +214,27 @@ function Calendar({
 
 /** The months side by side, their arrows over the first and last month's names; the heading stays for screen readers. */
 function CalendarMonths({
+  children,
   months = 1,
   sx,
   ...props
-}: Styled<Omit<ComponentProps<"div">, "children">> & { months?: number }) {
+}: Styled<ComponentProps<"div">> & { months?: number }) {
   const offsets = Array.from({ length: months }, (_, offset) => offset);
   return (
     <div
       data-slot="calendar-months"
       {...withStyles(props, stylex.props(styles.months, sx))}
     >
-      <CalendarPrevious />
-      <CalendarHeading sx={visuallyHidden.base} />
-      <CalendarNext />
-      {offsets.map((offset) => (
-        <CalendarGrid key={offset} offset={offset} />
-      ))}
+      {children ?? (
+        <>
+          <CalendarPrevious />
+          <CalendarHeading sx={visuallyHidden.base} />
+          <CalendarNext />
+          {offsets.map((offset) => (
+            <CalendarGrid key={offset} offset={offset} />
+          ))}
+        </>
+      )}
     </div>
   );
 }
@@ -260,7 +301,9 @@ function CalendarNext({ children, sx, ...props }: StepProps) {
   );
 }
 
-/** One month's table, named by ui-sdk; its caption shows the month and stays out of the accessibility tree. */
+const GridLabel = createContext("");
+
+/** One month's table, named by ui-sdk. */
 function CalendarGrid({
   children,
   sx,
@@ -273,24 +316,83 @@ function CalendarGrid({
       {...withStyles(props, stylex.props(styles.grid, sx))}
     >
       {(state) => (
-        <>
-          <caption
-            aria-hidden
-            data-slot="calendar-caption"
-            {...stylex.props(typeStyles.textSm, styles.caption)}
-          >
-            {state.label}
-          </caption>
+        <GridLabel value={state.label}>
           {children ?? (
             <>
+              <CalendarCaption />
               <CalendarWeekdays />
               <CalendarWeeks />
             </>
           )}
-        </>
+        </GridLabel>
       )}
     </CalendarGridPrimitive>
   );
+}
+
+/** The grid's month name, out of the accessibility tree since the heading speaks it, or the parts given, like the month and year selects. */
+function CalendarCaption({
+  children,
+  sx,
+  ...props
+}: Styled<ComponentProps<"caption">>) {
+  const label = use(GridLabel);
+  return (
+    <caption
+      aria-hidden={children === undefined || undefined}
+      data-slot="calendar-caption"
+      {...withStyles(
+        props,
+        stylex.props([typeStyles.textSm, styles.caption], sx)
+      )}
+    >
+      {children ?? label}
+    </caption>
+  );
+}
+
+function CalendarSelect({
+  primitive: Part,
+  sx,
+  ...props
+}: SelectProps & { primitive: typeof CalendarMonthSelectPrimitive }) {
+  const face = selectTriggerStyles({ size: "sm" });
+  return (
+    <Part
+      {...withStyles(props, stylex.props(styles.nativeOverlay))}
+      render={(rendered, state) => (
+        <span
+          data-disabled={state.disabled || undefined}
+          data-slot="calendar-select"
+          {...stylex.props(face.trigger, styles.face, sx)}
+        >
+          <select {...rendered} />
+          <span aria-hidden>
+            {state.options.find((option) => option.value === state.value)
+              ?.label ?? state.value}
+          </span>
+          <span aria-hidden {...stylex.props(face.icon)}>
+            <HugeiconsIcon
+              aria-hidden
+              icon={UnfoldMoreIcon}
+              size={controlIconSize.sm}
+              strokeWidth={Number(strokes.icon)}
+            />
+          </span>
+        </span>
+      )}
+    />
+  );
+}
+
+/** ui-sdk's native month select under a select trigger's face; `sx` goes to the face. */
+function CalendarMonthSelect(props: SelectProps) {
+  return <CalendarSelect primitive={CalendarMonthSelectPrimitive} {...props} />;
+}
+
+/** ui-sdk's native year select, from `min` to `max`, under a select trigger's face; `sx` goes to the face. */
+function CalendarYearSelect(props: SelectProps) {
+  return <CalendarSelect primitive={CalendarYearSelectPrimitive} {...props} />;
 }
 
 function weekday(index: number) {
@@ -358,13 +460,16 @@ export type {
 } from "@ui-sdk/react/calendar";
 export {
   Calendar,
+  CalendarCaption,
   CalendarDay,
   CalendarGrid,
   CalendarHeading,
   CalendarMonths,
+  CalendarMonthSelect,
   CalendarNext,
   CalendarPrevious,
   CalendarWeekday,
   CalendarWeekdays,
   CalendarWeeks,
+  CalendarYearSelect,
 };

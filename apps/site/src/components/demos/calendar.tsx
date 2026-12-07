@@ -1,6 +1,17 @@
 import { addDays } from "@ui-sdk/react/date";
 
-import { Calendar } from "@/components/primitives/calendar";
+import {
+  Calendar,
+  CalendarCaption,
+  CalendarGrid,
+  CalendarHeading,
+  CalendarMonths,
+  CalendarMonthSelect,
+  CalendarWeekdays,
+  CalendarWeeks,
+  CalendarYearSelect,
+} from "@/components/primitives/calendar";
+import { visuallyHidden } from "@/lib/constella/styles";
 import { DemoRow } from "~/components/demos/frame";
 
 // Fixed, as the page is prerendered and a live date would differ from the build's on hydration.
@@ -28,4 +39,30 @@ function CalendarRangeDemo() {
   );
 }
 
-export { CalendarDemo, CalendarRangeDemo };
+function CalendarSelectsDemo() {
+  return (
+    <DemoRow>
+      <Calendar
+        aria-label="Date of birth"
+        defaultMonth="1990-06"
+        max={today}
+        min="1930-01-01"
+        today={today}
+      >
+        <CalendarMonths>
+          <CalendarHeading sx={visuallyHidden.base} />
+          <CalendarGrid>
+            <CalendarCaption>
+              <CalendarMonthSelect />
+              <CalendarYearSelect />
+            </CalendarCaption>
+            <CalendarWeekdays />
+            <CalendarWeeks />
+          </CalendarGrid>
+        </CalendarMonths>
+      </Calendar>
+    </DemoRow>
+  );
+}
+
+export { CalendarDemo, CalendarRangeDemo, CalendarSelectsDemo };

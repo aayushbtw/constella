@@ -4,6 +4,13 @@ import { render, screen } from "@testing-library/react";
 import { beforeAll, expect, test } from "vite-plus/test";
 
 import {
+  Calendar,
+  CalendarCaption,
+  CalendarGrid,
+  CalendarMonths,
+  CalendarMonthSelect,
+} from "@/components/primitives/calendar";
+import {
   Command,
   CommandInput,
   CommandList,
@@ -82,6 +89,25 @@ test("a range slider rings only the focused thumb", () => {
     ringed(first, "slider-thumb"),
     ringed(second, "slider-thumb"),
   ]).toEqual([false, true]);
+});
+
+test("a calendar's month select rings its face while focused", () => {
+  render(
+    <Calendar aria-label="Date of birth" defaultMonth="1990-06">
+      <CalendarMonths>
+        <CalendarGrid>
+          <CalendarCaption>
+            <CalendarMonthSelect />
+          </CalendarCaption>
+        </CalendarGrid>
+      </CalendarMonths>
+    </Calendar>
+  );
+  const select = screen.getByRole("combobox", { name: "Month" });
+  expect(ringed(select, "calendar-select")).toBe(false);
+
+  select.focus();
+  expect(ringed(select, "calendar-select")).toBe(true);
 });
 
 test("a command's search field rings its whole box while focused", () => {

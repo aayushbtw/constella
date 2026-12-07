@@ -156,7 +156,8 @@
         [data-slot="input-group-control"]
       ):focus-visible
     ),
-    [data-slot="slider-thumb"]:has(:focus-visible)
+    [data-slot="slider-thumb"]:has(:focus-visible),
+    [data-slot="calendar-select"]:has(> select:focus-visible)
   ) {
     outline: 1px solid var(--focus-ring);
     outline-offset: 0;

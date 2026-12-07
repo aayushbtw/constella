@@ -2,7 +2,17 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { createAgent } from "@ui-sdk/react/agent";
 import { expect, test, vi } from "vite-plus/test";
 
-import { Calendar } from "./calendar";
+import {
+  Calendar,
+  CalendarCaption,
+  CalendarGrid,
+  CalendarHeading,
+  CalendarMonths,
+  CalendarMonthSelect,
+  CalendarWeekdays,
+  CalendarWeeks,
+  CalendarYearSelect,
+} from "./calendar";
 import type { CalendarValue } from "./calendar";
 
 const agent = createAgent();
@@ -79,6 +89,76 @@ test("a day outside its month shows nowhere, and a month shown twice doesn't rep
   expect(screen.queryByRole("gridcell", { name: /May 31/u })).toBeNull();
   expect(screen.getAllByRole("gridcell", { name: /June 30/u })).toHaveLength(1);
   expect(screen.getAllByRole("gridcell", { name: /July 1,/u })).toHaveLength(1);
+});
+
+function BirthDate() {
+  return (
+    <Calendar
+      aria-label="Date of birth"
+      defaultMonth="1990-06"
+      max="2026-06-18"
+      min="1930-03-15"
+      today="2026-06-18"
+    >
+      <CalendarMonths>
+        <CalendarHeading />
+        <CalendarGrid>
+          <CalendarCaption>
+            <CalendarMonthSelect />
+            <CalendarYearSelect />
+          </CalendarCaption>
+          <CalendarWeekdays />
+          <CalendarWeeks />
+        </CalendarGrid>
+      </CalendarMonths>
+    </Calendar>
+  );
+}
+
+test("the month and year selects move the month shown, and the years run from min to max", () => {
+  render(<BirthDate />);
+  const month = screen.getByRole("combobox", { name: "Month" });
+  const year = screen.getByRole("combobox", { name: "Year" });
+
+  fireEvent.change(month, { target: { value: "2" } });
+  expect(screen.getByRole("grid").getAttribute("aria-label")).toBe(
+    "February 1990"
+  );
+  fireEvent.change(year, { target: { value: "1955" } });
+  expect(screen.getByRole("grid").getAttribute("aria-label")).toBe(
+    "February 1955"
+  );
+  expect(month.nextElementSibling?.textContent).toBe("February");
+
+  const years = [...year.querySelectorAll("option")].map(
+    (option) => option.value
+  );
+  expect([years[0], years.at(-1), years.length]).toEqual(["1930", "2026", 97]);
+
+  fireEvent.change(year, { target: { value: "1930" } });
+  expect(
+    [...month.querySelectorAll("option:disabled")].map(
+      (option) => option.textContent
+    )
+  ).toEqual(["January", "February"]);
+});
+
+test("an agent jumps the calendar to a month with setMonth, and the selects follow", async () => {
+  render(<BirthDate />);
+  const calendar = entries().find((entry) => entry.label === "Date of birth");
+  expect(calendar).toMatchObject({ max: "2026-06-18", min: "1930-03-15" });
+  expect(calendar?.actions).toContain("setMonth");
+
+  const result = await agent.act({
+    steps: [{ action: "setMonth", args: ["1975-11"], ref: "Date of birth" }],
+  });
+  expect(result.ok, result.error?.message).toBe(true);
+  expect(
+    [
+      screen.getByRole("combobox", { name: "Month" }),
+      screen.getByRole("combobox", { name: "Year" }),
+    ].map((select) => select.nextElementSibling?.textContent)
+  ).toEqual(["November", "1975"]);
 });
 
 test("a pressed day reaches onValueChange as an ISO date, and a day past max can't be picked", () => {
