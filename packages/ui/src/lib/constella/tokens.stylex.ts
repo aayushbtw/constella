@@ -108,6 +108,11 @@ export const codeBlockVars = stylex.defineVars({
   padInline: "0px",
 });
 
+// The space below a navigation menu's trigger, copied off the viewport so its open panel can read it and scroll.
+export const navigationMenuVars = stylex.defineVars({
+  panelHeight: "none",
+});
+
 // Steps by height, after Interfere's: `default` under a control, `lg` under a popup, `xl`
 // under a dialog. A step's slots follow it: `Hover`, `Pressed`, `Invalid`, `Ring` (draws its
 // own edge, `Subtle` in `borderSubtle`). The theme's depth sets `default`'s drops (`--shadow-*`):

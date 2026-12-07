@@ -16,7 +16,7 @@ interface OpenChangeDetails {
   source: string;
 }
 
-type ChangeValue = boolean | readonly string[];
+type ChangeValue = boolean | string | null | readonly string[];
 
 // ui-sdk marks no change `data-instant` outside Tooltip, but reports how each one came about.
 function skipsMotion(

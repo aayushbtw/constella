@@ -1164,6 +1164,30 @@
       "docs": "Usage: https://constella.aayush.cv/docs/components/context-menu/index.md"
     },
     {
+      "name": "navigation-menu",
+      "type": "registry:ui",
+      "title": "Navigation Menu",
+      "description": "A site's main links: a row of triggers that open panels of links, and plain links beside them.",
+      "dependencies": [
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "@stylexjs/stylex",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.24"
+      ],
+      "registryDependencies": [
+        "https://constella.aayush.cv/r/base.json",
+        "https://constella.aayush.cv/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/primitives/navigation-menu.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "docs": "Usage: https://constella.aayush.cv/docs/components/navigation-menu/index.md"
+    },
+    {
       "name": "meter",
       "type": "registry:ui",
       "title": "Meter",

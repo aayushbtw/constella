@@ -83,7 +83,7 @@ const invalid =
 const wellCorner = `calc(${radii.xl} + ${space.xxs})`;
 // styles.ts's `popupOpen`; keep in step.
 const popupOpen =
-  ":where([aria-haspopup], [data-slot='hover-card-trigger'], [data-slot='combobox-trigger'])[data-open]";
+  ":where([aria-haspopup], [data-slot='hover-card-trigger'], [data-slot='combobox-trigger'], [data-slot='navigation-menu-trigger'])[data-open]";
 // The well frames the prompt, so its own ring would double the edge.
 const inWell = ":is([data-slot='prompt-input-well'] *)";
 

@@ -185,7 +185,7 @@ const typeStyles = stylex.create({
 // trigger no `aria-haspopup`. StyleX compiles an imported selector key to a descendant
 // selector, so button.tsx and prompt-input.tsx repeat this one.
 const popupOpen =
-  ":where([aria-haspopup], [data-slot='hover-card-trigger'], [data-slot='combobox-trigger'])[data-open]";
+  ":where([aria-haspopup], [data-slot='hover-card-trigger'], [data-slot='combobox-trigger'], [data-slot='navigation-menu-trigger'])[data-open]";
 
 // button.tsx's `hoverIdle` and `activeIdle`; keep in step.
 const hoverIdle = ":hover:not(:disabled, [data-disabled], [data-pending])";
