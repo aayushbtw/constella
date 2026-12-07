@@ -12,17 +12,15 @@ export default defineConfig({
     ignorePatterns: [
       ...(ultraciteFmt.ignorePatterns ?? []),
       "**/routeTree.gen.ts",
+      "**/.oracle-gaps-*",
       ".agents/skills/**",
       ".claude/skills/**",
     ],
   },
   lint: {
     extends: [core, react, tanstack, antiSlop],
-    ignorePatterns: [
-      ...(core.ignorePatterns ?? []),
-      "**/*.oracle.ts",
-      "**/vitest.oracle.config.ts",
-    ],
+    // Oracle files follow @tanstack/oracles' style, which ultracite's presets reject. AGENTS.md "Oracle tests" has why.
+    ignorePatterns: [...(core.ignorePatterns ?? []), "**/*.oracle.ts"],
     jsPlugins: [
       { name: "vite-plus", specifier: "vite-plus/oxlint-plugin" },
       { name: "constella", specifier: "@constella/lint" },

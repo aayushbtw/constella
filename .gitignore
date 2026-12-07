@@ -18,3 +18,4 @@ worker-configuration.d.ts
 # Built by `shadcn build`
 apps/site/public/r
 .tomekit
+.oracle-gaps-*

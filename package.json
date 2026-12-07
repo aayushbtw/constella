@@ -11,7 +11,9 @@
     "dev": "vp dev",
     "fix": "vp run site#generate && vp check --fix",
     "test": "vp test",
-    "test:oracles": "vitest run --config apps/site/vitest.oracle.config.ts && vitest run --config packages/ui/vitest.oracle.config.ts"
+    "test:oracles": "vp run test:oracles:site && vp run test:oracles:ui",
+    "test:oracles:site": "oracle-gaps --package apps/site --config vitest.oracle.config.ts --source src/lib/negotiation.ts --seed 42 | awk '/^oracle-gaps: done completed, 0 gaps, report/ { ok = 1 } END { exit !ok }'",
+    "test:oracles:ui": "oracle-gaps --package packages/ui --config vitest.oracle.config.ts --source scripts/pins.ts --seed 42 | awk '/^oracle-gaps: done completed, 0 gaps, report/ { ok = 1 } END { exit !ok }'"
   },
   "devDependencies": {
     "@constella/lint": "workspace:*",
@@ -24,7 +26,7 @@
     "ultracite": "7.12.4",
     "vite": "catalog:",
     "vite-plus": "catalog:",
-    "vitest": "^4.1.12"
+    "vitest": "^5.1.0"
   },
   "devEngines": {
     "packageManager": {

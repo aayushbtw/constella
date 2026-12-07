@@ -17,4 +17,5 @@ jobs:
           run-install: true
       - run: vp run check
       - run: vp run test
+      - run: vp run test:oracles
       - run: vp run build
