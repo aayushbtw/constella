@@ -2,6 +2,16 @@
 
 What each component does beyond the shared rules in the other files. Alphabetical.
 
+## Accordion
+
+Rows split by `borderSubtle` hairlines, none after the last, with no box of its own; a `border` box around it keeps the hairlines subtle, as a flush card's rows do. The trigger is a `textMd` row in medium with `space.popup` above and below and no side padding, so its text lines up with what's around it; the content is regular `textMd` in `textSecondary`, as a card's description is, with the same `space.popup` under it. It reads as a link, so hover underlines it as Link does on hover (`textPrimary`, `space.xxs` offset) and it doesn't press. The chevron is muted, at the end, centered on the label's first line. Disabled takes the shared fade on `data-disabled` only: with `collapsible={false}` the open trigger reports `aria-disabled` but still reads as on.
+
+| Motion | Values |
+| --- | --- |
+| Content opening and shutting | A [Collapsible](#collapsible)'s panel: its height and opacity on `layout`, shutting on `layoutExit` + `out`; jumps under reduced motion |
+| The chevron | Turns a half on the panel's timing each way: `layout` opening, `layoutExit` + `out` shutting. Snaps under reduced motion |
+| From the keyboard | Panel and chevron change at once; trigger and panel carry `data-accordion-instant`. A later change from the app's `value` still animates |
+
 ## Alert
 
 A box like a card, a control's radius and padding: `border` border, `raised` fill. Its `color` colors only the icon, so the title and description stay neutral; the icon sits on the title's first line, and an action takes its own column at the end, centered on the text. In an alert under 24rem the action drops under the text instead.

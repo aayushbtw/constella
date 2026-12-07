@@ -16,33 +16,41 @@ interface OpenChangeDetails {
   source: string;
 }
 
+type ChangeValue = boolean | readonly string[];
+
 // ui-sdk marks no change `data-instant` outside Tooltip, but reports how each one came about.
-function skipsMotion(_open: boolean, { reason, source }: OpenChangeDetails) {
+function skipsMotion(
+  _value: ChangeValue,
+  { reason, source }: OpenChangeDetails
+) {
   return (
     source === "keyboard" || reason === "focus-out" || reason === "item-press"
   );
 }
 
-/** Wraps a popup root's `onOpenChange`; `skip` is true while `skips` holds, by default while the keyboard, Esc or a picked item moved it. */
-function useSkipMotion<Details extends OpenChangeDetails>(
-  onOpenChange?: (open: boolean, details: Details) => void,
-  skips: (open: boolean, details: Details) => boolean = skipsMotion
+/** Wraps a root's change callback, like a popup's `onOpenChange`; `skip` is true while `skips` holds, by default while the keyboard, Esc or a picked item moved it. */
+function useSkipMotion<
+  Value extends ChangeValue,
+  Details extends OpenChangeDetails,
+>(
+  onChange?: (value: Value, details: Details) => void,
+  skips: (value: Value, details: Details) => boolean = skipsMotion
 ) {
   const [skip, setSkip] = useState(false);
-  function handleOpenChange(open: boolean, details: Details) {
-    const next = skips(open, details);
+  function handleChange(value: Value, details: Details) {
+    const next = skips(value, details);
     if (next !== skip) {
       // ui-sdk reads the content's transitions right after this callback, so the attribute lands first.
       flushSync(() => {
         setSkip(next);
       });
     }
-    onOpenChange?.(open, details);
+    onChange?.(value, details);
   }
   function reset() {
     setSkip(false);
   }
-  return [skip, handleOpenChange, reset] as const;
+  return [skip, handleChange, reset] as const;
 }
 
 interface OpenChangeHandlers<Details extends OpenChangeDetails> {

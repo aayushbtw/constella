@@ -39,6 +39,27 @@
       "docs": "Needs the StyleX compiler with an `@/*` alias. Start the stylesheet the root route or layout links with `@layer ui-sdk;`, then `@import` lib/constella/base.css. Toggle dark mode with a `.dark` class on <html>. Setup per framework: https://constella.aayush.cv/docs/installation/index.md. Every docs page: https://constella.aayush.cv/llms.txt"
     },
     {
+      "name": "accordion",
+      "type": "registry:ui",
+      "title": "Accordion",
+      "description": "Headings that each open a section, growing to its height.",
+      "dependencies": [
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "@stylexjs/stylex",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.24"
+      ],
+      "registryDependencies": ["https://constella.aayush.cv/r/base.json"],
+      "files": [
+        {
+          "path": "src/components/primitives/accordion.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "docs": "Usage: https://constella.aayush.cv/docs/components/accordion/index.md"
+    },
+    {
       "name": "alert",
       "type": "registry:ui",
       "title": "Alert",

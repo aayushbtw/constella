@@ -1,6 +1,14 @@
 import type { ComponentType } from "react";
 
 import {
+  AccordionBordersDemo,
+  AccordionCardDemo,
+  AccordionDemo,
+  AccordionDisabledDemo,
+  AccordionMultipleDemo,
+  AccordionRtlDemo,
+} from "~/components/demos/accordion";
+import {
   AlertActionDemo,
   AlertDemo,
   AlertColorDemo,
@@ -480,6 +488,12 @@ import {
 } from "~/components/demos/typography";
 
 const demos = {
+  accordion: AccordionDemo,
+  "accordion-borders": AccordionBordersDemo,
+  "accordion-card": AccordionCardDemo,
+  "accordion-disabled": AccordionDisabledDemo,
+  "accordion-multiple": AccordionMultipleDemo,
+  "accordion-rtl": AccordionRtlDemo,
   alert: AlertDemo,
   "alert-action": AlertActionDemo,
   "alert-status": AlertColorDemo,
