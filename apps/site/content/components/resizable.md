@@ -69,7 +69,7 @@ Use `orientation="vertical"` to stack the panels, and give the group a height.
 <!-- ::demo name="resizable-vertical" -->
 
 ```tsx
-<ResizablePanelGroup orientation="vertical" sx={styles.box}>
+<ResizablePanelGroup orientation="vertical" sx={[styles.box, styles.tall]}>
   <ResizablePanel defaultSize={25}>
     <div>Header</div>
   </ResizablePanel>
@@ -80,14 +80,14 @@ Use `orientation="vertical"` to stack the panels, and give the group a height.
 </ResizablePanelGroup>
 ```
 
-## Handle
+## Resizable Grip
 
 Put a `ResizableGrip` in the handle to draw a grip on its line.
 
 <!-- ::demo name="resizable-handle" -->
 
 ```tsx
-<ResizablePanelGroup sx={styles.box}>
+<ResizablePanelGroup sx={[styles.box, styles.tall]}>
   <ResizablePanel defaultSize={25}>
     <div>Sidebar</div>
   </ResizablePanel>
@@ -115,15 +115,11 @@ Set `step` and `largeStep` on `ResizablePanelGroup`.
 
 ## API Reference
 
-Each part takes every prop of its part in [UI SDK Resizable](https://ui-sdk.dev/docs/react/components/resizable#api-reference), plus `sx`, applied last. `ResizablePanelGroup` is UI SDK's `Resizable`.
+`ResizablePanelGroup`, `ResizablePanel` and `ResizableHandle` take every prop of their part in [UI SDK Resizable](https://ui-sdk.dev/docs/react/components/resizable#api-reference), plus `sx`, applied last. `ResizablePanelGroup` is ui-sdk's `Resizable`. `ResizableGrip` takes every `div` prop, plus `sx`.
 
-| Part | Prop | Values | Default |
-| --- | --- | --- | --- |
-| `ResizableHandle` | `aria-label` | `string`, required |  |
-| `ResizablePanelGroup` | `orientation` | `"horizontal"` \| `"vertical"` | `"horizontal"` |
-| `ResizablePanel` | `defaultSize` | a percent as a `number`, or a `%`, `px` or `rem` string | an even share of what's left |
-| `ResizablePanel` | `minSize`, `maxSize` | a percent as a `number`, or a `%`, `px` or `rem` string |  |
-| `ResizablePanel` | `collapsible` | `boolean` | `false` |
-| `ResizablePanel` | `collapsedSize` | a percent as a `number`, or a `%`, `px` or `rem` string | `0` |
+| Part              | Prop         | Values             | Default |
+| ----------------- | ------------ | ------------------ | ------- |
+| `ResizableHandle` | `aria-label` | `string`, required |         |
+| `ResizableGrip`   | `sx`         | StyleX styles      |         |
 
 A `collapsible` panel collapses to `collapsedSize` when dragged past half the way below its `minSize`, on Enter, or on a double-click on its handle.
