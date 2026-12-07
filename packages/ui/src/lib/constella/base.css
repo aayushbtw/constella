@@ -219,10 +219,11 @@
     outline: none;
   }
 
-  /* A list item shows the keyboard on its highlight fill, so it draws no ring. */
+  /* A list item shows the keyboard on its highlight fill, so it draws no ring. A menubar's
+     triggers are menu items with no fill at rest, so they keep it. */
   :where(
     [role="option"],
-    [role="menuitem"],
+    [role="menuitem"]:not([data-slot="menubar"] > *),
     [role="menuitemcheckbox"],
     [role="menuitemradio"]
   ):focus-visible {
