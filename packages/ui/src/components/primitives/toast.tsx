@@ -582,5 +582,5 @@ export {
   ToastTitle,
   toastTypes,
 };
-export { toast } from "@ui-sdk/react/toast";
+export { createToaster, toast } from "@ui-sdk/react/toast";
 export type { ToastType };

@@ -145,6 +145,7 @@ Every part takes `sx`, applied last. For the rest, see [UI SDK Toast](https://ui
 | `toast.update(id, options)` | Changes a toast in place, returns whether it was still showing |
 | `toast.dismiss(id?)` | Closes one toast, or all without an id |
 | `toast.promise(promise, states)` | Follows a promise through its states, returns the id |
+| `createToaster(options?)` | Makes a second queue with the same methods; pass it to `Toaster` or `ToastRegion` as `toaster` |
 
 ### Options
 

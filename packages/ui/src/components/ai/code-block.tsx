@@ -398,7 +398,7 @@ function CodeBlockLine({
         stylex.props(styles.line, lineVariantStyles[variant], sx)
       )}
     >
-      <span>{empty ? "\n" : children}</span>
+      <span data-slot="code-block-line-content">{empty ? "\n" : children}</span>
     </span>
   );
 }

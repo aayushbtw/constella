@@ -9,6 +9,7 @@ import {
   Sheet,
   SheetBody,
   SheetClose,
+  SheetCloseButton,
   SheetContent,
   SheetDescription,
   SheetFooter,
@@ -20,19 +21,14 @@ import {
 
 const agent = createAgent();
 
-function EditProfile({
-  showCloseButton,
-  side,
-}: {
-  showCloseButton?: boolean;
-  side?: (typeof sheetSides)[number];
-}) {
+function EditProfile({ side }: { side?: (typeof sheetSides)[number] }) {
   return (
     <Sheet side={side}>
       <SheetTrigger render={<Button variant="outline" />}>
         Edit profile
       </SheetTrigger>
-      <SheetContent showCloseButton={showCloseButton}>
+      <SheetContent>
+        <SheetCloseButton />
         <SheetHeader>
           <SheetTitle>Profile</SheetTitle>
           <SheetDescription>
@@ -98,9 +94,15 @@ test("the close button keeps its slot as the sheet's direct child, so the header
   expect(close.parentElement).toBe(sheet);
 });
 
-test("`showCloseButton={false}` leaves the close button out", async () => {
-  render(<EditProfile showCloseButton={false} />);
-  await open();
+test("a sheet without `SheetCloseButton` has no close button", async () => {
+  render(
+    <Sheet defaultOpen>
+      <SheetContent>
+        <SheetTitle>Profile</SheetTitle>
+      </SheetContent>
+    </Sheet>
+  );
+  await screen.findByRole("dialog", { name: "Profile" });
 
   expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
 });

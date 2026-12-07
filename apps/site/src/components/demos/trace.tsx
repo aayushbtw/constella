@@ -68,6 +68,7 @@ import {
 import {
   Sheet,
   SheetBody,
+  SheetCloseButton,
   SheetContent,
   SheetDescription,
   SheetHeader,
@@ -780,6 +781,7 @@ function TraceSheetDemo() {
               </TraceLine>
             </SheetTrigger>
             <SheetContent>
+              <SheetCloseButton />
               <SheetHeader>
                 <SheetTitle>package.json</SheetTitle>
                 <SheetDescription>1 addition, 1 deletion</SheetDescription>

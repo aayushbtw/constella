@@ -1011,7 +1011,6 @@ function Sidebar({
       <Sheet onOpenChange={setOpenMobile} open={openMobile} side={side}>
         <SheetContent
           data-section-change={sectionChange}
-          showCloseButton={false}
           sx={[styles.sheet, sx]}
         >
           <SheetTitle sx={visuallyHidden.base}>Sidebar</SheetTitle>

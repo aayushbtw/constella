@@ -7,6 +7,7 @@ import {
   Sheet,
   SheetBody,
   SheetClose,
+  SheetCloseButton,
   SheetContent,
   SheetDescription,
   SheetFooter,
@@ -27,6 +28,7 @@ function SheetDemo() {
       <Sheet>
         <SheetTrigger render={<Button variant="outline" />}>Open</SheetTrigger>
         <SheetContent>
+          <SheetCloseButton />
           <SheetHeader>
             <SheetTitle>Edit profile</SheetTitle>
             <SheetDescription>
@@ -67,6 +69,7 @@ function SheetSideDemo() {
             {side}
           </SheetTrigger>
           <SheetContent>
+            <SheetCloseButton />
             <SheetHeader>
               <SheetTitle>Edit profile</SheetTitle>
               <SheetDescription>

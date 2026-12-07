@@ -37,7 +37,6 @@ type SheetContentProps = Omit<
   "children"
 > & {
   children?: ReactNode;
-  showCloseButton?: boolean;
 };
 
 const sideways = ":is([data-side='left'], [data-side='right'])";
@@ -136,13 +135,25 @@ function SheetClose({
   return <DrawerClosePrimitive {...withStyles(props, stylex.props(sx))} />;
 }
 
-/** Renders the backdrop and the sheet, with a close button unless `showCloseButton={false}`. */
-function SheetContent({
-  children,
-  showCloseButton = true,
+function SheetCloseButton({
   sx,
   ...props
-}: SheetContentProps) {
+}: Omit<Styled<ComponentProps<typeof DrawerClosePrimitive>>, "render">) {
+  return (
+    <DrawerClosePrimitive
+      render={
+        <CloseButton
+          data-slot="dialog-close-button"
+          sx={[dialogStyles.closeButton, sx]}
+        />
+      }
+      {...props}
+    />
+  );
+}
+
+/** Renders the backdrop and the sheet. */
+function SheetContent({ children, sx, ...props }: SheetContentProps) {
   return (
     <>
       <DrawerBackdropPrimitive
@@ -155,16 +166,6 @@ function SheetContent({
         )}
       >
         {children}
-        {showCloseButton && (
-          <DrawerClosePrimitive
-            render={
-              <CloseButton
-                data-slot="dialog-close-button"
-                sx={dialogStyles.closeButton}
-              />
-            }
-          />
-        )}
       </DrawerContentPrimitive>
     </>
   );
@@ -224,6 +225,7 @@ export {
   Sheet,
   SheetBody,
   SheetClose,
+  SheetCloseButton,
   SheetContent,
   SheetDescription,
   SheetFooter,
