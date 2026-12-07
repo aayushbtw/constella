@@ -175,6 +175,10 @@ A `strokes.indicator` line in `accentSolid` along the window's top, on `layers.l
 
 A popover whose popup is no surface: it holds two cards, a Command list at `sizes.modelPicker` and the highlighted model's details, opening and closing together on the popover's motion. The card shows once a row is reached by arrow key or the pointer rests on it for `hoverCardDelay`, then follows the highlight, so skimming the list never flashes it. A pick closes the picker at once, with no exit. The card opens at the list's `inline-end`, or `inline-start` for a picker at a row's end; opening upward it lines up with the list's bottom, nearest the trigger, and it wraps under the list when both don't fit. Logos are one-color masks painted in the text color. While the card shows, each row is described by it (`aria-describedby`), so a screen reader hears the highlighted model's details after its name.
 
+## Number input
+
+An input group, not a box of its own, so it takes the group's edge, ring, invalid halo, fade and sizes. The step buttons are `icon-xs` ghost buttons in inline addons, at the group's even inset. A button at its bound is disabled and takes the shared fade. Digits are tabular, so the value doesn't shift as it steps. While a scrub holds the pointer locked, the cursor is a `textPrimary` horizontal arrow at `sizes.icon`, centered on the pointer, above everything on `layers.loadingBar`.
+
 ## Pagination
 
 Page links and steps are ghost buttons `space.xxs` apart. The current page draws as outline: a `border` edge on the page's `background`, so it reads as the button the reader is on, not one more to press. Numbers are tabular, so the row doesn't shift as the range moves. First and Last are icon-only by default, since a double arrow needs no word beside Previous and Next. The ellipsis takes a `controlMd` square, a page link's size, so a gap holds the same room as the page it stands for.
