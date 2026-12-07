@@ -47,6 +47,7 @@ import {
 import {
   DataTable,
   DataTableActionBar,
+  DataTableActionBarAction,
   DataTableColumnHeader,
   DataTablePagination,
   DataTableSelectAll,
@@ -654,8 +655,8 @@ function Bar() {
     <>
       <DataTable empty="No payments." label="Payments" table={table} />
       <DataTableActionBar label="Payment actions" table={table}>
-        <Button>Copy emails</Button>
-        <Button
+        <DataTableActionBarAction>Copy emails</DataTableActionBarAction>
+        <DataTableActionBarAction
           data-agent-confirm={`Deletes ${selected} selected payments`}
           onClick={() => {
             const ids = new Set(table.getSelectedRowIds());
@@ -664,7 +665,7 @@ function Bar() {
           }}
         >
           Delete
-        </Button>
+        </DataTableActionBarAction>
       </DataTableActionBar>
     </>
   );
@@ -716,6 +717,75 @@ test("an agent can't reach the action bar while no row is selected", async () =>
     expect(entry.disabled).not.toBe(true);
     expect(entry.actions).toContain("press");
   }
+});
+
+test("the action bar is one Tab stop, and arrow keys move between its actions", () => {
+  render(<Bar />);
+  fireEvent.click(checkboxIn("abe@acme.com"));
+  const bar = screen.getByRole("toolbar", { name: "Payment actions" });
+  expect(bar.dataset.slot).toBe("data-table-action-bar");
+  const [copy, remove, clear] = [
+    "Copy emails",
+    "Delete",
+    "Clear selection",
+  ].map((name) => within(bar).getByRole("button", { name }));
+  const stops = [copy, remove, clear].map((button) => button?.tabIndex);
+  expect(stops.filter((index) => index === 0)).toHaveLength(1);
+  expect(stops.filter((index) => index === -1)).toHaveLength(2);
+
+  copy?.focus();
+  press("ArrowRight");
+  expect(document.activeElement).toBe(remove);
+  press("ArrowRight");
+  expect(document.activeElement).toBe(clear);
+  press("ArrowRight");
+  expect(document.activeElement).toBe(copy);
+  press("ArrowLeft");
+  expect(document.activeElement).toBe(clear);
+  press("Home");
+  expect(document.activeElement).toBe(copy);
+  press("End");
+  expect(document.activeElement).toBe(clear);
+  expect([copy, remove, clear].map((button) => button?.tabIndex)).toEqual([
+    -1, -1, 0,
+  ]);
+});
+
+test("a Dropdown Menu trigger in the action bar is one of its arrow stops, and ArrowDown opens its menu", () => {
+  render(
+    <DataTableActionBar
+      label="Payment actions"
+      table={{ getSelectedRowIds: () => ["p1"], resetRowSelection: () => {} }}
+    >
+      <DataTableActionBarAction>Copy emails</DataTableActionBarAction>
+      <DropdownMenu>
+        <DropdownMenuTrigger render={<DataTableActionBarAction />}>
+          Export
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem>CSV</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </DataTableActionBar>
+  );
+  const bar = screen.getByRole("toolbar", { name: "Payment actions" });
+  const [copy, exporter, clear] = [
+    "Copy emails",
+    "Export",
+    "Clear selection",
+  ].map((name) => within(bar).getByRole("button", { name }));
+  expect(exporter?.getAttribute("aria-haspopup")).toBe("menu");
+  expect(bar.querySelectorAll("button button")).toHaveLength(0);
+
+  copy?.focus();
+  press("ArrowRight");
+  expect(document.activeElement).toBe(exporter);
+  press("ArrowDown");
+  expect(screen.getByRole("menu")).toBeTruthy();
+  press("Escape");
+  expect(document.activeElement).toBe(exporter);
+  press("ArrowRight");
+  expect(document.activeElement).toBe(clear);
 });
 
 const noneSelected: RowSelectionState = {};
