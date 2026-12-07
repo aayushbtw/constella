@@ -173,7 +173,7 @@ function CarouselOrientationDemo() {
   );
 }
 
-function CarouselApiDemo() {
+function CarouselControllerDemo() {
   // oxlint-disable-next-line react/hook-use-state -- created once and never set, as ui-sdk's controller docs do
   const [carousel] = useState(createCarouselController);
   const page = useSyncExternalStore(
@@ -258,8 +258,8 @@ function CarouselRtlDemo() {
 }
 
 export {
-  CarouselApiDemo,
   CarouselAutoplayDemo,
+  CarouselControllerDemo,
   CarouselDemo,
   CarouselOrientationDemo,
   CarouselRtlDemo,

@@ -95,8 +95,8 @@ import {
   CardWellDemo,
 } from "~/components/demos/card";
 import {
-  CarouselApiDemo,
   CarouselAutoplayDemo,
+  CarouselControllerDemo,
   CarouselDemo,
   CarouselOrientationDemo,
   CarouselRtlDemo,
@@ -615,8 +615,8 @@ const demos = {
   "card-filled": CardFilledDemo,
   "card-well": CardWellDemo,
   carousel: CarouselDemo,
-  "carousel-api": CarouselApiDemo,
   "carousel-autoplay": CarouselAutoplayDemo,
+  "carousel-controller": CarouselControllerDemo,
   "carousel-orientation": CarouselOrientationDemo,
   "carousel-rtl": CarouselRtlDemo,
   "carousel-size": CarouselSizeDemo,

@@ -154,7 +154,7 @@ const styles = stylex.create({
 
 Use `createCarouselController` to read or change the page from outside the carousel. Pass it to `Carousel` as `controller`, and read its page with `useSyncExternalStore`. `getPageCount()` is `null` until the carousel measures its slides.
 
-<!-- ::demo name="carousel-api" -->
+<!-- ::demo name="carousel-controller" -->
 
 ```tsx
 const [carousel] = useState(createCarouselController);
