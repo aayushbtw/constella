@@ -1,7 +1,7 @@
 import path from "node:path";
 
 import stylex from "@stylexjs/unplugin/vite";
-import { defineConfig } from "vitest/config";
+import { defineConfig } from "vite-plus";
 
 export default defineConfig({
   root: import.meta.dirname,
