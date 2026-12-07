@@ -90,6 +90,7 @@ const styles = stylex.create({
     flexGrow: 1,
     minHeight: 0,
     overflowY: "auto",
+    paddingBlockEnd: space.md,
     paddingInlineEnd: space.md,
     paddingInlineStart: space.md,
   },
