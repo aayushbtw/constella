@@ -228,16 +228,14 @@ test.each(["mouse", "touch"] as const)(
 test("a horizontal bar opens its menus below, a vertical one beside", async () => {
   const { unmount } = render(<App />);
   fireEvent.click(trigger("File"));
-  expect((await screen.findByRole("menu")).dataset).toMatchObject({
-    side: "bottom",
-  });
+  const below = await screen.findByRole("menu");
+  expect(below.dataset).toMatchObject({ side: "bottom" });
   unmount();
 
   render(<App orientation="vertical" />);
   fireEvent.click(trigger("File"));
-  expect((await screen.findByRole("menu")).dataset).toMatchObject({
-    side: "right",
-  });
+  const beside = await screen.findByRole("menu");
+  expect(beside.dataset).toMatchObject({ side: "right" });
 });
 
 test("picking an item runs onSelect, closes the menu and focuses its trigger", async () => {

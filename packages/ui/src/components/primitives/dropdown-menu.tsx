@@ -362,13 +362,7 @@ function DropdownMenuContent<Payload = unknown>({
   sideOffset = Number(offsets.popover),
   ...props
 }: DropdownMenuContentProps<Payload>) {
-  return (
-    <Popup<Payload>
-      align={align}
-      sideOffset={sideOffset}
-      {...props}
-    />
-  );
+  return <Popup<Payload> align={align} sideOffset={sideOffset} {...props} />;
 }
 
 function DropdownMenuGroup({
