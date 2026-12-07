@@ -86,13 +86,17 @@ function parts(title: string, folder: Folder | undefined) {
         ),
     "utf-8"
   );
-  const names =
-    /^export \{(?<names>[^}]+)\}/mu.exec(source)?.groups?.names ?? "";
   const prefix = title.replaceAll(" ", "");
 
-  return names
-    .split(",")
-    .map((name) => name.trim())
+  return [...source.matchAll(/^export \{(?<names>[^}]+)\}/gmu)]
+    .flatMap((match) => match.groups?.names.split(",") ?? [])
+    .map(
+      (name) =>
+        name
+          .trim()
+          .split(/\s+as\s+/u)
+          .at(-1) ?? ""
+    )
     .filter((name) => /^[A-Z]/u.test(name))
     .map((name) =>
       name
