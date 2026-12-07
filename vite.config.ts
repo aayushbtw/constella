@@ -13,11 +13,16 @@ export default defineConfig({
       ...(ultraciteFmt.ignorePatterns ?? []),
       "**/routeTree.gen.ts",
       ".agents/skills/**",
+      ".claude/skills/**",
     ],
   },
   lint: {
     extends: [core, react, tanstack, antiSlop],
-    ignorePatterns: [...(core.ignorePatterns ?? [])],
+    ignorePatterns: [
+      ...(core.ignorePatterns ?? []),
+      "**/*.oracle.ts",
+      "**/vitest.oracle.config.ts",
+    ],
     jsPlugins: [
       { name: "vite-plus", specifier: "vite-plus/oxlint-plugin" },
       { name: "constella", specifier: "@constella/lint" },
