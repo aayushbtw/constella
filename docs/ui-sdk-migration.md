@@ -247,7 +247,7 @@ A read-only audit of `ui-sdk` at dac4fe3a listed ui-sdk features that improve pa
 | --- | --- | --- | --- | --- | --- | --- |
 | Select | Search inside long lists; matches marked; counts announced | `SelectInput`, `SelectList`, `SelectEmpty`, `SelectItemText` (select.md:702, :1842) | select.tsx:427, :457 | M | high | `merged` [#152](https://github.com/aayushbtw/constella/pull/152) |
 | Combobox, Command | Typed text marked in each result | `ComboboxItemText` (combobox.md:449), `CommandItemText` (command.md:372) | combobox.tsx:546, command.tsx:276 | S | high | `merged` [#151](https://github.com/aayushbtw/constella/pull/151) |
-| Dropdown Menu | Right-click or long-press menu, Shift+F10 / context-menu key | `MenuContextTrigger` (menu.md:403) | dropdown-menu.tsx:519 | M | high | todo |
+| Dropdown Menu | Right-click or long-press menu, Shift+F10 / context-menu key | `MenuContextTrigger` (menu.md:403) | dropdown-menu.tsx:519 | M | high | done |
 | Command | Async command busy state, blocks double runs | promise from `onSelect` sets `data-pending`, `aria-busy` (command.md:874) | command.tsx:276 | S | med | todo |
 | Combobox | Async search with debounce, stale results dropped, loading/error | `useAsyncOptions` + `ComboboxStatus` (combobox.md:1780) | combobox.tsx:688 | M | med | todo |
 | Tooltip | Platform shortcut glyphs and `aria-keyshortcuts` | `shortcut` + `TooltipShortcut` (tooltip.md:154) | tooltip.tsx:101, demos/tooltip.tsx:60 | S | med | todo |

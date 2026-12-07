@@ -193,6 +193,8 @@ A select's items and a menu's are the same row: `md` corners inside the popup's 
 
 Labels pad by the side inset and separators stop at it, so a label's text, a row's text and a separator's ends line up; the tick sits the side inset from the end. A menu is at least `sizes.menuLg` (200px) wide, room for a label beside its value, or `sizes.menu` (144px) at `sm`. A menu stays open while a checkbox or radio item toggles, so its tick draws in and fades out like a checkbox's. A destructive item turns red and highlights in `dangerSubtle`. A popup never grows past the viewport (`--available-width`); a long item wraps, anywhere if it must, and its icon and shortcut keep their size.
 
+A context menu opens with its start corner at the pointer and scales from there on the same popup motion. Opened from the keyboard, it sits under the focused area. Either way its least width is the menu's, not the area's.
+
 A filtered menu is a command in a popover.
 
 ## Progress and meter

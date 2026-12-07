@@ -37,6 +37,7 @@ function Page({
       <ContextMenuTrigger
         aria-label="Page actions"
         disabled={disabled}
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- ui-sdk renders the area as a div; the role lets aria-label name it
         role="group"
         tabIndex={tabIndex}
       >

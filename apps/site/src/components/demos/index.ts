@@ -160,6 +160,18 @@ import {
 } from "~/components/demos/combobox";
 import { CommandDemo, CommandDialogDemo } from "~/components/demos/command";
 import {
+  ContextMenuCheckboxesDemo,
+  ContextMenuDemo,
+  ContextMenuDestructiveDemo,
+  ContextMenuGroupsDemo,
+  ContextMenuIconsDemo,
+  ContextMenuRadioGroupDemo,
+  ContextMenuRtlDemo,
+  ContextMenuShortcutsDemo,
+  ContextMenuSidesDemo,
+  ContextMenuSubmenuDemo,
+} from "~/components/demos/context-menu";
+import {
   DataTableActionBarDemo,
   DataTableDemo,
   DataTableFilterDemo,
@@ -624,6 +636,16 @@ const demos = {
   "combobox-size": ComboboxSizeDemo,
   command: CommandDemo,
   "command-dialog": CommandDialogDemo,
+  "context-menu": ContextMenuDemo,
+  "context-menu-checkboxes": ContextMenuCheckboxesDemo,
+  "context-menu-destructive": ContextMenuDestructiveDemo,
+  "context-menu-groups": ContextMenuGroupsDemo,
+  "context-menu-icons": ContextMenuIconsDemo,
+  "context-menu-radio-group": ContextMenuRadioGroupDemo,
+  "context-menu-rtl": ContextMenuRtlDemo,
+  "context-menu-shortcuts": ContextMenuShortcutsDemo,
+  "context-menu-sides": ContextMenuSidesDemo,
+  "context-menu-submenu": ContextMenuSubmenuDemo,
   code: CodeDemo,
   "code-block": CodeBlockDemo,
   "code-block-actions": CodeBlockActionsDemo,
