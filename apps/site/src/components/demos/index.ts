@@ -324,6 +324,14 @@ import {
   ShimmerDemo,
 } from "~/components/demos/marker";
 import {
+  MenubarCheckboxDemo,
+  MenubarDemo,
+  MenubarIconsDemo,
+  MenubarRadioDemo,
+  MenubarRtlDemo,
+  MenubarSubmenuDemo,
+} from "~/components/demos/menubar";
+import {
   ModelPickerDemo,
   ModelPickerSideDemo,
 } from "~/components/demos/model-picker";
@@ -817,6 +825,12 @@ const demos = {
   "meter-status": MeterColorDemo,
   "meter-value": MeterValueDemo,
   "meter-variant": MeterVariantDemo,
+  menubar: MenubarDemo,
+  "menubar-checkbox": MenubarCheckboxDemo,
+  "menubar-icons": MenubarIconsDemo,
+  "menubar-radio": MenubarRadioDemo,
+  "menubar-rtl": MenubarRtlDemo,
+  "menubar-submenu": MenubarSubmenuDemo,
   message: MessageDemo,
   calendar: CalendarDemo,
   "calendar-range": CalendarRangeDemo,
