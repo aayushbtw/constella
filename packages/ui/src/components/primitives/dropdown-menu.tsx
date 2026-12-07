@@ -28,7 +28,11 @@ import type {
 import { createContext, use } from "react";
 import type { ComponentProps, ReactNode } from "react";
 
-import { createSkipMotion, popupMotion } from "@/lib/constella/motion";
+import {
+  createSkipMotion,
+  popupMotion,
+  skipsMotion,
+} from "@/lib/constella/motion";
 import type { Sx } from "@/lib/constella/styles";
 import {
   popupReset,
@@ -270,6 +274,15 @@ const sizeStyles = {
 >;
 
 const [MenuSkipMotion, useMenuSkipMotion] = createSkipMotion();
+
+// Only a menubar opens a top-level menu on hover or hands it to another, and a switch is instant.
+const switchesMenu = (
+  open: boolean,
+  details: { reason: string; source: string }
+) =>
+  skipsMotion(open, details) ||
+  details.reason === "trigger-hover" ||
+  details.reason === "submenu-switch";
 const Size = createContext<DropdownMenuSize>("default");
 
 function useSizeStyles() {
@@ -285,6 +298,7 @@ function DropdownMenu({
     <MenuSkipMotion
       onOpenChange={onOpenChange}
       onOpenChangeComplete={onOpenChangeComplete}
+      skips={switchesMenu}
     >
       {(handlers) => <Menu {...handlers} {...props} />}
     </MenuSkipMotion>

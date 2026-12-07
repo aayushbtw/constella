@@ -1212,6 +1212,29 @@
       "docs": "Usage: https://constella.aayush.cv/docs/components/navigation-menu/index.md"
     },
     {
+      "name": "menubar",
+      "type": "registry:ui",
+      "title": "Menubar",
+      "description": "A row of menus, as in a desktop app, with one tab stop and arrow keys between them.",
+      "dependencies": [
+        "@stylexjs/stylex",
+        "@ui-sdk/core@0.1.0-beta.24 - 0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.24 - 0.1.0-beta.24"
+      ],
+      "registryDependencies": [
+        "https://constella.aayush.cv/r/base.json",
+        "https://constella.aayush.cv/r/button.json",
+        "https://constella.aayush.cv/r/dropdown-menu.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/primitives/menubar.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "docs": "Usage: https://constella.aayush.cv/docs/components/menubar/index.md"
+    },
+    {
       "name": "meter",
       "type": "registry:ui",
       "title": "Meter",
