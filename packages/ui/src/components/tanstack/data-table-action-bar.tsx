@@ -1,10 +1,13 @@
 "use client";
 
 import * as stylex from "@stylexjs/stylex";
+import { renderElement } from "@ui-sdk/react/primitive";
+import { Toolbar, ToolbarButton } from "@ui-sdk/react/toolbar";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/primitives/button";
+import type { ButtonProps } from "@/components/primitives/button";
 import type { Sx } from "@/lib/constella/styles";
 import { typeStyles } from "@/lib/constella/styles";
 import {
@@ -117,7 +120,7 @@ function DataTableActionBar({
   sx,
   table,
 }: {
-  /** The actions, such as Buttons or a Dropdown Menu trigger. */
+  /** The actions: `DataTableActionBarAction`s, or a Dropdown Menu trigger rendered as one. */
   children?: ReactNode;
   /** Names the bar for screen readers. */
   label: string;
@@ -147,10 +150,9 @@ function DataTableActionBar({
     }
   }, [open]);
   return (
-    <div
+    <Toolbar
       aria-label={label}
       data-closed={open ? undefined : ""}
-      data-slot="data-table-action-bar"
       inert={!open}
       onFocus={({ currentTarget, relatedTarget }) => {
         if (!currentTarget.contains(relatedTarget)) {
@@ -168,26 +170,51 @@ function DataTableActionBar({
         }
       }}
       ref={bar}
-      role="toolbar"
+      // ui-sdk writes `toolbar` over a passed slot.
+      render={(rendered, state) =>
+        renderElement(
+          "div",
+          { ...rendered, "data-slot": "data-table-action-bar" },
+          undefined,
+          state
+        )
+      }
       {...stylex.props([typeStyles.textSm, styles.bar], styles.motion, sx)}
     >
       <span {...stylex.props(styles.count)}>
         {count > 0 ? count : held} selected
       </span>
       {children}
-      <Button
+      <DataTableActionBarAction
         aria-label="Clear selection"
-        corners="rounded"
         onClick={() => {
           table.resetRowSelection(true);
         }}
-        size="sm"
-        variant="ghost"
       >
         Clear
-      </Button>
-    </div>
+      </DataTableActionBarAction>
+    </Toolbar>
   );
 }
 
-export { DataTableActionBar };
+/** A Button in the action bar, one of the items its arrow keys move between. */
+function DataTableActionBarAction({
+  corners = "rounded",
+  disabled,
+  focusableWhenDisabled,
+  size = "sm",
+  variant = "ghost",
+  ...props
+}: ButtonProps) {
+  return (
+    <ToolbarButton
+      disabled={disabled}
+      focusableWhenDisabled={focusableWhenDisabled}
+      render={
+        <Button corners={corners} size={size} variant={variant} {...props} />
+      }
+    />
+  );
+}
+
+export { DataTableActionBar, DataTableActionBarAction };

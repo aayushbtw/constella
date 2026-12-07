@@ -77,6 +77,7 @@ import {
 import {
   DataTable,
   DataTableActionBar,
+  DataTableActionBarAction,
   DataTableColumnHeader,
   DataTablePagination,
   DataTableSelectAll,
@@ -868,8 +869,7 @@ function DataTableActionBarDemo() {
           />
         </div>
         <DataTableActionBar label="Payment actions" table={table}>
-          <Button
-            corners="rounded"
+          <DataTableActionBarAction
             onClick={() => {
               void navigator.clipboard.writeText(
                 table
@@ -878,27 +878,22 @@ function DataTableActionBarDemo() {
                   .join("\n")
               );
             }}
-            size="sm"
-            variant="ghost"
           >
             <Glyph icon={Copy01Icon} />
             Copy emails
-          </Button>
-          <Button
+          </DataTableActionBarAction>
+          <DataTableActionBarAction
             color="danger"
-            corners="rounded"
             data-agent-confirm={`Deletes ${selected} selected ${selected === 1 ? "payment" : "payments"}`}
             onClick={() => {
               const ids = new Set(table.getSelectedRowIds());
               setRows((current) => current.filter(({ id }) => !ids.has(id)));
               table.resetRowSelection(true);
             }}
-            size="sm"
-            variant="ghost"
           >
             <Glyph icon={Delete02Icon} />
             Delete
-          </Button>
+          </DataTableActionBarAction>
         </DataTableActionBar>
       </div>
     </DemoRow>

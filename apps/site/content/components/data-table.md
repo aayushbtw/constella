@@ -65,6 +65,7 @@ DataTable
 ├── DataTableSelectAll
 ├── DataTableSelectRow
 ├── DataTableActionBar
+│   └── DataTableActionBarAction
 ├── DataTablePagination
 └── DataTableViewOptions
 ```
@@ -96,7 +97,11 @@ column.display({
 
 ## Data Table Action Bar
 
-Use `DataTableActionBar` for actions on the selected rows. It floats at the bottom of the window while any row is selected, with the count, your actions and a Clear button, and leaves when none is. Register `rowSelectionFeature`. Put [Buttons](/docs/components/button) or a [Dropdown Menu](/docs/components/dropdown-menu) trigger in it, with `corners="rounded"` so they nest in its corner, and leave room under the table for it.
+Use `DataTableActionBar` for actions on the selected rows. It floats at the bottom of the window while any row is selected, with the count, your actions and a Clear button, and leaves when none is. Register `rowSelectionFeature`, and leave room under the table for the bar.
+
+Put each action in a `DataTableActionBarAction`, a small, ghost, rounded [Button](/docs/components/button). The bar is a toolbar: Tab enters it once, and the arrow keys move between your actions and Clear.
+
+**Use `DataTableActionBarAction`, not `Button`.** A plain Button in the bar is a Tab stop of its own, and the arrow keys skip it.
 
 When Clear or one of your actions empties the selection while focus is in the bar, focus goes back to where it came into the bar from. If that control is gone, like a deleted row's checkbox, focus goes to the row now in its place, or the row before it, or the table once it's empty.
 
@@ -104,19 +109,27 @@ When Clear or one of your actions empties the selection while focus is in the ba
 
 ```tsx
 <DataTableActionBar label="Payment actions" table={table}>
-  <Button corners="rounded" size="sm" variant="ghost">
-    Copy emails
-  </Button>
-  <Button
+  <DataTableActionBarAction>Copy emails</DataTableActionBarAction>
+  <DataTableActionBarAction
     color="danger"
-    corners="rounded"
     data-agent-confirm={`Deletes ${selected} selected payments`}
-    size="sm"
-    variant="ghost"
   >
     Delete
-  </Button>
+  </DataTableActionBarAction>
 </DataTableActionBar>
+```
+
+For a [Dropdown Menu](/docs/components/dropdown-menu), render its trigger as an action. The arrow keys move past it, and Down opens its menu.
+
+```tsx
+<DropdownMenu>
+  <DropdownMenuTrigger render={<DataTableActionBarAction />}>
+    Export
+  </DropdownMenuTrigger>
+  <DropdownMenuContent>
+    <DropdownMenuItem>CSV</DropdownMenuItem>
+  </DropdownMenuContent>
+</DropdownMenu>
 ```
 
 ## Filtering
@@ -256,7 +269,8 @@ While no row is selected, the action bar is inert, so the agent can't press its 
 | Part | Adds |
 | --- | --- |
 | `DataTable` | `table`, `label`, `empty`; `onRowClick`; `activeRowId`, the open row; `query`, a `useQuery` result; `error`, shown when it fails; `columnSx`, each column's width by id; `rowHeight`, a guess for the virtualizer; `scrollRef`, the element it scrolls in when not the window; `size` |
-| `DataTableActionBar` | `table`, `label`; `children`, the actions, between the count and Clear |
+| `DataTableActionBar` | `table`, `label`; `children`, the actions, between the count and Clear. Built on [UI SDK Toolbar](https://ui-sdk.dev/docs/react/components/toolbar) |
+| `DataTableActionBarAction` | Every [Button](/docs/components/button) prop, with `corners="rounded"`, `size="sm"` and `variant="ghost"` by default |
 | `DataTableColumnHeader` | `column`, `title`; the sort icon leads in a column with `meta: { align: "end" }` |
 | `DataTablePagination` | `table`; `label`, the name of the navigation that holds first, previous, next and last, "Pagination" by default; `pageSizes`, the rows per page to offer, 10, 20, 50 and 100 by default |
 | `DataTableSelectAll` | `table` |

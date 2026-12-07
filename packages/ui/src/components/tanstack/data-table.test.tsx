@@ -751,6 +751,43 @@ test("the action bar is one Tab stop, and arrow keys move between its actions", 
   ]);
 });
 
+test("a Dropdown Menu trigger in the action bar is one of its arrow stops, and ArrowDown opens its menu", () => {
+  render(
+    <DataTableActionBar
+      label="Payment actions"
+      table={{ getSelectedRowIds: () => ["p1"], resetRowSelection: () => {} }}
+    >
+      <DataTableActionBarAction>Copy emails</DataTableActionBarAction>
+      <DropdownMenu>
+        <DropdownMenuTrigger render={<DataTableActionBarAction />}>
+          Export
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem>CSV</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </DataTableActionBar>
+  );
+  const bar = screen.getByRole("toolbar", { name: "Payment actions" });
+  const [copy, exporter, clear] = [
+    "Copy emails",
+    "Export",
+    "Clear selection",
+  ].map((name) => within(bar).getByRole("button", { name }));
+  expect(exporter?.getAttribute("aria-haspopup")).toBe("menu");
+  expect(bar.querySelectorAll("button button")).toHaveLength(0);
+
+  copy?.focus();
+  press("ArrowRight");
+  expect(document.activeElement).toBe(exporter);
+  press("ArrowDown");
+  expect(screen.getByRole("menu")).toBeTruthy();
+  press("Escape");
+  expect(document.activeElement).toBe(exporter);
+  press("ArrowRight");
+  expect(document.activeElement).toBe(clear);
+});
+
 const noneSelected: RowSelectionState = {};
 
 function clearButton() {
