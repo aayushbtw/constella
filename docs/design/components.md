@@ -151,6 +151,10 @@ A popover opened by resting on a link or focusing it by keyboard, never by a tap
 
 An input's surface, at `radii.md`, drawn once around a borderless control and its addons, so the group carries the edge, invalid halo, ring and disabled fade. Buttons in a header or footer gather at its end. An input stacked with a header or footer takes the addon's line height and a 4px step between them, so the two lines space as evenly as their outer edges.
 
+## Input OTP
+
+Each slot is an input's surface (the same edge, drop and invalid halo) at the control height, square. A group joins its slots with shared edges and `md` outer corners. The active slot wears the focus ring from `base.css`, since the real input is invisible, and sits above its neighbors. An empty active slot draws a 1px `accentSolid` caret that blinks on `blink` with a step, like a native caret, and holds still under reduced motion. Separators are a muted minus. Disabled is the shared fade on the root.
+
 ## Item
 
 A row of media, text and actions, the shape a list or a settings row takes. It reserves a border like a control, `border` when `outline`, and has `fillSubtle` when `secondary`. Only an item rendered as a link, a button or a label for its control answers: `fillSubtle` on hover, `presses.row` held. A default item reads at `textMd`, its title regular, its description `textSecondary`; `sm` and `xs` items keep `textSm`. Its media sits level with the title's first line when there's a description; a `tile` is the image's box and corner in `fillSubtle`, for a logo that would float on the page. Its text keeps at least `sizes.itemText`; narrower, the actions drop under it rather than squeeze it.
