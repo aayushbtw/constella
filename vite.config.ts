@@ -12,6 +12,7 @@ export default defineConfig({
     ignorePatterns: [
       ...(ultraciteFmt.ignorePatterns ?? []),
       "**/routeTree.gen.ts",
+      "**/.oracle-gaps-*",
       ".agents/skills/**",
       ".claude/skills/**",
     ],
