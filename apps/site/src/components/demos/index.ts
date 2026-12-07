@@ -331,6 +331,11 @@ import {
   RadioGroupSizeDemo,
 } from "~/components/demos/radio-group";
 import {
+  ResizableDemo,
+  ResizableHandleDemo,
+  ResizableVerticalDemo,
+} from "~/components/demos/resizable";
+import {
   ScrollAreaBothDemo,
   ScrollAreaDemo,
   ScrollAreaHorizontalDemo,
@@ -758,6 +763,9 @@ const demos = {
   "radio-group-fieldset": RadioGroupFieldsetDemo,
   "radio-group-invalid": RadioGroupInvalidDemo,
   "radio-group-size": RadioGroupSizeDemo,
+  resizable: ResizableDemo,
+  "resizable-handle": ResizableHandleDemo,
+  "resizable-vertical": ResizableVerticalDemo,
   "scroll-area": ScrollAreaDemo,
   "scroll-area-both": ScrollAreaBothDemo,
   "scroll-area-horizontal": ScrollAreaHorizontalDemo,

@@ -205,6 +205,10 @@ A round checkbox with a dot that grows from the center, from half its size, a to
 
 A mouse wheel sends only a vertical delta, which a sideways row ignores. A one-line strip with nothing to read past it (tabs, suggestions, an attachment group) takes the wheel and scrolls sideways until its end, then hands it to the page. A block with height, like a table or code, doesn't: it sits in the reading flow, and taking the wheel there would stall the page's scroll.
 
+## Resizable
+
+The handle is a 1px `border` line, not `borderSubtle`: it's a control, not a divider. It turns `borderStrong` on hover, behind `media.hover`, and while dragged, on `hover` + `ease`. `withHandle` adds a `strokes.track` by `sizes.grip` pill in the line's color. Arrow keys move it with no motion, and disabled takes the shared fade. ui-sdk gives the thin line a 10px hit area, 24 on touch, and shows the resize cursor page-wide while dragging.
+
 ## Scroll area
 
 Its scrollbar is an overlay: a 10px rail with a `border` thumb on full corners, shown only while the area is hovered or scrolling, fading on `hover` + `ease`. It takes no room, so content lines up the same whether it scrolls or not. `scrollbar` sets its axis: vertical by default, `horizontal` for a strip like a wide table or code block, or `none` where a scroll fade already shows there's more, like the docs sidebar. A vertical wheel over a sideways scroller scrolls the page; only a one-line strip relays it sideways. A scroller that overflows and holds nothing focusable takes Tab, and the area draws its ring, since the fade would mask the scroller's own. One with links or controls inside doesn't, since Tab reaches them.
