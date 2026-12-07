@@ -137,7 +137,7 @@ const plans: Question[] = [
   },
   {
     answer:
-      "We integrate with 500+ popular tools including Slack, Zapier, Salesforce, HubSpot, and more. You can also build custom integrations using our REST API and webhooks.",
+      "We integrate with 500+ popular tools, including chat, CRM and automation apps. You can also build custom integrations using our REST API and webhooks.",
     question: "What integrations do you support?",
     value: "integration",
   },
@@ -177,7 +177,7 @@ const account: Question[] = [
   },
   {
     answer:
-      "نقبل جميع بطاقات الائتمان الرئيسية و PayPal والتحويلات المصرفية. تتم معالجة جميع المدفوعات بأمان من خلال شركاء الدفع لدينا.",
+      "نقبل جميع بطاقات الائتمان الرئيسية والمحافظ الرقمية والتحويلات المصرفية. تتم معالجة جميع المدفوعات بأمان من خلال شركاء الدفع لدينا.",
     question: "ما هي طرق الدفع التي تقبلونها؟",
     value: "item-3",
   },
@@ -234,7 +234,7 @@ const subscription: Question[] = [
   },
   {
     answer:
-      "Billing occurs automatically at the start of each billing cycle. We accept all major credit cards, PayPal, and ACH transfers for enterprise customers. You'll receive an invoice via email after each payment.",
+      "Billing occurs automatically at the start of each billing cycle. We accept all major credit cards, digital wallets, and ACH transfers for enterprise customers. You'll receive an invoice via email after each payment.",
     question: "How does billing work?",
     value: "billing",
   },

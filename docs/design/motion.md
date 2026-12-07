@@ -35,7 +35,7 @@ Never `ease-in`: it delays the moment the eye is watching.
 | `move` | Indicators and thumbs that travel |
 | `crossfade` | Cross-fades between states |
 | `layout` | A surface growing or shrinking to fit |
-| `layoutExit` | A collapsible shutting, and what turns with it, on `out`: quicker than it opened, so the settle's tail doesn't read as stuck |
+| `layoutExit` | A collapsible or an accordion panel shutting, and what turns with it (the accordion's chevron), on `out`: quicker than it opened, so the settle's tail doesn't read as stuck |
 | `stagger` | The gap between siblings arriving one after another |
 | `spin` | One turn of a spinner |
 | `pulse` | One breath of a skeleton or an indeterminate bar |
@@ -61,7 +61,7 @@ When one state replaces another in place, both stay on screen and cross-fade, so
 
 ## Layout animation
 
-When content changes, the layout takes its new size at once and only the surface and content travel from the old size, with transforms and clipping, on `layout`. Anything measuring the layout (ui-sdk does, for a toast stack and a collapsible) then always reads the truth; animating `height` itself feeds the animation back into the measurement. The exceptions, a collapsible's height, a trace step's and its content's height, a toast's height (ui-sdk's stack measures the content freely) and the sidebar's width, are in [components](components.md). Indicators (a progress fill, a tab's line) animate their width freely: nothing measures them.
+When content changes, the layout takes its new size at once and only the surface and content travel from the old size, with transforms and clipping, on `layout`. Anything measuring the layout (ui-sdk does, for a toast stack and a collapsible) then always reads the truth; animating `height` itself feeds the animation back into the measurement. The exceptions, a collapsible's height, an accordion panel's height, a trace step's and its content's height, a toast's height (ui-sdk's stack measures the content freely) and the sidebar's width, are in [components](components.md). Indicators (a progress fill, a tab's line) animate their width freely: nothing measures them.
 
 ## Reduced motion
 

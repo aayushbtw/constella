@@ -281,7 +281,7 @@ A read-only audit of `ui-sdk` at dac4fe3a listed ui-sdk features that improve pa
 
 ### ui-sdk parts and behaviors we don't ship
 
-Accordion, Autocomplete, Carousel, Color Picker, Date Input, File Input (unlocks real attachments in Prompt Input), Image Cropper, Listbox, Menubar, Navigation Menu, Number Input, OTP Input, Password Input, Preferences, Rating, Resizable, Time Input, Timeline, Token Input, Toolbar, Tree, Waterfall; behaviors: hold-to-confirm (`bindHold`), undo stack, inline edit, data grid cell focus and ranges, sortable lists, swipe row actions.
+Autocomplete, Carousel, Color Picker, Date Input, File Input (unlocks real attachments in Prompt Input), Image Cropper, Listbox, Menubar, Navigation Menu, Number Input, OTP Input, Password Input, Preferences, Rating, Resizable, Time Input, Timeline, Token Input, Toolbar, Tree, Waterfall; behaviors: hold-to-confirm (`bindHold`), undo stack, inline edit, data grid cell focus and ranges, sortable lists, swipe row actions.
 
 ## Reference review
 
