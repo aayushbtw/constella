@@ -72,7 +72,6 @@ const blink = stylex.keyframes({
 const styles = stylex.create({
   root: {
     alignItems: "center",
-    cursor: { default: null, [disabled]: "not-allowed" },
     display: "inline-flex",
     gap: space.xs,
     opacity: { default: 1, [disabled]: opacities.disabled },
@@ -80,6 +79,8 @@ const styles = stylex.create({
   group: {
     alignItems: "center",
     display: "flex",
+    // Keeps the active slot's raise inside the group, so the real input still lies over every slot.
+    isolation: "isolate",
   },
   slot: {
     alignItems: "center",

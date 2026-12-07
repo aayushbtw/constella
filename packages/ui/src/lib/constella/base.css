@@ -158,6 +158,7 @@
     ),
     [data-slot="slider-thumb"]:has(:focus-visible),
     [data-slot="calendar-select"]:has(> select:focus-visible),
+    /* An OTP input's real input is invisible, so the active slot it types into wears the ring. */
     [data-slot="otp-input"]:has(> input:focus-visible)
       [data-slot="otp-input-slot"][data-active]
   ) {
@@ -188,7 +189,6 @@
     outline-color: var(--red-11);
   }
 
-  /* An OTP input's real input is invisible, so the active slot it types into wears the ring. */
   :where(
     [data-slot="otp-input"]:has(
         > input:is([aria-invalid="true"], [data-invalid]):focus-visible
@@ -196,6 +196,11 @@
       [data-slot="otp-input-slot"][data-active]
   ) {
     outline-color: var(--red-11);
+  }
+
+  /* An OTP input's real input covers the slots, so the pointer only ever lands on it. */
+  :where([data-slot="otp-input"] > input:disabled) {
+    cursor: not-allowed;
   }
 
   /* The composer shows focus with its caret: a text field matches :focus-visible on a click too. */
