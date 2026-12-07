@@ -271,15 +271,18 @@ function Viewport() {
  */
 function NavigationMenu<Value extends string = string>({
   children,
-  onOpenChangeComplete,
   onValueChange,
   sx,
   ...props
 }: NavigationMenuProps<Value>) {
-  const [skip, handleValueChange, reset] = useSkipMotion(
+  const [skipped, handleValueChange] = useSkipMotion(
     onValueChange,
     skipsMotion
   );
+  const [lastChange, setLastChange] = useState<Value | null>();
+  // A later change from the app's `value` isn't the keyboard's, so it animates.
+  const skip =
+    skipped && (props.value === undefined || props.value === lastChange);
   const nested = use(InPanel);
   const [moving, setMoving] = useState(false);
   const open = useRef((props.value ?? props.defaultValue ?? null) !== null);
@@ -298,17 +301,12 @@ function NavigationMenu<Value extends string = string>({
       <Nested value={nested}>
         <Motion value={state}>
           <NavigationMenuPrimitive<Value>
-            onOpenChangeComplete={(isOpen) => {
-              if (!isOpen) {
-                reset();
-              }
-              onOpenChangeComplete?.(isOpen);
-            }}
             onValueChange={(next, details) => {
               handleValueChange(next, details);
               if (details.canceled) {
                 return;
               }
+              setLastChange(next);
               const switching = open.current && next !== null;
               open.current = next !== null;
               clearTimeout(settle.current);

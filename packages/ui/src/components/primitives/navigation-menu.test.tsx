@@ -154,6 +154,37 @@ test("Enter opens a panel at once, arrows move through it, and Escape returns to
   expect(document.activeElement).toBe(trigger("Guides"));
 });
 
+test("a close by Escape or by focus leaving keeps the trigger's chevron instant, and a pointer close animates it", async () => {
+  render(
+    <>
+      <Site />
+      <button type="button">Outside</button>
+    </>
+  );
+  act(() => {
+    trigger("Guides").focus();
+  });
+  await pressKeys("Enter");
+  await pressKeys("Escape");
+  expect(trigger("Guides").getAttribute("aria-expanded")).toBe("false");
+  expect(trigger("Guides").dataset.skipMotion).toBe("true");
+
+  await pressKeys("Enter");
+  act(() => {
+    screen.getByRole("button", { name: "Outside" }).focus();
+  });
+  expect(trigger("Guides").getAttribute("aria-expanded")).toBe("false");
+  expect(trigger("Guides").dataset.skipMotion).toBe("true");
+
+  vi.useFakeTimers();
+  hover(trigger("Guides"));
+  await wait(100);
+  leave(trigger("Guides"));
+  await wait(100);
+  expect(trigger("Guides").getAttribute("aria-expanded")).toBe("false");
+  expect(trigger("Guides").dataset.skipMotion).toBeUndefined();
+});
+
 test("Right and Left move between the top-level items", async () => {
   render(<Site />);
   act(() => {
