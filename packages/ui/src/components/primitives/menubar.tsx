@@ -34,7 +34,6 @@ type MenubarTriggerProps<Payload = unknown> = Omit<
 const vertical = ":is([data-orientation='vertical'])";
 const inVertical = ":is([data-orientation='vertical'] > *)";
 
-// An xs button's even inset in an input group at the default height.
 const inset = `calc((${sizes.controlMd} - ${sizes.controlXs}) / 2 - ${strokes.border})`;
 
 const styles = stylex.create({
@@ -69,7 +68,6 @@ const styles = stylex.create({
     paddingInlineStart: inset,
     width: "fit-content",
   },
-  // Concentric with the bar's corner at the even inset, as an input group's xs button.
   trigger: {
     justifyContent: { default: null, [inVertical]: "flex-start" },
     paddingInlineEnd: space.row,
@@ -77,7 +75,6 @@ const styles = stylex.create({
   },
 });
 
-/** `aria-label` names the bar for screen readers and agents. */
 function Menubar({ sx, ...props }: MenubarProps) {
   return (
     <MenubarPrimitive {...withStyles(props, stylex.props(styles.bar, sx))} />

@@ -275,7 +275,7 @@ const sizeStyles = {
 
 const [MenuSkipMotion, useMenuSkipMotion] = createSkipMotion();
 
-// Only a menubar opens a top-level menu on hover or hands it to another, and a switch is instant.
+// A top-level menu gets `trigger-hover` or `submenu-switch` only from a menubar, where a switch is instant.
 const switchesMenu = (
   open: boolean,
   details: { reason: string; source: string }
