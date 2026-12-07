@@ -495,7 +495,7 @@ const withStyles = <P extends object>(
   return {
     ...props,
     ...own,
-    className: own.className ?? props.className,
+    className: (own.className ?? "") === "" ? props.className : own.className,
     style:
       own.style === undefined ? props.style : { ...props.style, ...own.style },
   };

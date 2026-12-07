@@ -15,9 +15,13 @@ function qualities(accept: string) {
       const [type = "", ...params] = range
         .split(";")
         .map((part) => part.trim().toLowerCase());
-      const quality = params.find((param) => param.startsWith("q="));
+      const quality = params.find((param) => /^q\s*=/u.test(param));
+      const value =
+        quality === undefined
+          ? 1
+          : Number(quality.slice(quality.indexOf("=") + 1).trim());
 
-      return [type, quality === undefined ? 1 : Number(quality.slice(2))];
+      return [type, value];
     })
   );
 }
@@ -33,6 +37,16 @@ function prefersMarkdown(accept: string) {
 }
 
 function withVary(response: Response) {
+  const existing = new Set(
+    (response.headers.get("Vary") ?? "")
+      .split(",")
+      .map((token) => token.trim().toLowerCase())
+  );
+
+  if (existing.has("*") || existing.has("accept")) {
+    return response;
+  }
+
   const varied = new Response(response.body, response);
   varied.headers.append("Vary", "Accept");
 
@@ -55,13 +69,17 @@ async function negotiate(request: Request, { app, assets }: Origins) {
     );
 
     const markdown = await app.fetch(new Request(markdownUrl, request));
+    const isMarkdown = (markdown.headers.get("Content-Type") ?? "")
+      .toLowerCase()
+      .startsWith("text/markdown");
 
     // A path no Markdown route matches gets the router's own answer, not Markdown.
-    return (markdown.headers.get("Content-Type") ?? "").startsWith(
-      "text/markdown"
-    )
-      ? withVary(markdown)
-      : withVary(markdownNotFound(url.pathname));
+    const isUnmatchedRoute =
+      !isMarkdown && (markdown.status === 200 || markdown.status === 404);
+
+    return isUnmatchedRoute
+      ? withVary(markdownNotFound(url.pathname))
+      : withVary(markdown);
   }
 
   const asset = await assets.fetch(request);
