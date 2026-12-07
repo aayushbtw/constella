@@ -44,7 +44,6 @@ const styles = stylex.create({
     height: "100%",
     width: "100%",
   },
-  // ui-sdk's inline `min-size` is invalid CSS, so without this a panel keeps `min-width: auto` and its content stops it shrinking.
   panel: {
     overflow: "hidden",
   },

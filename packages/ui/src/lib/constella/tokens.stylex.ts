@@ -259,7 +259,6 @@ export const sizes = stylex.defineConsts({
   dialog: `calc(${spaceUnit} * 96)`,
   dialogLg: `calc(${spaceUnit} * 128)`,
   dialogSm: `calc(${spaceUnit} * 80)`,
-  // A resizable handle's grip, along its line.
   grip: `calc(${spaceUnit} * 6)`,
   // The top row the sidebar and the page share, so their headers line up.
   header: `calc(${spaceUnit} * 14)`,
