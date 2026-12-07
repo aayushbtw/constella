@@ -177,7 +177,7 @@ A popover whose popup is no surface: it holds two cards, a Command list at `size
 
 ## Number input
 
-An input group, not a box of its own, so it takes the group's edge, ring, invalid halo, fade and sizes. The step buttons are `icon-xs` ghost buttons in inline addons, at the group's even inset. A button at its bound is disabled and takes the shared fade. Digits are tabular, so the value doesn't shift as it steps. While a scrub holds the pointer locked, the cursor is a `textPrimary` horizontal arrow at `sizes.icon`, centered on the pointer, above everything on `layers.loadingBar`.
+An input group, not a box of its own, so it takes the group's edge, ring, invalid halo, fade and sizes. The step buttons are `icon-xs` ghost buttons in inline addons, at the group's even inset. A button at its bound is disabled and takes the shared fade. Digits are tabular, so the value doesn't shift as it steps. While a scrub holds the pointer locked, the cursor is a `textPrimary` horizontal arrow at `sizes.icon`, centered on the pointer, above everything on `layers.cursor`.
 
 ## Pagination
 

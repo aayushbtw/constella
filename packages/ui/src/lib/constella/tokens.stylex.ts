@@ -319,6 +319,8 @@ export const layers = stylex.defineConsts({
   bar: "30",
   // A 2px line along the window's top edge that covers nothing, so it sits above everything.
   loadingBar: "70",
+  // Follows the pointer during a scrub and lets it through, so it sits above everything.
+  cursor: "70",
 } as const);
 
 export const opacities = stylex.defineConsts({

@@ -103,7 +103,7 @@ const styles = stylex.create({
     marginLeft: iconOffset,
     marginTop: iconOffset,
     pointerEvents: "none",
-    zIndex: layers.loadingBar,
+    zIndex: layers.cursor,
   },
   control: {
     fontVariantNumeric: "tabular-nums",
