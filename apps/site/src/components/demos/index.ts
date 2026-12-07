@@ -95,6 +95,15 @@ import {
   CardWellDemo,
 } from "~/components/demos/card";
 import {
+  CarouselApiDemo,
+  CarouselAutoplayDemo,
+  CarouselDemo,
+  CarouselOrientationDemo,
+  CarouselRtlDemo,
+  CarouselSizeDemo,
+  CarouselSpacingDemo,
+} from "~/components/demos/carousel";
+import {
   ChartAreaDemo,
   ChartDemo,
   ChartLineDemo,
@@ -605,6 +614,13 @@ const demos = {
   "card-size": CardSizeDemo,
   "card-filled": CardFilledDemo,
   "card-well": CardWellDemo,
+  carousel: CarouselDemo,
+  "carousel-api": CarouselApiDemo,
+  "carousel-autoplay": CarouselAutoplayDemo,
+  "carousel-orientation": CarouselOrientationDemo,
+  "carousel-rtl": CarouselRtlDemo,
+  "carousel-size": CarouselSizeDemo,
+  "carousel-spacing": CarouselSpacingDemo,
   chart: ChartDemo,
   "chart-area": ChartAreaDemo,
   "chart-line": ChartLineDemo,

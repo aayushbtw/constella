@@ -281,7 +281,7 @@ A read-only audit of `ui-sdk` at dac4fe3a listed ui-sdk features that improve pa
 
 ### ui-sdk parts and behaviors we don't ship
 
-Autocomplete, Carousel, Color Picker, Date Input, File Input (unlocks real attachments in Prompt Input), Image Cropper, Listbox, Menubar, Password Input, Preferences, Rating, Time Input, Timeline, Token Input, Toolbar, Tree, Waterfall; behaviors: hold-to-confirm (`bindHold`), undo stack, inline edit, data grid cell focus and ranges, sortable lists, swipe row actions.
+Autocomplete, Color Picker, Date Input, File Input (unlocks real attachments in Prompt Input), Image Cropper, Listbox, Menubar, Password Input, Preferences, Rating, Time Input, Timeline, Token Input, Toolbar, Tree, Waterfall; behaviors: hold-to-confirm (`bindHold`), undo stack, inline edit, data grid cell focus and ranges, sortable lists, swipe row actions.
 
 ## Reference review
 
@@ -349,6 +349,7 @@ Gaps and surprises found while porting, newest first. Move a settled one into AR
 
 | Date | Unit | Finding |
 | --- | --- | --- |
+| 2026-12-07 | Carousel | The carousel spring is fixed at `sheetPhysics.ios` (response 0.34s, about 465ms to settle, measured in Chromium). Carousel has no `physics` or response prop, and no way to page instantly from the keyboard: `followPage({ animate })` is internal to core's `carousel-api`. Drawer could pass `motion.sheetResponse`; Carousel can't, so its keyboard paging animates (components.md, Carousel) |
 | 2026-11-21 | Select | On ui-sdk beta.13, a Select with `items` set doesn't hide hand-written items that don't match the typed text. lists-and-menus.md:106 says searchable components hide them. Select renders its items from the list's children function, as upstream's `searchable.tsx` example does. Not filed upstream yet ([#152](https://github.com/aayushbtw/constella/pull/152)) |
 | 2026-11-21 | Trace | ui-sdk's `announce` drops a pending message when a newer call comes within 100ms. Two Traces that finish together announce only one of the two steps ([#154](https://github.com/aayushbtw/constella/pull/154)) |
 | 2026-11-21 | Data Table | `announceSelection` reads the selected count on a microtask after Select All and drag end. A controlled table takes the new selection on its next render, and TanStack's `toggleAllRowsSelected` returns nothing. React flushes the sync-lane render first, pinned by "Select All on a paged controlled table says 25 selected". A root fix needs TanStack to return the next selection, or Constella to own select-all, sub-rows included ([#135](https://github.com/aayushbtw/constella/pull/135)) |

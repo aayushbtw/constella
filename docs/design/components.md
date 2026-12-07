@@ -56,6 +56,18 @@ Joins its items into one control: the corners where two meet go square, and the 
 
 Its padding (none at `flush`, for rows that pad themselves) is one variable its header, content and footer read, so they line up at every size. Its footer is the dialog's. A `well` is a `fillSubtle` tray a ladder step around a card, `space.xxs` padding and the card's corner a step down to `md`, so the two are concentric; a header in the tray lines its text up with the card's. A `filled` card is a `fillSubtle` surface with no edge, for a section or stat that sits on the page. The action spans the description's row only when there is one, so a lone title stays one row tall.
 
+## Carousel
+
+The slides are the caller's, often cards; the carousel draws no box of its own. Its viewport rounds at `radii.lg`, so its focus ring is concentric with Card slides, and it shows no scrollbar. Previous and Next are outline pill icon buttons (`icon-sm`) outside the slides, centered on them, and fade at the ends with the shared disabled look. A vertical carousel puts them above and below. The play toggle is the same button, placed by the caller.
+
+| Motion | Values |
+| --- | --- |
+| Paging by Previous, Next, keys, indicators or rotation | ui-sdk's critically damped spring (response 0.34s, `sheetPhysics.ios`), about 465ms to settle, measured in Chromium. Jumps under reduced motion |
+| Swipe or drag | Follows the pointer, rubber-bands at the ends, and springs from the release velocity |
+| From the keyboard | **Open.** ui-sdk has no option to page without the spring, so arrow keys and Enter or Space animate. That breaks DESIGN.md's "no motion on a keyboard action" and its 300ms cap. Reduced motion is the only instant path |
+
+Rotation doesn't start under reduced motion.
+
 ## Choice card
 
 Its edge turns `infoSolid` when checked. In a `flush` card's field group, choice cards become the card's rows: no edge, corner or checked fill of their own, `space.md` inline padding, a `borderSubtle` hairline between them, and `fillSubtle` on hover. The switch shows the state, so a row doesn't.
