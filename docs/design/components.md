@@ -58,13 +58,13 @@ Its padding (none at `flush`, for rows that pad themselves) is one variable its 
 
 ## Carousel
 
-The slides are the caller's, often cards; the carousel draws no box of its own. Its viewport rounds at `radii.lg`, so its focus ring is concentric with Card slides, and it shows no scrollbar. Previous and Next are outline pill icon buttons (`icon-sm`) outside the slides, centered on them, and fade at the ends with the shared disabled look. A vertical carousel puts them above and below. The play toggle is the same button, placed by the caller.
+The slides are the caller's, often cards; the carousel draws no box of its own. Its viewport rounds at `radii.lg`, so its focus ring is concentric with Card slides, and it shows no scrollbar. It has no scroll fade on purpose: it pages a slide at a time and isn't a free scroller, so the no-scrollbars, `scrollFade` rule doesn't apply. Previous and Next are outline pill icon buttons (`icon-sm`) outside the slides, centered on them, and fade at the ends with the shared disabled look. A vertical carousel puts them above and below. The play toggle is the same button, placed by the caller.
 
 | Motion | Values |
 | --- | --- |
-| Paging by Previous, Next, keys, indicators or rotation | ui-sdk's critically damped spring (response 0.34s, `sheetPhysics.ios`), about 465ms to settle, measured in Chromium. Jumps under reduced motion |
-| Swipe or drag | Follows the pointer, rubber-bands at the ends, and springs from the release velocity |
-| From the keyboard | **Open.** ui-sdk has no option to page without the spring, so arrow keys and Enter or Space animate. That breaks DESIGN.md's "no motion on a keyboard action" and its 300ms cap. Reduced motion is the only instant path |
+| Paging by Previous, Next, keys, indicators, rotation, swipe or drag | ui-sdk's critically damped spring (response 0.34s, `sheetPhysics.ios`), about 465ms to settle, measured in Chromium. It can't be tuned or turned off ([vercel-labs/ui#2016](https://github.com/vercel-labs/ui/issues/2016)). Jumps under reduced motion |
+| Swipe or drag | Follows the pointer, rubber-bands at the ends, then pages on the same spring from the release velocity |
+| From the keyboard | **Open.** ui-sdk has no option to page without the spring ([vercel-labs/ui#2016](https://github.com/vercel-labs/ui/issues/2016)), so arrow keys and Enter or Space animate. That breaks DESIGN.md's "no motion on a keyboard action" and its 300ms cap. Reduced motion is the only instant path |
 
 Rotation doesn't start under reduced motion.
 
