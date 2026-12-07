@@ -6,6 +6,7 @@
  *
  * ```ts
  * negotiate(GET("/docs", { Accept: "text/markdown" }), origins)          // → app("/docs/index.md"), Vary: Accept
+ * negotiate(GET("/nope/", { Accept: "text/markdown" }), origins)         // → Markdown 404, Vary: Accept, when app answers its 406 JSON or any non-Markdown 2xx/4xx
  * negotiate(GET("//evil.com/docs", { Accept: "text/markdown" }), origins) // → app at the request's origin, path "//evil.com/docs/index.md"
  * negotiate(GET("/docs", { Accept: "*\/*" }), origins)                  // → assets("/docs") then app("/docs"), Vary: Accept
  * negotiate(GET("/r/button.json", { Accept: "text/markdown" }), origins) // → assets then app, no added Vary unless 404
@@ -14,11 +15,13 @@
  *
  * `negotiate` sits in front of every site request. It looks simple until a
  * client sends `Accept: text/markdown; q = 0.2, text/html; q=0.5`, an upstream
- * `/index.md` route returns `500` or `301` or uppercase `TEXT/MARKDOWN`, a
- * response already carries `Vary: Accept`, or the path starts with `//`, which
- * URL resolution reads as a new host. Each of those silently serves the wrong
- * representation, turns an outage or redirect into a `404`, duplicates `Vary`
- * tokens, or answers with another page's Markdown.
+ * `/index.md` route returns `500` or `301` or uppercase `TEXT/MARKDOWN`, the
+ * router refuses the Markdown-only `Accept` of an unknown path with a `406`
+ * JSON error, a response already carries `Vary: Accept`, or the path starts
+ * with `//`, which URL resolution reads as a new host. Each of those silently
+ * serves the wrong representation, turns an outage or redirect into a `404`,
+ * hands an agent the router's JSON instead of the Markdown 404, duplicates
+ * `Vary` tokens, or answers with another page's Markdown.
  *
  * Four moving parts govern every request: page-versus-asset classification (a
  * pathname whose last segment has no dot is a page), `Accept` quality
@@ -34,16 +37,19 @@
  *   a page URL whose `Accept` header asks for `text/markdown` with a positive
  *   quality at least as high as HTML, `negotiate` fetches `<pathname without
  *   trailing slash>/index.md` from `app` at the request's own origin, even
- *   when the pathname repeats slashes, and serves a `text/markdown` response
- *   (case-insensitively) or preserves non-`404` upstream errors and redirects
- *   with `Vary: Accept`, returning a `404` Markdown not-found response with
- *   `Vary: Accept` only when no Markdown route matched.
+ *   when the pathname repeats slashes. A `text/markdown` answer
+ *   (case-insensitively) passes through whatever its status, and so does any
+ *   `3xx` or `5xx` answer, each with `Vary: Accept`. A non-Markdown `2xx` or
+ *   `4xx` answer (the router's HTML `404`, an HTML page, or its `406` JSON for
+ *   an `Accept` without `text/html`) means no Markdown route matched, and the
+ *   client gets the `404` Markdown not-found response with `Vary: Accept`.
  *   Authority: `apps/site/content/docs/agents.md:35`, `src/lib/negotiation.ts:25,59`,
  *   and decision by Aayush (GitHub aayushbtw), 2026-12-07: preserve upstream
- *   non-404 errors/redirects, honor spaces around `q=`, and match `text/markdown`
+ *   `3xx`/`5xx`, honor spaces around `q=`, and match `text/markdown`
  *   case-insensitively. Maintainer decision 2026-12-07 (autopilot follow-up of
  *   PR 172): the Markdown request keeps the request's origin and asks for the
- *   request's own path plus `/index.md`.
+ *   request's own path plus `/index.md`; a non-Markdown `2xx` or `4xx` answer
+ *   to it becomes the Markdown 404, and only `3xx` and `5xx` pass through.
  * - Assets-first fallback and `Vary: Accept`: for every `GET` or `HEAD` request
  *   that targets a non-page URL or does not prefer Markdown, `negotiate` calls
  *   `assets` first, falls back to `app` if and only if `assets` returns `404`,
@@ -69,9 +75,11 @@
  * The pure model computes expected origin calls (fetcher, URL origin and
  * pathname), status, content type, and `Vary` tokens directly from the
  * resolved plan. Constructed histories force every boundary (spaces around
- * `q=`, uppercase `TEXT/MARKDOWN`, upstream `500` and `301` on `/index.md`,
- * existing `Vary: Accept` and `Vary: *`, root `/`, a leading `//`, a repeated
- * inner slash, asset fallback, and non-`GET`/`HEAD` pass-through).
+ * `q=`, uppercase `TEXT/MARKDOWN`, upstream `500`, `301` and `304` on
+ * `/index.md`, a Markdown `404`, each non-Markdown `2xx` and `4xx` the app
+ * gives there (`200`, `204`, `403`, `404`, `405`, the router's `406` JSON,
+ * `410`), existing `Vary: Accept` and `Vary: *`, root `/`, a leading `//`, a
+ * repeated inner slash, asset fallback, and non-`GET`/`HEAD` pass-through).
  *
  * Limits: duplicate media types in `Accept` are deduplicated in the grammar;
  * `HEAD` 404 body stripping, query-string preservation on `/index.md` rewrites,
@@ -95,10 +103,17 @@ type AssetStatus = 200 | 404 | 304;
 type AppMarkdownOutcome =
   | "md-lower"
   | "md-upper"
+  | "md-404"
   | "html-200"
+  | "empty-204"
+  | "forbidden-403"
   | "not-found-404"
-  | "server-error-500"
-  | "redirect-301";
+  | "method-405"
+  | "router-406-json"
+  | "gone-410"
+  | "redirect-301"
+  | "not-modified-304"
+  | "server-error-500";
 type AppPageStatus = 200 | 404 | 204 | 304 | 500;
 type VaryPreset =
   | ""
@@ -173,6 +188,114 @@ interface ObservedOutcome {
 
 const ORIGIN = "https://constella.aayush.cv";
 
+interface MarkdownAnswer {
+  readonly status: number;
+  /** Whether the answer came from a Markdown route, whatever its status. */
+  readonly markdown: boolean;
+  readonly contentType: string | null;
+  readonly body: string | null;
+  readonly location: string | null;
+}
+
+/**
+ * What `app` answers for `<page>/index.md`. `router-406-json` is the TanStack
+ * Start handler's own answer when no server route matches and `Accept` names
+ * neither `text/html` nor `*\/*` (`createStartHandler.js`, `Response.json`).
+ */
+const MARKDOWN_ANSWERS: Readonly<Record<AppMarkdownOutcome, MarkdownAnswer>> = {
+  "md-lower": {
+    status: 200,
+    markdown: true,
+    contentType: "text/markdown; charset=utf-8",
+    body: "# Doc\n",
+    location: null,
+  },
+  "md-upper": {
+    status: 200,
+    markdown: true,
+    contentType: "TEXT/MARKDOWN; charset=utf-8",
+    body: "# Doc\n",
+    location: null,
+  },
+  "md-404": {
+    status: 404,
+    markdown: true,
+    contentType: "text/markdown; charset=utf-8",
+    body: "# Missing\n",
+    location: null,
+  },
+  "html-200": {
+    status: 200,
+    markdown: false,
+    contentType: "text/html; charset=utf-8",
+    body: "<html>fallback</html>",
+    location: null,
+  },
+  "empty-204": {
+    status: 204,
+    markdown: false,
+    contentType: null,
+    body: null,
+    location: null,
+  },
+  "forbidden-403": {
+    status: 403,
+    markdown: false,
+    contentType: "text/plain",
+    body: "forbidden",
+    location: null,
+  },
+  "not-found-404": {
+    status: 404,
+    markdown: false,
+    contentType: "text/html; charset=utf-8",
+    body: "<html>404</html>",
+    location: null,
+  },
+  "method-405": {
+    status: 405,
+    markdown: false,
+    contentType: "text/plain",
+    body: "method not allowed",
+    location: null,
+  },
+  "router-406-json": {
+    status: 406,
+    markdown: false,
+    contentType: "application/json",
+    body: JSON.stringify({ error: "Only HTML requests are supported here" }),
+    location: null,
+  },
+  "gone-410": {
+    status: 410,
+    markdown: false,
+    contentType: "text/html; charset=utf-8",
+    body: "<html>gone</html>",
+    location: null,
+  },
+  "redirect-301": {
+    status: 301,
+    markdown: false,
+    contentType: null,
+    body: null,
+    location: "/docs/moved",
+  },
+  "not-modified-304": {
+    status: 304,
+    markdown: false,
+    contentType: null,
+    body: null,
+    location: null,
+  },
+  "server-error-500": {
+    status: 500,
+    markdown: false,
+    contentType: "text/plain",
+    body: "boom",
+    location: null,
+  },
+};
+
 const segmentArb = fc.constantFrom(
   "docs",
   "components",
@@ -220,10 +343,17 @@ const historyArb: fc.Arbitrary<NegotiationHistory> = fc.record({
   appMarkdownOutcome: fc.constantFrom<AppMarkdownOutcome>(
     "md-lower",
     "md-upper",
+    "md-404",
     "html-200",
+    "empty-204",
+    "forbidden-403",
     "not-found-404",
-    "server-error-500",
-    "redirect-301"
+    "method-405",
+    "router-406-json",
+    "gone-410",
+    "redirect-301",
+    "not-modified-304",
+    "server-error-500"
   ),
   appPageStatus: fc.constantFrom<AppPageStatus>(200, 404, 204, 304, 500),
   appVary: varyPresetArb,
@@ -345,46 +475,31 @@ function modelNegotiate(plan: ResolvedPlan): ExpectedOutcome {
       { origin: "app" as const, urlOrigin: ORIGIN, pathname: mdPath },
     ];
 
-    switch (plan.appMarkdownOutcome) {
-      case "md-lower":
-      case "md-upper":
-        return {
-          calls,
-          status: 200,
-          contentTypePrefix: "text/markdown",
-          location: null,
-          varyTokens: modelAddVaryAccept(plan.appVary),
-          isMarkdownNotFound: false,
-        };
-      case "server-error-500":
-        return {
-          calls,
-          status: 500,
-          contentTypePrefix: "text/plain",
-          location: null,
-          varyTokens: modelAddVaryAccept(plan.appVary),
-          isMarkdownNotFound: false,
-        };
-      case "redirect-301":
-        return {
-          calls,
-          status: 301,
-          contentTypePrefix: null,
-          location: "/docs/moved",
-          varyTokens: modelAddVaryAccept(plan.appVary),
-          isMarkdownNotFound: false,
-        };
-      case "html-200":
-      case "not-found-404":
-        return {
-          calls,
-          status: 404,
-          contentTypePrefix: "text/markdown",
-          location: null,
-          varyTokens: ["accept"],
-          isMarkdownNotFound: true,
-        };
+    // A non-Markdown 2xx or 4xx means no Markdown route matched. Markdown answers, 3xx and 5xx pass through.
+    const answer = MARKDOWN_ANSWERS[plan.appMarkdownOutcome];
+    const noMarkdownRoute =
+      !answer.markdown &&
+      (answer.status < 300 || (answer.status >= 400 && answer.status < 500));
+
+    if (noMarkdownRoute) {
+      return {
+        calls,
+        status: 404,
+        contentTypePrefix: "text/markdown",
+        location: null,
+        varyTokens: ["accept"],
+        isMarkdownNotFound: true,
+      };
     }
+    return {
+      calls,
+      status: answer.status,
+      contentTypePrefix:
+        answer.contentType?.split(";")[0]?.trim().toLowerCase() ?? null,
+      location: answer.location,
+      varyTokens: modelAddVaryAccept(plan.appVary),
+      isMarkdownNotFound: false,
+    };
   }
 
   // Non-page or does not prefer Markdown: assets first, fallback to app on 404.
@@ -463,29 +578,12 @@ function makeFakeOrigins(plan: ResolvedPlan) {
       if (plan.appVary !== "") headers.set("Vary", plan.appVary);
 
       if (plan.isPage && pathname.endsWith("/index.md")) {
-        switch (plan.appMarkdownOutcome) {
-          case "md-lower":
-            headers.set("Content-Type", "text/markdown; charset=utf-8");
-            return new Response("# Doc\n", { status: 200, headers });
-          case "md-upper":
-            headers.set("Content-Type", "TEXT/MARKDOWN; charset=utf-8");
-            return new Response("# Doc\n", { status: 200, headers });
-          case "html-200":
-            headers.set("Content-Type", "text/html; charset=utf-8");
-            return new Response("<html>fallback</html>", {
-              status: 200,
-              headers,
-            });
-          case "not-found-404":
-            headers.set("Content-Type", "text/html; charset=utf-8");
-            return new Response("<html>404</html>", { status: 404, headers });
-          case "server-error-500":
-            headers.set("Content-Type", "text/plain");
-            return new Response("boom", { status: 500, headers });
-          case "redirect-301":
-            headers.set("Location", "/docs/moved");
-            return new Response(null, { status: 301, headers });
+        const answer = MARKDOWN_ANSWERS[plan.appMarkdownOutcome];
+        if (answer.contentType !== null) {
+          headers.set("Content-Type", answer.contentType);
         }
+        if (answer.location !== null) headers.set("Location", answer.location);
+        return new Response(answer.body, { status: answer.status, headers });
       }
 
       if (plan.appPageStatus === 204 || plan.appPageStatus === 304) {
@@ -549,15 +647,41 @@ async function runNegotiateOnce(
   }
 }
 
+/** A GET for `/docs` that prefers Markdown, whose `/docs/index.md` request gets `outcome`. */
+function markdownPageGets(
+  base: NegotiationHistory,
+  outcome: AppMarkdownOutcome
+): NegotiationHistory {
+  return {
+    ...base,
+    method: "GET",
+    leadingSlashes: 1,
+    segments: ["docs"],
+    trailingSlash: false,
+    extension: "",
+    acceptPresent: true,
+    acceptRanges: [
+      {
+        type: "text/markdown",
+        qTenths: null,
+        spaceAroundEq: false,
+        extraParam: false,
+        upperCase: false,
+      },
+    ],
+    appMarkdownOutcome: outcome,
+  };
+}
+
 // Law 1: Markdown preference on page requests.
 oracleProperty({
   id: "negotiate-markdown-preference",
   owns: ["src/lib/negotiation.ts#negotiate"],
   law: {
     statement:
-      "For every GET or HEAD request to a page URL whose Accept header asks for text/markdown with a positive quality at least as high as HTML, negotiate fetches <pathname without trailing slash>/index.md from app at the request's own origin, even when the pathname repeats slashes, serves text/markdown case-insensitively or preserves non-404 upstream errors/redirects with Vary: Accept, and returns a 404 Markdown not-found response only when no Markdown route matched.",
+      "For every GET or HEAD request to a page URL whose Accept header asks for text/markdown with a positive quality at least as high as HTML, negotiate fetches <pathname without trailing slash>/index.md from app at the request's own origin, even when the pathname repeats slashes; a text/markdown answer (case-insensitively) passes through whatever its status, and so does any 3xx or 5xx answer, each with Vary: Accept; a non-Markdown 2xx or 4xx answer (the router's HTML 404, an HTML page, or its 406 JSON) means no Markdown route matched, and the client gets the 404 Markdown not-found response with Vary: Accept.",
     authority:
-      "apps/site/content/docs/agents.md:35, src/lib/negotiation.ts:25,59; Decision by Aayush (GitHub aayushbtw), 2026-12-07: preserve upstream 5xx/3xx on /index.md, honor spaces around q=, and match text/markdown case-insensitively. Maintainer decision 2026-12-07 (autopilot follow-up of PR 172): the Markdown request keeps the request's origin and asks for the request's own path plus /index.md.",
+      "apps/site/content/docs/agents.md:35, src/lib/negotiation.ts:25,59; Decision by Aayush (GitHub aayushbtw), 2026-12-07: preserve upstream 5xx/3xx on /index.md, honor spaces around q=, and match text/markdown case-insensitively. Maintainer decision 2026-12-07 (autopilot follow-up of PR 172): the Markdown request keeps the request's origin and asks for the request's own path plus /index.md; a non-Markdown 2xx or 4xx answer to it becomes the Markdown 404 with Vary: Accept, and only 3xx and 5xx pass through.",
     limits:
       "Duplicate media types in Accept are deduplicated; HEAD 404 body stripping, query-string preservation on /index.md, and malformed q= values are outside this law.",
   },
@@ -572,6 +696,11 @@ oracleProperty({
       "md-upstream-301",
       "md-q-spaces-rejected",
       "md-not-found-fallback",
+      "md-unmatched-2xx",
+      "md-unmatched-4xx",
+      "md-router-406",
+      "md-markdown-404-kept",
+      "md-upstream-304",
       "md-root-page",
       "md-leading-double-slash",
       "md-inner-double-slash",
@@ -747,8 +876,51 @@ oracleProperty({
         }),
       },
       {
+        name: "md-router-406-json",
+        enters: ["md-not-found-fallback", "md-unmatched-4xx", "md-router-406"],
+        build: (base) => markdownPageGets(base, "router-406-json"),
+      },
+      {
+        name: "md-unmatched-403",
+        enters: ["md-not-found-fallback", "md-unmatched-4xx"],
+        build: (base) => markdownPageGets(base, "forbidden-403"),
+      },
+      {
+        name: "md-unmatched-html-404",
+        enters: ["md-not-found-fallback", "md-unmatched-4xx"],
+        build: (base) => markdownPageGets(base, "not-found-404"),
+      },
+      {
+        name: "md-unmatched-405",
+        enters: ["md-not-found-fallback", "md-unmatched-4xx"],
+        build: (base) => markdownPageGets(base, "method-405"),
+      },
+      {
+        name: "md-unmatched-410",
+        enters: ["md-not-found-fallback", "md-unmatched-4xx"],
+        build: (base) => markdownPageGets(base, "gone-410"),
+      },
+      {
+        name: "md-unmatched-204",
+        enters: ["md-not-found-fallback", "md-unmatched-2xx"],
+        build: (base) => markdownPageGets(base, "empty-204"),
+      },
+      {
+        name: "md-markdown-404-kept",
+        enters: ["md-markdown-404-kept"],
+        build: (base) => ({
+          ...markdownPageGets(base, "md-404"),
+          appVary: "Accept-Encoding",
+        }),
+      },
+      {
+        name: "md-upstream-304-preserved",
+        enters: ["md-upstream-304"],
+        build: (base) => markdownPageGets(base, "not-modified-304"),
+      },
+      {
         name: "md-unmatched-route-404",
-        enters: ["md-not-found-fallback"],
+        enters: ["md-not-found-fallback", "md-unmatched-2xx"],
         build: (base): NegotiationHistory => ({
           ...base,
           method: "GET",
@@ -902,11 +1074,18 @@ oracleProperty({
         states.push("md-upstream-500");
       if (plan.appMarkdownOutcome === "redirect-301")
         states.push("md-upstream-301");
-      if (
-        plan.appMarkdownOutcome === "html-200" ||
-        plan.appMarkdownOutcome === "not-found-404"
-      ) {
-        states.push("md-not-found-fallback");
+      if (plan.appMarkdownOutcome === "not-modified-304")
+        states.push("md-upstream-304");
+      if (plan.appMarkdownOutcome === "md-404")
+        states.push("md-markdown-404-kept");
+      if (plan.appMarkdownOutcome === "router-406-json")
+        states.push("md-router-406");
+      const answer = MARKDOWN_ANSWERS[plan.appMarkdownOutcome];
+      if (!answer.markdown && answer.status >= 200 && answer.status < 300) {
+        states.push("md-not-found-fallback", "md-unmatched-2xx");
+      }
+      if (!answer.markdown && answer.status >= 400 && answer.status < 500) {
+        states.push("md-not-found-fallback", "md-unmatched-4xx");
       }
       if (plan.pathname === "/") states.push("md-root-page");
       if (plan.pathname.startsWith("//")) {
@@ -1021,6 +1200,25 @@ oracleProperty({
         trace.map((o) =>
           o.checkpoint === "outcome"
             ? { ...o, value: { ...(o.value as ObservedOutcome), status: 404 } }
+            : o
+        ),
+    },
+    {
+      name: "router-406-passthrough-rejected",
+      law: "markdown preference",
+      history: { constructed: "md-router-406-json" },
+      corrupt: (trace) =>
+        trace.map((o) =>
+          o.checkpoint === "outcome"
+            ? {
+                ...o,
+                value: {
+                  ...(o.value as ObservedOutcome),
+                  status: 406,
+                  contentTypePrefix: "application/json",
+                  isMarkdownNotFound: false,
+                },
+              }
             : o
         ),
     },

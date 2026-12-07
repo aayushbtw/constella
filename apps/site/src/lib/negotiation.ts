@@ -72,9 +72,10 @@ async function negotiate(request: Request, { app, assets }: Origins) {
       .toLowerCase()
       .startsWith("text/markdown");
 
-    // The router answers an unmatched path with its HTML 404, and an HTML 200 is a page route, not Markdown.
+    // The router answers a path no Markdown route matches with its HTML 404, an HTML page, or a 406 for a non-HTML Accept.
+    const statusClass = Math.trunc(markdown.status / 100);
     const isUnmatchedRoute =
-      !isMarkdown && (markdown.status === 200 || markdown.status === 404);
+      !isMarkdown && (statusClass === 2 || statusClass === 4);
 
     return isUnmatchedRoute
       ? withVary(markdownNotFound(url.pathname))
