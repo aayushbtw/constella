@@ -70,8 +70,8 @@ This repository tests its design with `@tanstack/oracles`. An oracle captures th
 - Before you create or change an oracle, or change production code that an oracle owns, read `node_modules/@tanstack/oracles/skills/oracles-design/SKILL.md` in full and follow it.
 - Before you review oracle work, read `node_modules/@tanstack/oracles/skills/oracles-review/SKILL.md` in full.
 - Before you act on review findings, read `node_modules/@tanstack/oracles/skills/oracles-evaluate-review/SKILL.md` full.
-- Lint: not available here (TypeScript 7 is not yet supported by `@typescript-eslint/parser`).
+- Lint: not available for `*.oracle.ts` here. `vite.config.ts` keeps them out of oxlint, whose ultracite presets report about 180 findings in them that fight the library's style (`import fc from "fast-check"`, casts in the models). The oracle lint preset, `@tanstack/eslint-plugin-oracles`, needs ESLint with `@typescript-eslint/parser`, which doesn't support TypeScript 7 yet. The `vitest.oracle.config.ts` files are linted.
 - Typecheck each oracle file after you edit it (Vitest strips types without checking them).
-- Oracle files: `apps/site/src/**/*.oracle.ts`, `packages/ui/{src,scripts}/**/*.oracle.ts`. Gap check: `pnpm exec oracle-gaps --package apps/site --config vitest.oracle.config.ts --source src/lib/negotiation.ts --seed 42` (and `--package packages/ui --config vitest.oracle.config.ts --source scripts/pins.ts --seed 42`).
+- Oracle files: `apps/site/src/**/*.oracle.ts`, `packages/ui/{src,scripts}/**/*.oracle.ts`. Gap check: `vpr test:oracles` runs both packages and exits nonzero on a failing oracle or any gap. One package: `vp exec oracle-gaps --package apps/site --config vitest.oracle.config.ts --source src/lib/negotiation.ts --seed 42` (or `--package packages/ui --config vitest.oracle.config.ts --source scripts/pins.ts --seed 42`).
 
 <!-- END @tanstack/oracles -->
