@@ -269,9 +269,9 @@ function VolumeSlider() {
 }
 ```
 
-## Input Group
+## Number Input
 
-Control the slider with `value` and `onValueChange`, and keep a number [Input Group](/docs/components/input-group) in sync. The input holds a draft while typing and snaps back to the slider's value on blur. Put the `FieldLabel` and the input in a `Field` inside the slider, so the label names the input, and give the thumb its own `aria-label`. `display: contents` keeps them in the slider's grid.
+Control the slider with `value` and `onValueChange`, and pass the same value to a [Number Input](/docs/components/number-input). The input clamps and rounds a typed value on blur. An empty or unreadable entry reverts to the slider's value. Ignore the `null` it reports while empty. Put the `FieldLabel` and the input in a `Field` inside the slider, so the label names the input, and give the thumb its own `aria-label`. `display: contents` keeps them in the slider's grid.
 
 <!-- ::demo name="slider-input" -->
 
@@ -281,36 +281,27 @@ const styles = stylex.create({
 });
 
 const [value, setValue] = useState(100);
-const [draft, setDraft] = useState("100");
 
-<Slider
-  onValueChange={(next) => {
-    setValue(next);
-    setDraft(String(next));
-  }}
-  value={value}
->
+<Slider onValueChange={setValue} value={value}>
   <Field sx={styles.field}>
     <FieldLabel>Opacity</FieldLabel>
-    <InputGroup size="sm">
-      <InputGroupInput
-        max={100}
-        min={0}
-        onBlur={() => setDraft(String(value))}
-        onValueChange={(text) => {
-          setDraft(text);
-          const next = text === "" ? Number.NaN : Number(text);
-          if (Number.isFinite(next)) {
-            setValue(Math.min(100, Math.max(0, Math.round(next))));
-          }
-        }}
-        type="number"
-        value={draft}
-      />
-      <InputGroupAddon align="inline-end">
-        <InputGroupText>%</InputGroupText>
-      </InputGroupAddon>
-    </InputGroup>
+    <NumberInput
+      max={100}
+      min={0}
+      onValueChange={(next) => {
+        if (next !== null) {
+          setValue(next);
+        }
+      }}
+      value={value}
+    >
+      <NumberInputGroup size="sm">
+        <NumberInputControl />
+        <InputGroupAddon align="inline-end">
+          <InputGroupText>%</InputGroupText>
+        </InputGroupAddon>
+      </NumberInputGroup>
+    </NumberInput>
   </Field>
   <SliderControl>
     <SliderTrack>
