@@ -108,7 +108,7 @@ export const codeBlockVars = stylex.defineVars({
   padInline: "0px",
 });
 
-// The space below a navigation menu's trigger, copied off the viewport so its open panel can read it and scroll.
+// ui-sdk's `--available-height` doesn't inherit, so the viewport copies it here for the open panel to cap its height and scroll.
 export const navigationMenuVars = stylex.defineVars({
   panelHeight: "none",
 });

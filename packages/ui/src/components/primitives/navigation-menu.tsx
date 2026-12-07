@@ -70,7 +70,6 @@ const turning =
   ":is([data-slot='navigation-menu-trigger'][data-open]:not([data-skip-motion]) *)";
 const snapped =
   ":is([data-slot='navigation-menu-trigger'][data-skip-motion] *)";
-// The content that gives way leaves at once, so only the one coming in moves.
 const fromEnd =
   ":is([data-motion='from-end'][data-starting-style]):not([data-skip-motion])";
 const fromStart =
@@ -105,7 +104,6 @@ const styles = stylex.create({
     transitionProperty: "transform",
     transitionTimingFunction: easings.out,
   },
-  // The open content's size, plus the edge ui-sdk measures; it jumps on a switch rather than easing.
   viewport: {
     [navigationMenuVars.panelHeight]: "var(--available-height)",
     height: "var(--viewport-height)",
@@ -207,7 +205,6 @@ const styles = stylex.create({
   },
 });
 
-// As a picked menu item does, a followed link closes at once.
 function skipsMotion(
   _value: string | null,
   {
@@ -248,7 +245,7 @@ function Viewport() {
   );
 }
 
-/** Renders the viewport, the one popup every panel opens in. A switch from the pointer glides it to the next trigger. */
+/** Always renders the viewport, so every panel opens in one shared popup. */
 function NavigationMenu<Value extends string = string>({
   children,
   onOpenChangeComplete,
@@ -330,7 +327,6 @@ function NavigationMenuItem({
   );
 }
 
-/** A ghost button with a chevron that turns while its panel is open. */
 function NavigationMenuTrigger({
   children,
   sx,
@@ -406,7 +402,7 @@ function NavigationMenuLinkIcon({
   );
 }
 
-/** An accent line under the open trigger, or the current link while closed. It glides when the panel does. */
+/** An accent line under the open trigger, or the current link while closed. */
 function NavigationMenuIndicator({
   sx,
   ...props
