@@ -937,6 +937,30 @@
       "docs": "Usage: https://constella.aayush.cv/docs/components/resizable/index.md"
     },
     {
+      "name": "carousel",
+      "type": "registry:ui",
+      "title": "Carousel",
+      "description": "Slides that page with native scrolling, buttons, keys and optional rotation.",
+      "dependencies": [
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "@stylexjs/stylex",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.24"
+      ],
+      "registryDependencies": [
+        "https://constella.aayush.cv/r/base.json",
+        "https://constella.aayush.cv/r/button.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/primitives/carousel.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "docs": "Usage: https://constella.aayush.cv/docs/components/carousel/index.md"
+    },
+    {
       "name": "button-group",
       "type": "registry:ui",
       "title": "Button Group",
