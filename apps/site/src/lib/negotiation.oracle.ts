@@ -46,10 +46,10 @@
  *   Authority: `apps/site/content/docs/agents.md:35`, `src/lib/negotiation.ts:25,59`,
  *   and decision by Aayush (GitHub aayushbtw), 2026-12-07: preserve upstream
  *   `3xx`/`5xx`, honor spaces around `q=`, and match `text/markdown`
- *   case-insensitively. Maintainer decision 2026-12-07 (autopilot follow-up of
- *   PR 172): the Markdown request keeps the request's origin and asks for the
- *   request's own path plus `/index.md`; a non-Markdown `2xx` or `4xx` answer
- *   to it becomes the Markdown 404, and only `3xx` and `5xx` pass through.
+ *   case-insensitively. The request's own origin follows from serving Markdown
+ *   "at the page URL" (`agents.md:35`). The Markdown 404 for a non-Markdown
+ *   answer is the original rule from `7cc7dade`, narrowed by the `3xx`/`5xx`
+ *   decision above. Both ratified by Aayush (GitHub aayushbtw), 2026-12-07.
  * - Assets-first fallback and `Vary: Accept`: for every `GET` or `HEAD` request
  *   that targets a non-page URL or does not prefer Markdown, `negotiate` calls
  *   `assets` first, falls back to `app` if and only if `assets` returns `404`,
@@ -681,9 +681,9 @@ oracleProperty({
     statement:
       "For every GET or HEAD request to a page URL whose Accept header asks for text/markdown with a positive quality at least as high as HTML, negotiate fetches <pathname without trailing slash>/index.md from app at the request's own origin, even when the pathname repeats slashes; a text/markdown answer (case-insensitively) passes through whatever its status, and so does any 3xx or 5xx answer, each with Vary: Accept; a non-Markdown 2xx or 4xx answer (the router's HTML 404, an HTML page, or its 406 JSON) means no Markdown route matched, and the client gets the 404 Markdown not-found response with Vary: Accept.",
     authority:
-      "apps/site/content/docs/agents.md:35, src/lib/negotiation.ts:25,59; Decision by Aayush (GitHub aayushbtw), 2026-12-07: preserve upstream 5xx/3xx on /index.md, honor spaces around q=, and match text/markdown case-insensitively. Maintainer decision 2026-12-07 (autopilot follow-up of PR 172): the Markdown request keeps the request's origin and asks for the request's own path plus /index.md; a non-Markdown 2xx or 4xx answer to it becomes the Markdown 404 with Vary: Accept, and only 3xx and 5xx pass through.",
+      "apps/site/content/docs/agents.md:35, src/lib/negotiation.ts:25,59; Decision by Aayush (GitHub aayushbtw), 2026-12-07: preserve upstream 5xx/3xx on /index.md, honor spaces around q=, and match text/markdown case-insensitively. Same origin: agents.md:35 serves Markdown at the page URL. Markdown 404 for a non-Markdown 2xx or 4xx answer: the original rule from 7cc7dade, narrowed by the 3xx/5xx decision. Both ratified by Aayush (GitHub aayushbtw), 2026-12-07.",
     limits:
-      "Duplicate media types in Accept are deduplicated; HEAD 404 body stripping, query-string preservation on /index.md, and malformed q= values are outside this law.",
+      "Duplicate media types in Accept are deduplicated; HEAD 404 body stripping, query-string preservation on /index.md, and malformed q= values are outside this law. A future 401, 403 or 429 from app auth or rate limiting on a Markdown request would become the Markdown 404; revisit this law before adding one.",
   },
   histories: {
     arbitrary: historyArb,
