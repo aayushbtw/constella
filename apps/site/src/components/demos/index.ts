@@ -320,6 +320,19 @@ import {
 } from "~/components/demos/model-picker";
 import { MotionEasingDemo } from "~/components/demos/motion";
 import {
+  NumberInputControlledDemo,
+  NumberInputDemo,
+  NumberInputDisabledDemo,
+  NumberInputFieldDemo,
+  NumberInputFormatDemo,
+  NumberInputInvalidDemo,
+  NumberInputMinMaxDemo,
+  NumberInputReadOnlyDemo,
+  NumberInputScrubAreaDemo,
+  NumberInputSizeDemo,
+  NumberInputStepDemo,
+} from "~/components/demos/number-input";
+import {
   PaginationDemo,
   PaginationIconOnlyDemo,
   PaginationSimpleDemo,
@@ -786,6 +799,17 @@ const demos = {
   "calendar-selects": CalendarSelectsDemo,
   "date-range-picker": DateRangePickerDemo,
   "date-range-picker-presets": DateRangePickerPresetsDemo,
+  "number-input": NumberInputDemo,
+  "number-input-controlled": NumberInputControlledDemo,
+  "number-input-disabled": NumberInputDisabledDemo,
+  "number-input-field": NumberInputFieldDemo,
+  "number-input-format": NumberInputFormatDemo,
+  "number-input-invalid": NumberInputInvalidDemo,
+  "number-input-min-max": NumberInputMinMaxDemo,
+  "number-input-read-only": NumberInputReadOnlyDemo,
+  "number-input-scrub-area": NumberInputScrubAreaDemo,
+  "number-input-size": NumberInputSizeDemo,
+  "number-input-step": NumberInputStepDemo,
   pagination: PaginationDemo,
   "pagination-icon-only": PaginationIconOnlyDemo,
   "pagination-simple": PaginationSimpleDemo,

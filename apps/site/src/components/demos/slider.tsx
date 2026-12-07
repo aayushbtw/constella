@@ -3,11 +3,14 @@ import { useState } from "react";
 
 import { Field, FieldLabel } from "@/components/primitives/field";
 import {
-  InputGroup,
   InputGroupAddon,
-  InputGroupInput,
   InputGroupText,
 } from "@/components/primitives/input-group";
+import {
+  NumberInput,
+  NumberInputControl,
+  NumberInputGroup,
+} from "@/components/primitives/number-input";
 import {
   Slider,
   SliderControl,
@@ -89,11 +92,7 @@ const styles = stylex.create({
     width: `calc(${space.lg} * 3)`,
   },
   input: {
-    fontVariantNumeric: "tabular-nums",
-    MozAppearance: "textfield",
     textAlign: "end",
-    "::-webkit-inner-spin-button": { appearance: "none" },
-    "::-webkit-outer-spin-button": { appearance: "none" },
   },
 });
 
@@ -299,42 +298,30 @@ function SliderTooltipDemo() {
 
 function SliderInputDemo() {
   const [value, setValue] = useState(100);
-  const [draft, setDraft] = useState("100");
 
   return (
     <DemoRow sx={styles.slider}>
-      <Slider
-        onValueChange={(next) => {
-          setValue(next);
-          setDraft(String(next));
-        }}
-        value={value}
-      >
+      <Slider onValueChange={setValue} value={value}>
         <Field sx={styles.gridPassthrough}>
           <FieldLabel>Opacity</FieldLabel>
-          <InputGroup size="sm" sx={styles.field}>
-            <InputGroupInput
-              inputMode="numeric"
-              max={100}
-              min={0}
-              onBlur={() => {
-                setDraft(String(value));
-              }}
-              onValueChange={(text) => {
-                setDraft(text);
-                const next = text === "" ? Number.NaN : Number(text);
-                if (Number.isFinite(next)) {
-                  setValue(Math.min(100, Math.max(0, Math.round(next))));
-                }
-              }}
-              type="number"
-              value={draft}
-              sx={styles.input}
-            />
-            <InputGroupAddon align="inline-end">
-              <InputGroupText>%</InputGroupText>
-            </InputGroupAddon>
-          </InputGroup>
+          <NumberInput
+            max={100}
+            min={0}
+            onValueChange={(next) => {
+              if (next !== null) {
+                setValue(next);
+              }
+            }}
+            sx={styles.field}
+            value={value}
+          >
+            <NumberInputGroup size="sm">
+              <NumberInputControl sx={styles.input} />
+              <InputGroupAddon align="inline-end">
+                <InputGroupText>%</InputGroupText>
+              </InputGroupAddon>
+            </NumberInputGroup>
+          </NumberInput>
         </Field>
         <SliderControl>
           <SliderTrack>

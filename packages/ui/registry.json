@@ -701,6 +701,30 @@
       "docs": "Usage: https://constella.aayush.cv/docs/components/input-group/index.md"
     },
     {
+      "name": "number-input",
+      "type": "registry:ui",
+      "title": "Number Input",
+      "description": "A number field that formats for its locale, steps by key, button or drag, and submits the plain number.",
+      "dependencies": [
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "@stylexjs/stylex",
+        "@ui-sdk/core@0.1.0-beta.24 - 0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.24 - 0.1.0-beta.24"
+      ],
+      "registryDependencies": [
+        "https://constella.aayush.cv/r/base.json",
+        "https://constella.aayush.cv/r/input-group.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/primitives/number-input.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "docs": "Usage: https://constella.aayush.cv/docs/components/number-input/index.md"
+    },
+    {
       "name": "sheet",
       "type": "registry:ui",
       "title": "Sheet",
