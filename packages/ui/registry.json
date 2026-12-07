@@ -850,6 +850,25 @@
       "docs": "Usage: https://constella.aayush.cv/docs/components/separator/index.md"
     },
     {
+      "name": "resizable",
+      "type": "registry:ui",
+      "title": "Resizable",
+      "description": "Panels the reader resizes by dragging or with the keyboard, across or down.",
+      "dependencies": [
+        "@stylexjs/stylex",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.24"
+      ],
+      "registryDependencies": ["https://constella.aayush.cv/r/base.json"],
+      "files": [
+        {
+          "path": "src/components/primitives/resizable.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "docs": "Usage: https://constella.aayush.cv/docs/components/resizable/index.md"
+    },
+    {
       "name": "button-group",
       "type": "registry:ui",
       "title": "Button Group",
