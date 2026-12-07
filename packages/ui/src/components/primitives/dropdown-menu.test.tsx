@@ -84,7 +84,11 @@ test("the trigger opens a sized menu", async () => {
   render(<Account />);
   const menu = await open();
 
-  expect(menu.dataset).toMatchObject({ size: "sm", slot: "menu-content" });
+  expect(menu.dataset).toMatchObject({
+    side: "bottom",
+    size: "sm",
+    slot: "menu-content",
+  });
 });
 
 test("a pointer pick runs onSelect and closes the menu without motion", async () => {

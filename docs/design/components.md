@@ -215,7 +215,7 @@ Labels pad by the side inset and separators stop at it, so a label's text, a row
 
 A context menu opens with its start corner at the pointer and scales from there on the same popup motion. Opened from the keyboard, it sits under the focused area. Either way its least width is the menu's, not the area's.
 
-A menubar is an outline field at `controlMd` (32) and `radii.md`, its triggers ghost `xs` buttons at `radii.sm`, set in at the even inset an input group gives an xs button, so the corners are concentric. An open menu fills its trigger, as any open popup's trigger does, and a focused trigger keeps the ring. Only the first open plays the popup motion: moving to another menu, by pointer or arrow key, swaps the two at once.
+A menubar is an outline field at `controlMd` (32) and `radii.md`, its triggers ghost `xs` buttons at `radii.sm`, set in at the even inset an input group gives an xs button, so the corners are concentric. An open menu fills its trigger, as any open popup's trigger does, and a focused trigger keeps the ring. Only the first open plays the popup motion: moving to another menu, by hover, press, tap or arrow key, swaps the two at once. A vertical bar opens its menus to the side, where ui-sdk places them.
 
 A filtered menu is a command in a popover.
 

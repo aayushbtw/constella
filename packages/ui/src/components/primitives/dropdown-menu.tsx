@@ -275,14 +275,24 @@ const sizeStyles = {
 
 const [MenuSkipMotion, useMenuSkipMotion] = createSkipMotion();
 
+// A menubar closes the open menu with `submenu-switch`, then opens the next one with the same event.
+const switchEvents = new WeakSet<Event>();
+
 // A top-level menu gets `trigger-hover` or `submenu-switch` only from a menubar, where a switch is instant.
-const switchesMenu = (
+function switchesMenu(
   open: boolean,
-  details: { reason: string; source: string }
-) =>
-  skipsMotion(open, details) ||
-  details.reason === "trigger-hover" ||
-  details.reason === "submenu-switch";
+  details: { event?: Event; reason: string; source: string }
+) {
+  if (details.reason === "submenu-switch" && details.event) {
+    switchEvents.add(details.event);
+  }
+  return (
+    skipsMotion(open, details) ||
+    details.reason === "trigger-hover" ||
+    details.reason === "submenu-switch" ||
+    (details.event !== undefined && switchEvents.has(details.event))
+  );
+}
 const Size = createContext<DropdownMenuSize>("default");
 
 function useSizeStyles() {
@@ -349,14 +359,12 @@ function Popup<Payload>({
 
 function DropdownMenuContent<Payload = unknown>({
   align = "start",
-  side = "bottom",
   sideOffset = Number(offsets.popover),
   ...props
 }: DropdownMenuContentProps<Payload>) {
   return (
     <Popup<Payload>
       align={align}
-      side={side}
       sideOffset={sideOffset}
       {...props}
     />

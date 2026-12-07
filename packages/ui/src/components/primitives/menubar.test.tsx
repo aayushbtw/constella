@@ -186,6 +186,60 @@ test("pointing at another trigger while a menu is open switches to it, and not w
   expect(menus[0]?.dataset).toMatchObject({ skipMotion: "true" });
 });
 
+function press(name: string, pointerType: "mouse" | "touch") {
+  fireEvent.pointerDown(trigger(name), { button: 0, pointerType });
+  fireEvent.pointerUp(trigger(name), { button: 0, pointerType });
+  // Browsers fire click as a PointerEvent, and jsdom as a MouseEvent.
+  fireEvent(
+    trigger(name),
+    new PointerEvent("click", { bubbles: true, cancelable: true, pointerType })
+  );
+}
+
+test.each(["mouse", "touch"] as const)(
+  "a %s press on another trigger while a menu is open switches without motion, and a first press after closing animates",
+  async (pointerType) => {
+    render(<App />);
+
+    press("File", pointerType);
+    const file = await screen.findByRole("menu");
+    expect(Object.hasOwn(file.dataset, "skipMotion")).toBe(false);
+
+    press("Edit", pointerType);
+    await waitFor(() => {
+      expect(open("Edit")).toBe(true);
+    });
+    expect(screen.getByRole("menu").dataset).toMatchObject({
+      skipMotion: "true",
+    });
+
+    fireEvent.keyDown(document.activeElement ?? document.body, {
+      key: "Escape",
+    });
+    await waitFor(() => {
+      expect(screen.queryByRole("menu")).toBeNull();
+    });
+    press("View", pointerType);
+    const view = await screen.findByRole("menu");
+    expect(Object.hasOwn(view.dataset, "skipMotion")).toBe(false);
+  }
+);
+
+test("a horizontal bar opens its menus below, a vertical one beside", async () => {
+  const { unmount } = render(<App />);
+  fireEvent.click(trigger("File"));
+  expect((await screen.findByRole("menu")).dataset).toMatchObject({
+    side: "bottom",
+  });
+  unmount();
+
+  render(<App orientation="vertical" />);
+  fireEvent.click(trigger("File"));
+  expect((await screen.findByRole("menu")).dataset).toMatchObject({
+    side: "right",
+  });
+});
+
 test("picking an item runs onSelect, closes the menu and focuses its trigger", async () => {
   const onPrint = vi.fn<() => void>();
   render(<App onPrint={onPrint} />);
