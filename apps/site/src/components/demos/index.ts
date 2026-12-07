@@ -178,6 +178,15 @@ import {
   DialogSizeDemo,
 } from "~/components/demos/dialog";
 import {
+  DrawerDemo,
+  DrawerHandleDemo,
+  DrawerNestedDemo,
+  DrawerNonModalDemo,
+  DrawerResponsiveDemo,
+  DrawerSideDemo,
+  DrawerSnapPointsDemo,
+} from "~/components/demos/drawer";
+import {
   DropdownMenuCheckboxesDemo,
   DropdownMenuControllerDemo,
   DropdownMenuDangerDemo,
@@ -637,6 +646,13 @@ const demos = {
   "dialog-controlled": DialogControlledDemo,
   "dialog-scrollable": DialogScrollableDemo,
   "dialog-size": DialogSizeDemo,
+  drawer: DrawerDemo,
+  "drawer-handle": DrawerHandleDemo,
+  "drawer-nested": DrawerNestedDemo,
+  "drawer-non-modal": DrawerNonModalDemo,
+  "drawer-responsive": DrawerResponsiveDemo,
+  "drawer-side": DrawerSideDemo,
+  "drawer-snap-points": DrawerSnapPointsDemo,
   "dropdown-menu": DropdownMenuDemo,
   "dropdown-menu-checkboxes": DropdownMenuCheckboxesDemo,
   "dropdown-menu-controller": DropdownMenuControllerDemo,
