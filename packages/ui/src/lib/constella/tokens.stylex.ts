@@ -375,6 +375,8 @@ export const durations = stylex.defineConsts({
   trickle: "10000ms",
   // One sweep of a shimmer across working text.
   shimmer: "2s",
+  // One on-and-off of a drawn caret, like a native one.
+  blink: "1s",
   crossfade: crossfadeFor,
   // How long a confirmation (copied, saved) holds before it reverts; read in JS.
   confirm: "1500ms",

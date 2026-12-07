@@ -157,7 +157,9 @@
       ):focus-visible
     ),
     [data-slot="slider-thumb"]:has(:focus-visible),
-    [data-slot="calendar-select"]:has(> select:focus-visible)
+    [data-slot="calendar-select"]:has(> select:focus-visible),
+    [data-slot="otp-input"]:has(> input:focus-visible)
+      [data-slot="otp-input-slot"][data-active]
   ) {
     outline: 1px solid var(--focus-ring);
     outline-offset: 0;
@@ -182,6 +184,16 @@
         [data-slot="input-group-control"]
       ):focus-visible
     )
+  ) {
+    outline-color: var(--red-11);
+  }
+
+  /* An OTP input's real input is invisible, so the active slot it types into wears the ring. */
+  :where(
+    [data-slot="otp-input"]:has(
+        > input:is([aria-invalid="true"], [data-invalid]):focus-visible
+      )
+      [data-slot="otp-input-slot"][data-active]
   ) {
     outline-color: var(--red-11);
   }

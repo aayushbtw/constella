@@ -637,6 +637,27 @@
       "docs": "Usage: https://constella.aayush.cv/docs/components/input/index.md"
     },
     {
+      "name": "input-otp",
+      "type": "registry:ui",
+      "title": "Input OTP",
+      "description": "A one-time code field: one input drawn as a slot per character, with groups and separators.",
+      "dependencies": [
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "@stylexjs/stylex",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.24"
+      ],
+      "registryDependencies": ["https://constella.aayush.cv/r/base.json"],
+      "files": [
+        {
+          "path": "src/components/primitives/input-otp.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "docs": "Usage: https://constella.aayush.cv/docs/components/input-otp/index.md"
+    },
+    {
       "name": "textarea",
       "type": "registry:ui",
       "title": "Textarea",
