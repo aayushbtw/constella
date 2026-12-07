@@ -55,6 +55,11 @@ const inSide = {
   right: ":is([data-side='right'] > *)",
   top: ":is([data-side='top'] > *)",
 } as const;
+const atBottomEdge = {
+  left: inSide.left,
+  right: inSide.right,
+  top: ":is([data-side='top']:not(:has(> [data-slot='drawer-handle'])) > *)",
+} as const;
 const snapped = ":is([data-snap-point]):not([data-snap-point='content'])";
 const dragging = ":is([data-dragging])";
 const afterHandle =
@@ -114,6 +119,19 @@ const styles = stylex.create({
   },
   header: {
     paddingBlockStart: { default: space.md, [afterHandle]: 0 },
+  },
+  // The popup can't clip its children, since its rubber-band cover draws outside it.
+  footer: {
+    borderBottomLeftRadius: {
+      default: null,
+      [atBottomEdge.right]: radii.xl,
+      [atBottomEdge.top]: radii.xl,
+    },
+    borderBottomRightRadius: {
+      default: null,
+      [atBottomEdge.left]: radii.xl,
+      [atBottomEdge.top]: radii.xl,
+    },
   },
   handle: {
     alignSelf: "center",
@@ -213,8 +231,10 @@ function DrawerContent({ children, sx, ...props }: DrawerContentProps) {
 function DrawerHandle({
   "aria-label": label = "Resize",
   sx,
-  ...props
-}: Styled<ComponentProps<typeof DrawerHandlePrimitive>>) {
+}: {
+  "aria-label"?: string;
+  sx?: Sx;
+}) {
   if (!use(DrawerContext).handleMoves) {
     return (
       <div
@@ -227,7 +247,7 @@ function DrawerHandle({
   return (
     <DrawerHandlePrimitive
       aria-label={label}
-      {...withStyles(props, stylex.props(styles.handle, sx))}
+      {...stylex.props(styles.handle, sx)}
     />
   );
 }
@@ -257,7 +277,10 @@ function DrawerFooter({ sx, ...props }: Styled<ComponentProps<"div">>) {
   return (
     <div
       data-slot="drawer-footer"
-      {...withStyles(props, stylex.props(sheetStyles.footer, sx))}
+      {...withStyles(
+        props,
+        stylex.props(sheetStyles.footer, styles.footer, sx)
+      )}
     />
   );
 }
@@ -268,7 +291,10 @@ function DrawerTitle({
 }: Styled<ComponentProps<typeof DrawerTitlePrimitive>>) {
   return (
     <DrawerTitlePrimitive
-      {...withStyles(props, stylex.props(dialogStyles.title, sx))}
+      {...withStyles(
+        props,
+        stylex.props(dialogStyles.title, typeStyles.textLg, sx)
+      )}
     />
   );
 }
