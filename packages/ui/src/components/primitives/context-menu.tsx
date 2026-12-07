@@ -18,6 +18,7 @@ type Styled<T> = Omit<T, "className" | "style"> & {
 type ContextMenuTriggerProps<Payload> = Styled<
   Omit<ComponentProps<typeof MenuContextTrigger>, "controller" | "payload">
 > & {
+  "aria-label": string;
   controller?: MenuController<Payload>;
   payload?: NoInfer<Payload>;
 };
@@ -34,13 +35,16 @@ const styles = stylex.create({
   },
 });
 
+/** `aria-label` names the area for screen readers and agents; `role` defaults to `group` so ARIA allows the name. */
 function ContextMenuTrigger<Payload = unknown>({
+  role = "group",
   sx,
   tabIndex = 0,
   ...props
 }: ContextMenuTriggerProps<Payload>) {
   return (
     <MenuContextTrigger
+      role={role}
       tabIndex={tabIndex}
       {...withStyles(props, stylex.props(styles.trigger, sx))}
     />

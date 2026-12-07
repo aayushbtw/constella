@@ -24,11 +24,13 @@ const agent = createAgent();
 function Page({
   disabled,
   onReload,
+  role,
   size,
   tabIndex,
 }: {
   disabled?: boolean;
   onReload?: () => void;
+  role?: string;
   size?: ContextMenuSize;
   tabIndex?: number;
 }) {
@@ -37,8 +39,7 @@ function Page({
       <ContextMenuTrigger
         aria-label="Page actions"
         disabled={disabled}
-        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- ui-sdk renders the area as a div; the role lets aria-label name it
-        role="group"
+        role={role}
         tabIndex={tabIndex}
       >
         Right-click here
@@ -115,6 +116,16 @@ test("the area is a tab stop by default, and a passed tabIndex wins", () => {
 
   rerender(<Page tabIndex={-1} />);
   expect(area().tabIndex).toBe(-1);
+});
+
+test("the area is a group named by its label, and a passed role wins", () => {
+  const { rerender } = render(<Page />);
+  expect(screen.getByRole("group", { name: "Page actions" })).toBe(area());
+
+  rerender(<Page role="application" />);
+  expect(screen.getByRole("application", { name: "Page actions" })).toBe(
+    area()
+  );
 });
 
 test("a disabled area leaves the native menu", () => {

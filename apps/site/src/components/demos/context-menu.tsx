@@ -98,12 +98,14 @@ function Glyph(props: Omit<HugeiconsIconProps, "size" | "strokeWidth">) {
 function Area({
   coarse = "Long press here",
   fine = "Right click here",
+  label = "Page actions",
 }: {
   coarse?: string;
   fine?: string;
+  label?: string;
 }) {
   return (
-    <ContextMenuTrigger sx={styles.area}>
+    <ContextMenuTrigger aria-label={label} sx={styles.area}>
       <Text color="secondary" render={<span />} size="sm">
         <span {...stylex.props(styles.fine)}>{fine}</span>
         <span {...stylex.props(styles.coarse)}>{coarse}</span>
@@ -370,6 +372,7 @@ function ContextMenuSidesDemo() {
           <Area
             coarse={`Long press (${side})`}
             fine={`Right click (${side})`}
+            label={`Page actions (${side})`}
           />
           <ContextMenuContent side={side}>
             <ContextMenuItem>Back</ContextMenuItem>
@@ -386,7 +389,11 @@ function ContextMenuRtlDemo() {
   return (
     <DemoRow dir="rtl" lang="ar" sx={styles.row}>
       <ContextMenu>
-        <Area coarse="اضغط مطولاً هنا" fine="انقر بزر الماوس الأيمن هنا" />
+        <Area
+          coarse="اضغط مطولاً هنا"
+          fine="انقر بزر الماوس الأيمن هنا"
+          label="إجراءات الصفحة"
+        />
         <ContextMenuContent>
           <ContextMenuGroup>
             <ContextMenuItem shortcut="mod+[">رجوع</ContextMenuItem>

@@ -7,7 +7,9 @@ description: Displays a menu of actions at the pointer, opened by a right-click 
 
 ```tsx
 <ContextMenu>
-  <ContextMenuTrigger>Right click here</ContextMenuTrigger>
+  <ContextMenuTrigger aria-label="Page actions">
+    Right click here
+  </ContextMenuTrigger>
   <ContextMenuContent>
     <ContextMenuGroup>
       <ContextMenuItem shortcut="mod+[">Back</ContextMenuItem>
@@ -47,7 +49,9 @@ import {
 
 ```tsx
 <ContextMenu>
-  <ContextMenuTrigger>Right click here</ContextMenuTrigger>
+  <ContextMenuTrigger aria-label="Page actions">
+    Right click here
+  </ContextMenuTrigger>
   <ContextMenuContent>
     <ContextMenuItem>Profile</ContextMenuItem>
     <ContextMenuItem>Billing</ContextMenuItem>
@@ -73,7 +77,7 @@ ContextMenu
         └── ContextMenuSubContent
 ```
 
-`ContextMenuTrigger` is the area that opens the menu. Give it a size and something to show inside it. The rows are the parts of [Dropdown Menu](/docs/components/dropdown-menu), so items, groups and submenus work the same way. Put item actions in `onSelect`.
+`ContextMenuTrigger` is the area that opens the menu. Give it a size, something to show inside it and an `aria-label` that names it. The rows are the parts of [Dropdown Menu](/docs/components/dropdown-menu), so items, groups and submenus work the same way. Put item actions in `onSelect`.
 
 ## Submenu
 
@@ -184,7 +188,9 @@ Use the `side` prop on `ContextMenuContent` to open the menu on that side of the
 
 ```tsx
 <ContextMenu>
-  <ContextMenuTrigger>Right click (top)</ContextMenuTrigger>
+  <ContextMenuTrigger aria-label="Page actions (top)">
+    Right click (top)
+  </ContextMenuTrigger>
   <ContextMenuContent side="top">
     <ContextMenuItem>Back</ContextMenuItem>
     <ContextMenuItem>Forward</ContextMenuItem>
@@ -201,7 +207,9 @@ Set `dir="rtl"` on an ancestor. The rows mirror, and a submenu opens to the left
 ```tsx
 <div dir="rtl" lang="ar">
   <ContextMenu>
-    <ContextMenuTrigger>انقر بزر الماوس الأيمن هنا</ContextMenuTrigger>
+    <ContextMenuTrigger aria-label="إجراءات الصفحة">
+      انقر بزر الماوس الأيمن هنا
+    </ContextMenuTrigger>
     <ContextMenuContent>
       <ContextMenuItem shortcut="mod+[">رجوع</ContextMenuItem>
       <ContextMenuItem shortcut="mod+r">إعادة تحميل</ContextMenuItem>
@@ -226,7 +234,7 @@ The parts other than `ContextMenuTrigger` and `ContextMenuContent` are the parts
 
 | Part | Adds |
 | --- | --- |
-| `ContextMenuTrigger` | `tabIndex`, `0` by default |
+| `ContextMenuTrigger` | `aria-label`, required, names the area; `role`, `"group"` by default; `tabIndex`, `0` by default |
 | `ContextMenuContent` | `side` `"bottom"`, `align` `"start"` and `sideOffset` `0` by default; `size`: `"sm"`, `"default"` or `"lg"` rows; its least width doesn't follow the area's |
 | `ContextMenuItem` | `destructive`, drawn red; `shortcut`, like `"mod+["`, shown at the row's end for the platform and set as `aria-keyshortcuts` |
 | `ContextMenuItem`, `ContextMenuLabel`, `ContextMenuSubTrigger`, checkbox and radio items | `inset`, to line up with rows that have an icon |
