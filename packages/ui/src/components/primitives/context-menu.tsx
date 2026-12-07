@@ -26,11 +26,10 @@ const styles = stylex.create({
   trigger: {
     userSelect: "none",
   },
-  // A keyboard open anchors to the whole area, so the menu doesn't grow to its width.
-  popup: {
+  minWidthNotArea: {
     minWidth: sizes.menuLg,
   },
-  popupSm: {
+  minWidthNotAreaSm: {
     minWidth: sizes.menu,
   },
 });
@@ -62,7 +61,10 @@ function ContextMenuContent<Payload = unknown>({
       side={side}
       sideOffset={sideOffset}
       size={size}
-      sx={[size === "sm" ? styles.popupSm : styles.popup, sx]}
+      sx={[
+        size === "sm" ? styles.minWidthNotAreaSm : styles.minWidthNotArea,
+        sx,
+      ]}
       {...props}
     />
   );
