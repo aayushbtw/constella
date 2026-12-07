@@ -320,6 +320,11 @@ import {
 } from "~/components/demos/model-picker";
 import { MotionEasingDemo } from "~/components/demos/motion";
 import {
+  NavigationMenuDemo,
+  NavigationMenuIndicatorDemo,
+  NavigationMenuRtlDemo,
+} from "~/components/demos/navigation-menu";
+import {
   NumberInputControlledDemo,
   NumberInputDemo,
   NumberInputDisabledDemo,
@@ -786,6 +791,9 @@ const demos = {
   "model-picker": ModelPickerDemo,
   "model-picker-side": ModelPickerSideDemo,
   "motion-easing": MotionEasingDemo,
+  "navigation-menu": NavigationMenuDemo,
+  "navigation-menu-indicator": NavigationMenuIndicatorDemo,
+  "navigation-menu-rtl": NavigationMenuRtlDemo,
   separator: SeparatorDemo,
   shadows: ShadowsDemo,
   shimmer: ShimmerDemo,

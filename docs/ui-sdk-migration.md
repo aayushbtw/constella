@@ -228,7 +228,7 @@ These don't gate landing. The fixes above found them.
 | Gap | Notes |
 | --- | --- |
 | Markdown footnote ids repeat | Fixed in [#159](https://github.com/aayushbtw/constella/pull/159): each Markdown root prefixes footnote ids with `useId` |
-| Sidebar collapse and nav | Scoped out of [#142](https://github.com/aayushbtw/constella/pull/142) on the advisor's call. The sidebar's own collapse needs a sidebar primitive, because the rail must stay visible. Constella has no NavigationMenu, and the ui-sdk docs sidebar is a plain nav |
+| Sidebar collapse and nav | Scoped out of [#142](https://github.com/aayushbtw/constella/pull/142) on the advisor's call. The sidebar's own collapse needs a sidebar primitive, because the rail must stay visible. Navigation Menu now ships (horizontal); the sidebar's nav stays a plain list, and the ui-sdk docs sidebar is a plain nav |
 | Sidebar names | The trigger inside the mobile sheet is still named "Close sidebar". The demo account row is named "shadcn Pro" since [#164](https://github.com/aayushbtw/constella/pull/164) |
 | Prompt Input's `/` menu in dev | The `/` command menu doesn't open on the dev server. Production builds work. Pre-existing |
 | Popup border resets | Fixed in [#168](https://github.com/aayushbtw/constella/pull/168): shared as `popupReset.borderless` |
@@ -281,7 +281,7 @@ A read-only audit of `ui-sdk` at dac4fe3a listed ui-sdk features that improve pa
 
 ### ui-sdk parts and behaviors we don't ship
 
-Autocomplete, Carousel, Color Picker, Date Input, File Input (unlocks real attachments in Prompt Input), Image Cropper, Listbox, Menubar, Navigation Menu, Password Input, Preferences, Rating, Time Input, Timeline, Token Input, Toolbar, Tree, Waterfall; behaviors: hold-to-confirm (`bindHold`), undo stack, inline edit, data grid cell focus and ranges, sortable lists, swipe row actions.
+Autocomplete, Carousel, Color Picker, Date Input, File Input (unlocks real attachments in Prompt Input), Image Cropper, Listbox, Menubar, Password Input, Preferences, Rating, Time Input, Timeline, Token Input, Toolbar, Tree, Waterfall; behaviors: hold-to-confirm (`bindHold`), undo stack, inline edit, data grid cell focus and ranges, sortable lists, swipe row actions.
 
 ## Reference review
 
