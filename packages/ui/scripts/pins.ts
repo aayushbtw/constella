@@ -22,15 +22,18 @@ function resolvePin(workspace: Workspace, name: string, range: string): Pin {
   const source = isDefault
     ? "the default catalog in pnpm-workspace.yaml"
     : `catalog "${catalog}" in pnpm-workspace.yaml`;
-  const pins = isDefault
-    ? { ...workspace.catalogs.default, ...workspace.catalog }
-    : workspace.catalogs[catalog];
+  let pins: Record<string, string> | undefined;
+  if (isDefault) {
+    pins = { ...workspace.catalogs.default, ...workspace.catalog };
+  } else if (Object.hasOwn(workspace.catalogs, catalog)) {
+    pins = workspace.catalogs[catalog];
+  }
   if (pins === undefined) {
     return {
       error: `package.json has ${name}@${range}, but pnpm-workspace.yaml has no catalog "${catalog}"`,
     };
   }
-  const pinned = pins[name];
+  const pinned = Object.hasOwn(pins, name) ? pins[name] : undefined;
   if (pinned === undefined) {
     return {
       error: `package.json has ${name}@${range}, which ${source} doesn't pin`,

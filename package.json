@@ -10,16 +10,21 @@
     "deploy": "vp run -t site#build && vp run site#deploy",
     "dev": "vp dev",
     "fix": "vp run site#generate && vp check --fix",
-    "test": "vp test"
+    "test": "vp test",
+    "test:oracles": "vitest run --config apps/site/vitest.oracle.config.ts && vitest run --config packages/ui/vitest.oracle.config.ts"
   },
   "devDependencies": {
     "@constella/lint": "workspace:*",
     "@tanstack/intent": "^0.5.5",
+    "@tanstack/oracles": "^0.0.1",
+    "esbuild": "^0.28.2",
+    "fast-check": "^4.11.0",
     "shadcn": "^4.23.0",
     "typescript": "^7.0.2",
     "ultracite": "7.12.4",
     "vite": "catalog:",
-    "vite-plus": "catalog:"
+    "vite-plus": "catalog:",
+    "vitest": "^4.1.12"
   },
   "devEngines": {
     "packageManager": {

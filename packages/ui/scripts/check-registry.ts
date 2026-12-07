@@ -88,7 +88,7 @@ for await (const file of glob(
 
 const sources = await readdir(path.join(root, "src"), { recursive: true });
 const shipped = (entry: string) =>
-  /\.(?:tsx?|css)$/u.test(entry) && !/\.test\.tsx?$/u.test(entry);
+  /\.(?:tsx?|css)$/u.test(entry) && !/\.(?:test|oracle)\.tsx?$/u.test(entry);
 for (const file of sources.filter(shipped)) {
   const owned = owners.get(`src/${file}`) ?? [];
   if (owned.length !== 1) {
