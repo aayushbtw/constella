@@ -1124,8 +1124,8 @@
       "description": "A menu of actions at the pointer, opened by a right-click, a long press or the keyboard.",
       "dependencies": [
         "@stylexjs/stylex",
-        "@ui-sdk/core@0.1.0-beta.24",
-        "@ui-sdk/react@0.1.0-beta.24"
+        "@ui-sdk/core@0.1.0-beta.24 - 0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.24 - 0.1.0-beta.24"
       ],
       "registryDependencies": [
         "https://constella.aayush.cv/r/base.json",
