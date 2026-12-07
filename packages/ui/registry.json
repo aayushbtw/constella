@@ -724,6 +724,29 @@
       "docs": "Usage: https://constella.aayush.cv/docs/components/sheet/index.md"
     },
     {
+      "name": "drawer",
+      "type": "registry:ui",
+      "title": "Drawer",
+      "description": "A sheet that rises from the bottom, with a grab handle, snap points and nesting.",
+      "dependencies": [
+        "@stylexjs/stylex",
+        "@ui-sdk/core@0.1.0-beta.24",
+        "@ui-sdk/react@0.1.0-beta.24"
+      ],
+      "registryDependencies": [
+        "https://constella.aayush.cv/r/base.json",
+        "https://constella.aayush.cv/r/dialog.json",
+        "https://constella.aayush.cv/r/sheet.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/primitives/drawer.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "docs": "Usage: https://constella.aayush.cv/docs/components/drawer/index.md"
+    },
+    {
       "name": "side-panel",
       "type": "registry:ui",
       "title": "Side Panel",

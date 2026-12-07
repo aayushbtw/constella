@@ -111,6 +111,14 @@ const styles = stylex.create({
   },
 });
 
+// Shared with Drawer, so its surface and sections never drift from Sheet's.
+const sheetStyles = {
+  body: styles.body,
+  footer: styles.footer,
+  header: styles.header,
+  popup: styles.popup,
+};
+
 function Sheet({ physics, side = "right", ...props }: DrawerProps) {
   return (
     <DrawerPrimitive
@@ -231,6 +239,7 @@ export {
   SheetFooter,
   SheetHeader,
   sheetSides,
+  sheetStyles,
   SheetTitle,
   SheetTrigger,
 };
