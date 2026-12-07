@@ -72,7 +72,7 @@ const styles = stylex.create({
   // The gap sits at each slide's end: native snapping can't reach the negative offset a start gap needs.
   content: {
     marginBlockEnd: { default: null, [vertical]: gutter },
-    marginInlineEnd: { default: gutter, [vertical]: null },
+    marginInlineEnd: { default: gutter, [vertical]: 0 },
   },
   item: {
     flexBasis: "100%",
@@ -80,24 +80,24 @@ const styles = stylex.create({
     flexShrink: 0,
     minWidth: 0,
     paddingBlockEnd: { default: null, [vertical]: space.md },
-    paddingInlineEnd: { default: space.md, [vertical]: null },
+    paddingInlineEnd: { default: space.md, [vertical]: 0 },
   },
   step: {
-    marginBlockEnd: { default: "auto", [inVertical]: null },
-    marginBlockStart: { default: "auto", [inVertical]: null },
+    marginBlockEnd: { default: "auto", [inVertical]: 0 },
+    marginBlockStart: { default: "auto", [inVertical]: 0 },
     marginInlineEnd: { default: null, [inVertical]: "auto" },
     marginInlineStart: { default: null, [inVertical]: "auto" },
     position: "absolute",
   },
   previous: {
-    insetBlockEnd: { default: 0, [inVertical]: null },
+    insetBlockEnd: { default: 0, [inVertical]: "auto" },
     insetBlockStart: { default: 0, [inVertical]: outside },
     insetInlineEnd: { default: null, [inVertical]: 0 },
     insetInlineStart: { default: outside, [inVertical]: 0 },
   },
   next: {
     insetBlockEnd: { default: 0, [inVertical]: outside },
-    insetBlockStart: { default: 0, [inVertical]: null },
+    insetBlockStart: { default: 0, [inVertical]: "auto" },
     insetInlineEnd: { default: outside, [inVertical]: 0 },
     insetInlineStart: { default: null, [inVertical]: 0 },
   },
