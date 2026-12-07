@@ -58,6 +58,10 @@ const square = {
 const edgeColor = { default: colors.border, [invalid]: colors.dangerBorder };
 const startRadius = { default: 0, ":first-child": radii.md };
 const endRadius = { default: 0, ":last-child": radii.md };
+const sharedEdge = {
+  default: null,
+  ":not(:first-child)": `calc(-1 * ${strokes.border})`,
+};
 
 const blink = stylex.keyframes({
   "0%": { opacity: 1 },
@@ -105,20 +109,15 @@ const styles = stylex.create({
     height: square,
     justifyContent: "center",
     lineHeight: { default: lineHeights.textSm, [sm]: lineHeights.captionLg },
-    // Neighbors share one edge.
-    marginInlineStart: {
-      default: null,
-      ":not(:first-child)": `calc(-1 * ${strokes.border})`,
-    },
+    marginInlineStart: sharedEdge,
     position: "relative",
     transitionDuration: durations.hover,
     transitionProperty: "border-color, box-shadow",
     transitionTimingFunction: "ease",
     width: square,
-    // The active slot's ring stays above its neighbors.
     zIndex: { default: null, ":is([data-active])": 1 },
     "::after": {
-      animationDuration: durations.blink,
+      animationDuration: durations.caretBlink,
       animationIterationCount: "infinite",
       animationName: { default: blink, [media.reducedMotion]: "none" },
       animationTimingFunction: "step-end",

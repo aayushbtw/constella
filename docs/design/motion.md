@@ -41,7 +41,7 @@ Never `ease-in`: it delays the moment the eye is watching.
 | `pulse` | One breath of a skeleton or an indeterminate bar |
 | `shimmer` | One sweep of light across text still being worked on |
 | `trickle` | One creep of the loading bar toward its end |
-| `blink` | One on-and-off of a drawn caret (Input OTP) |
+| `caretBlink` | One on-and-off of a drawn caret (Input OTP) |
 | `confirm` | How long a confirmation (copied, saved) holds |
 | `fallbackDelay` | How long an image may load before its fallback shows (a citation's globe) |
 | `loadingDelay` | How long a load runs before the loading bar shows |

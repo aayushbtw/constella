@@ -153,7 +153,7 @@ An input's surface, at `radii.md`, drawn once around a borderless control and it
 
 ## Input OTP
 
-Each slot is an input's surface (the same edge, drop and invalid halo) at the control height, square. A group joins its slots with shared edges and `md` outer corners. The active slot wears the focus ring from `base.css`, since the real input is invisible, and sits above its neighbors. An empty active slot draws a 1px `accentSolid` caret that blinks on `blink` with a step, like a native caret, and holds still under reduced motion. Separators are a muted minus. Disabled is the shared fade on the root.
+Each slot is an input's surface (the same edge, drop and invalid halo) at the control height, square. A group joins its slots with shared edges and `md` outer corners. The active slot wears the focus ring from `base.css`, since the real input is invisible, and sits above its neighbors. An empty active slot draws a 1px `accentSolid` caret that blinks on `caretBlink` with a step, like a native caret, and holds still under reduced motion. Separators are a muted minus. Disabled is the shared fade on the root.
 
 ## Item
 
