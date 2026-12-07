@@ -6,6 +6,7 @@ import { expect, test } from "vite-plus/test";
 
 import { pressKeys } from "../../../test/keys";
 import {
+  ResizableGrip,
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
@@ -62,11 +63,13 @@ test("a vertical group's handle runs across it and moves with ArrowDown", async 
   expect(valueOf("Resize files")).toBe("31");
 });
 
-test("withHandle draws a grip inside the handle, and a bare handle holds nothing", () => {
+test("ResizableGrip draws a grip inside the handle, and a bare handle holds nothing", () => {
   const { rerender } = render(
     <ResizablePanelGroup>
       <ResizablePanel />
-      <ResizableHandle aria-label="Resize channels" withHandle />
+      <ResizableHandle aria-label="Resize channels">
+        <ResizableGrip />
+      </ResizableHandle>
       <ResizablePanel />
     </ResizablePanelGroup>
   );

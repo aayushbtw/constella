@@ -2,6 +2,7 @@ import * as stylex from "@stylexjs/stylex";
 import type { ReactNode } from "react";
 
 import {
+  ResizableGrip,
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
@@ -114,7 +115,9 @@ function ResizableHandleDemo() {
         <ResizablePanel defaultSize={25}>
           <Pane>Sidebar</Pane>
         </ResizablePanel>
-        <ResizableHandle aria-label="Resize sidebar" withHandle />
+        <ResizableHandle aria-label="Resize sidebar">
+          <ResizableGrip />
+        </ResizableHandle>
         <ResizablePanel defaultSize={75}>
           <Pane>Content</Pane>
         </ResizablePanel>

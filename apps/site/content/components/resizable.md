@@ -33,6 +33,7 @@ description: Panels the reader resizes by dragging or with the keyboard.
 
 ```tsx
 import {
+  ResizableGrip,
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
@@ -55,6 +56,7 @@ import {
 ResizablePanelGroup
 ├── ResizablePanel
 ├── ResizableHandle
+│   └── ResizableGrip
 └── ResizablePanel
 ```
 
@@ -80,7 +82,7 @@ Use `orientation="vertical"` to stack the panels, and give the group a height.
 
 ## Handle
 
-Add `withHandle` to draw a grip on the handle's line.
+Put a `ResizableGrip` in the handle to draw a grip on its line.
 
 <!-- ::demo name="resizable-handle" -->
 
@@ -89,7 +91,9 @@ Add `withHandle` to draw a grip on the handle's line.
   <ResizablePanel defaultSize={25}>
     <div>Sidebar</div>
   </ResizablePanel>
-  <ResizableHandle aria-label="Resize sidebar" withHandle />
+  <ResizableHandle aria-label="Resize sidebar">
+    <ResizableGrip />
+  </ResizableHandle>
   <ResizablePanel defaultSize={75}>
     <div>Content</div>
   </ResizablePanel>
@@ -116,7 +120,6 @@ Each part takes every prop of its part in [UI SDK Resizable](https://ui-sdk.dev/
 | Part | Prop | Values | Default |
 | --- | --- | --- | --- |
 | `ResizableHandle` | `aria-label` | `string`, required |  |
-| `ResizableHandle` | `withHandle` | `boolean` | `false` |
 | `ResizablePanelGroup` | `orientation` | `"horizontal"` \| `"vertical"` | `"horizontal"` |
 | `ResizablePanel` | `defaultSize` | a percent as a `number`, or a `%`, `px` or `rem` string | an even share of what's left |
 | `ResizablePanel` | `minSize`, `maxSize` | a percent as a `number`, or a `%`, `px` or `rem` string |  |

@@ -207,7 +207,7 @@ A mouse wheel sends only a vertical delta, which a sideways row ignores. A one-l
 
 ## Resizable
 
-The handle is a 1px `border` line, not `borderSubtle`: it's a control, not a divider. It turns `borderStrong` on hover, behind `media.hover`, and while dragged, on `hover` + `ease`. `withHandle` adds a `strokes.track` by `sizes.grip` pill in the line's color. Arrow keys move it with no motion, and disabled takes the shared fade. ui-sdk gives the thin line a 10px hit area, 24 on touch, and shows the resize cursor page-wide while dragging.
+The handle is a 1px `border` line, not `borderSubtle`: it's a control, not a divider. It turns `borderStrong` on hover, behind `media.hover`, and while dragged, on `hover` + `ease`. `ResizableGrip` adds a `strokes.track` by `sizes.grip` pill in the line's color. Arrow keys move it with no motion, and disabled takes the shared fade. ui-sdk gives the thin line a 10px hit area, 24 on touch, and shows the resize cursor page-wide while dragging.
 
 ## Scroll area
 

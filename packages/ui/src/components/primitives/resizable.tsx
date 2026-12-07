@@ -31,7 +31,6 @@ type ResizableHandleProps = Styled<
 > & {
   "aria-label": string;
   children?: ReactNode;
-  withHandle?: boolean;
 };
 
 const vertical = ":is([data-orientation='vertical'])";
@@ -93,24 +92,29 @@ function ResizablePanel({ sx, ...props }: ResizablePanelProps) {
   );
 }
 
-/** `withHandle` draws a grip on the line. `aria-label` names the separator, and an agent names the group by it. */
-function ResizableHandle({
-  children,
-  sx,
-  withHandle = false,
-  ...props
-}: ResizableHandleProps) {
+/** `aria-label` names the separator, and an agent names the group by it. */
+function ResizableHandle({ children, sx, ...props }: ResizableHandleProps) {
   return (
     <ResizableHandlePrimitive
       {...withStyles(props, stylex.props(styles.handle, sx))}
     >
-      {withHandle && <div {...stylex.props(styles.grip)} />}
       {children}
     </ResizableHandlePrimitive>
   );
 }
 
-export { ResizableHandle, ResizablePanel, ResizablePanelGroup };
+/** A pill on the handle's line, in its color. */
+function ResizableGrip({ sx, ...props }: Styled<ComponentProps<"div">>) {
+  return (
+    <div
+      aria-hidden
+      data-slot="resizable-grip"
+      {...withStyles(props, stylex.props(styles.grip, sx))}
+    />
+  );
+}
+
+export { ResizableGrip, ResizableHandle, ResizablePanel, ResizablePanelGroup };
 export type {
   ResizableHandleProps,
   ResizablePanelGroupProps,
