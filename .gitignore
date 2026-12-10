@@ -19,3 +19,4 @@ worker-configuration.d.ts
 apps/site/public/r
 .tomekit
 .oracle-gaps-*
+.vitest/

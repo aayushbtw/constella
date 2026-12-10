@@ -8,8 +8,9 @@ allowBuilds:
 catalog:
   "@ui-sdk/core": 0.1.0-beta.24
   "@ui-sdk/react": 0.1.0-beta.24
-  vite: npm:@voidzero-dev/vite-plus-core@8.3.8000
-  vite-plus: 1.7.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
+  vite-plus: 1.10.0
+  vitest: 5.1.2
 minimumReleaseAgeExclude:
   - "@tanstack/intent@0.5.5"
   - "@tanstack/react-start-rsc@0.1.63"
@@ -29,3 +30,4 @@ overrides:
   "@ts-morph/common>minimatch": ^11.0.1
   miniflare>sharp: ^0.35.5
   miniflare>undici: ^7.30.1
+  vitest@*: "catalog:"
