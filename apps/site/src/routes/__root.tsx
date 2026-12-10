@@ -34,7 +34,7 @@ const highlightCss = createThemeCss({
 });
 
 export const Route = createRootRoute({
-  // Per request on the server, so /blocks's redirect check and this loader share one read.
+  // One read per server request, shared with /blocks's redirect; on the client it lives for the tab, fine for build-time content.
   context: () => {
     let blocks: ReturnType<typeof getBlocks> | undefined;
 
