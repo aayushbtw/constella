@@ -1,13 +1,14 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { createAgent } from "@ui-sdk/react/agent";
 import { useState } from "react";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 
 import { Field, FieldDescription, FieldLabel } from "./field";
 import { Input } from "./input";
 import {
   InputGroup,
   InputGroupAddon,
+  InputGroupCopyButton,
   InputGroupInput,
   InputGroupText,
   InputGroupTextarea,
@@ -241,6 +242,41 @@ describe("input-group", () => {
     expect(favorite.getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(favorite);
     expect(favorite.getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("a copy button takes the addon's button inset, keeps its name and announces the copy", async () => {
+    const writeText = vi.fn<(text: string) => Promise<void>>(async () => {});
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+    onTestFinished(() => {
+      Reflect.deleteProperty(navigator, "clipboard");
+    });
+    render(
+      <InputGroup>
+        <InputGroupInput aria-label="Profile link" readOnly />
+        <InputGroupAddon align="inline-end">
+          <InputGroupCopyButton value="https://x.com/acme" />
+        </InputGroupAddon>
+      </InputGroup>
+    );
+    const copy = screen.getByRole("button", { name: "Copy" });
+    expect(copy.dataset).toMatchObject({
+      inputGroupButton: "",
+      size: "icon-xs",
+      slot: "copy-button",
+    });
+
+    fireEvent.click(copy);
+
+    await vi.waitFor(() => {
+      expect(
+        screen.getAllByRole("status").map((region) => region.textContent)
+      ).toContain("Copied");
+    });
+    expect(writeText).toHaveBeenCalledWith("https://x.com/acme");
+    expect(screen.getByRole("button", { name: "Copy" })).toBe(copy);
   });
 
   it("an agent sees a toggle as one toggle entry", () => {

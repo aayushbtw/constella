@@ -8,6 +8,8 @@ import type { ComponentProps } from "react";
 
 import { Button } from "@/components/primitives/button";
 import type { ButtonProps } from "@/components/primitives/button";
+import { CopyButton } from "@/components/primitives/copy-button";
+import type { CopyButtonProps } from "@/components/primitives/copy-button";
 import { Textarea } from "@/components/primitives/textarea";
 import type { TextareaProps } from "@/components/primitives/textarea";
 import { Toggle } from "@/components/primitives/toggle";
@@ -67,6 +69,10 @@ type InputGroupAddonProps = Styled<ComponentProps<"div">> & {
 };
 
 type InputGroupButtonProps = Omit<ButtonProps, "size"> & {
+  size?: InputGroupButtonSize;
+};
+
+type InputGroupCopyButtonProps = Omit<CopyButtonProps, "size"> & {
   size?: InputGroupButtonSize;
 };
 
@@ -504,6 +510,24 @@ function InputGroupButton({
   );
 }
 
+function InputGroupCopyButton({
+  iconSize,
+  size = "icon-xs",
+  sx,
+  ...props
+}: InputGroupCopyButtonProps) {
+  return (
+    <CopyButton
+      data-input-group-button=""
+      // An icon-only button here takes the full icon, like the icons beside it.
+      iconSize={iconSize ?? (size.startsWith("icon") ? sizes.icon : undefined)}
+      size={size}
+      {...props}
+      sx={[styles.action, styles.button, buttonSizeStyles[size], sx]}
+    />
+  );
+}
+
 function InputGroupToggle({
   size = "icon-xs",
   sx,
@@ -561,6 +585,7 @@ export {
   inputGroupAddonAligns,
   InputGroupButton,
   inputGroupButtonSizes,
+  InputGroupCopyButton,
   InputGroupInput,
   inputGroupInputStyles,
   inputGroupSizes,
@@ -575,6 +600,7 @@ export type {
   InputGroupAddonProps,
   InputGroupButtonProps,
   InputGroupButtonSize,
+  InputGroupCopyButtonProps,
   InputGroupInputProps,
   InputGroupProps,
   InputGroupSize,

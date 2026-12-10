@@ -17,7 +17,7 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { HugeiconsIconProps } from "@hugeicons/react";
 import * as stylex from "@stylexjs/stylex";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
 import {
   DropdownMenu,
@@ -36,6 +36,7 @@ import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
+  InputGroupCopyButton,
   InputGroupInput,
   InputGroupText,
   InputGroupTextarea,
@@ -51,14 +52,7 @@ import {
   PopoverTrigger,
 } from "@/components/primitives/popover";
 import { Spinner } from "@/components/primitives/spinner";
-import { SwapIcon, SwapIconItem } from "@/components/primitives/swap-icon";
-import {
-  durations,
-  sizes,
-  space,
-  strokes,
-  fonts,
-} from "@/lib/constella/tokens.stylex";
+import { sizes, space, strokes, fonts } from "@/lib/constella/tokens.stylex";
 import { DemoRow } from "~/components/demos/frame";
 
 const styles = stylex.create({
@@ -70,8 +64,6 @@ const styles = stylex.create({
   },
   editor: { minHeight: 200 },
 });
-
-const confirmFor = Number(durations.confirm.slice(0, -"ms".length));
 
 function Glyph({
   size = sizes.icon,
@@ -321,39 +313,8 @@ function InputGroupTextDemo() {
   );
 }
 
-function CopyGlyph({ copied }: { copied: boolean }) {
-  return (
-    <SwapIcon aria-hidden value={copied ? "copied" : "copy"}>
-      <SwapIconItem value="copied">
-        <Glyph icon={Tick02Icon} />
-      </SwapIconItem>
-      <SwapIconItem value="copy">
-        <Glyph icon={Copy01Icon} />
-      </SwapIconItem>
-    </SwapIcon>
-  );
-}
-
 function InputGroupButtonDemo() {
-  const [copied, setCopied] = useState(false);
   const [favorite, setFavorite] = useState(false);
-  const timeout = useRef<ReturnType<typeof setTimeout>>(null);
-
-  useEffect(
-    () => () => {
-      clearTimeout(timeout.current ?? undefined);
-    },
-    []
-  );
-
-  async function copy() {
-    await navigator.clipboard.writeText("https://x.com/acme");
-    setCopied(true);
-    clearTimeout(timeout.current ?? undefined);
-    timeout.current = setTimeout(() => {
-      setCopied(false);
-    }, confirmFor);
-  }
 
   return (
     <DemoRow sx={styles.narrow}>
@@ -365,15 +326,7 @@ function InputGroupButtonDemo() {
             readOnly
           />
           <InputGroupAddon align="inline-end">
-            <InputGroupButton
-              aria-label={copied ? "Copied" : "Copy"}
-              onClick={() => {
-                void copy();
-              }}
-              size="icon-xs"
-            >
-              <CopyGlyph copied={copied} />
-            </InputGroupButton>
+            <InputGroupCopyButton value="https://x.com/acme" />
           </InputGroupAddon>
         </InputGroup>
         <InputGroup>

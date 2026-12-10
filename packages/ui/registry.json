@@ -690,6 +690,7 @@
       "registryDependencies": [
         "https://constella.aayush.cv/r/base.json",
         "https://constella.aayush.cv/r/button.json",
+        "https://constella.aayush.cv/r/copy-button.json",
         "https://constella.aayush.cv/r/textarea.json",
         "https://constella.aayush.cv/r/toggle.json"
       ],

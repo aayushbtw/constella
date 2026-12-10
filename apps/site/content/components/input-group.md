@@ -26,6 +26,7 @@ import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
+  InputGroupCopyButton,
   InputGroupInput,
   InputGroupText,
   InputGroupTextarea,
@@ -48,7 +49,7 @@ import {
 InputGroup
 ├── InputGroupInput or InputGroupTextarea
 ├── InputGroupAddon
-├── InputGroupButton or InputGroupToggle
+├── InputGroupButton, InputGroupCopyButton or InputGroupToggle
 └── InputGroupText
 ```
 
@@ -239,7 +240,7 @@ Use `InputGroupText` for a prefix, a suffix or a hint. A text prefix or suffix s
 
 ## Button
 
-Use `InputGroupButton` for an action inside the input. It's a ghost `Button` that defaults to `size="xs"` and `type="button"`, so it never submits the form by accident.
+Use `InputGroupButton` for an action inside the input. It's a ghost `Button` that defaults to `size="xs"` and `type="button"`, so it never submits the form by accident. To copy a value, use `InputGroupCopyButton`: a [Copy Button](/docs/components/copy-button) that sits in the addon the same way.
 
 <!-- ::demo name="input-group-button" -->
 
@@ -251,9 +252,7 @@ Use `InputGroupButton` for an action inside the input. It's a ghost `Button` tha
     readOnly
   />
   <InputGroupAddon align="inline-end">
-    <InputGroupButton aria-label="Copy" size="icon-xs">
-      <HugeiconsIcon icon={Copy01Icon} />
-    </InputGroupButton>
+    <InputGroupCopyButton value="https://x.com/acme" />
   </InputGroupAddon>
 </InputGroup>
 <InputGroup>
@@ -407,6 +406,8 @@ Put a [Spinner](/docs/components/spinner) in an addon while something loads.
 `InputGroupAddon` takes `align`: `"inline-start"` (default), `"inline-end"`, `"block-start"` or `"block-end"`. Use the inline ones with an input and the block ones with a textarea. In a block addon, buttons sit at the end, after any text; `separated` draws an edge between it and the control. Clicking an addon focuses the control, unless the click lands on a button.
 
 `InputGroupButton` takes `size`: `"xs"` (default), `"sm"`, `"icon-xs"` or `"icon-sm"`, and every other [Button](/docs/components/button) prop; `variant` defaults to `"ghost"`.
+
+`InputGroupCopyButton` takes `size`: `"icon-xs"` (default), `"xs"`, `"sm"` or `"icon-sm"`, and every other [Copy Button](/docs/components/copy-button) prop. Icon sizes draw the full icon, like the icons beside it.
 
 `InputGroupToggle` takes `size`: `"icon-xs"` (default), `"sm"` or `"icon-sm"`, and every other [Toggle](/docs/components/toggle) prop except `variant`.
 
