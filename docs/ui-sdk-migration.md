@@ -31,7 +31,7 @@ A unit PR merges when all hold:
 
 `apps/site/scripts/diff-prerender.ts` diffs the prerendered docs pages of two builds, tag by tag. It ignores scripts, `/assets/` links, attribute order and class order.
 
-1. On the base branch, run `vpr build`, then `cp -R apps/site/.cloudflare/output/v0/workers/default/assets <before>`. Keep `<before>` outside the repo.
+1. On the base branch, run `vpr build`, then `cp -R apps/site/.cloudflare/output/v1/workers/default/assets <before>`. Keep `<before>` outside the repo.
 2. On the unit branch, run `vpr build`, then copy the same folder to `<after>`.
 3. Run `node apps/site/scripts/diff-prerender.ts <before> <after>`. It exits 0 when every page is identical and 1 with a per-page diff otherwise.
 
