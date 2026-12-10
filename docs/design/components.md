@@ -54,7 +54,7 @@ Joins its items into one control: the corners where two meet go square, and the 
 
 ## Card
 
-Its padding (none at `flush`, for rows that pad themselves) is one variable its header, content and footer read, so they line up at every size. Its footer is the dialog's. A `well` is a `fillSubtle` tray a ladder step around a card, `space.xxs` padding and the card's corner a step down to `md`, so the two are concentric; a header in the tray lines its text up with the card's. A `filled` card is a `fillSubtle` surface with no edge, for a section or stat that sits on the page. The action spans the description's row only when there is one, so a lone title stays one row tall.
+Its padding (none at `flush`, for rows that pad themselves) is one variable its header, content and footer read, so they line up at every size. Its footer is the dialog's. A `well` is a `fillSubtle` tray a ladder step around a card, `space.xxs` padding and the card's corner a step down to `md`, so the two are concentric; a header in the tray lines its text up with the card's. A `filled` card is a `fillSubtle` surface with no edge, for a section or stat that sits on the page. The action spans two rows only under both a title and a description, so a header with one line of text, a title or a description, stays one row tall.
 
 ## Carousel
 

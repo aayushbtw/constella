@@ -121,10 +121,11 @@ const styles = stylex.create({
   action: {
     alignSelf: "start",
     gridColumnStart: 2,
-    // Spans the description's row only when there is one, so a lone title gets no empty row.
+    // Spans two rows only under a title and a description, so one line of text gets no empty row.
     gridRowEnd: {
       default: "span 1",
-      ":is(:has(> [data-slot='card-description']) > *)": "span 2",
+      ":is(:has(> [data-slot='card-title']):has(> [data-slot='card-description']) > *)":
+        "span 2",
     },
     gridRowStart: 1,
     justifySelf: "end",
