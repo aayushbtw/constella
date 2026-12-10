@@ -34,11 +34,17 @@ const highlightCss = createThemeCss({
 });
 
 export const Route = createRootRoute({
-  loader: async () => {
+  // Per request on the server, so /blocks's redirect check and this loader share one read.
+  context: () => {
+    let blocks: ReturnType<typeof getBlocks> | undefined;
+
+    return { blocks: async () => await (blocks ??= getBlocks()) };
+  },
+  loader: async ({ context }) => {
     const [docs, components, blocks] = await Promise.all([
       getDocs(),
       getComponents(),
-      getBlocks(),
+      context.blocks(),
     ]);
 
     return { blocks, components, docs };

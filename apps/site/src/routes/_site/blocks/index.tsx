@@ -1,5 +1,5 @@
 import * as stylex from "@stylexjs/stylex";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, redirect, rootRouteId } from "@tanstack/react-router";
 
 import {
   Empty,
@@ -8,7 +8,6 @@ import {
   EmptyTitle,
 } from "@/components/primitives/empty";
 import { layout } from "~/lib/tokens.stylex";
-import { getBlocks } from "~/server/blocks";
 
 const styles = stylex.create({
   page: { paddingTop: layout.pageTop },
@@ -16,8 +15,10 @@ const styles = stylex.create({
 
 // Until blocks have an index page, it opens the first block.
 export const Route = createFileRoute("/_site/blocks/")({
-  beforeLoad: async () => {
-    const [first] = await getBlocks();
+  beforeLoad: async ({ context, matches: [root] }) => {
+    const [first] =
+      (root?.routeId === rootRouteId ? root.loaderData?.blocks : undefined) ??
+      (await context.blocks());
 
     if (first !== undefined) {
       throw redirect({
