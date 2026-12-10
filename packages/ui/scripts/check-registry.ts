@@ -244,7 +244,7 @@ const pages = new Set(pageFiles.map((file) => path.basename(file, ".md")));
 for (const { name, type, docs = "" } of registry.items) {
   const linked = new Set(
     docs
-      .matchAll(/\/docs\/components\/(?<page>[^/\s]*)/gu)
+      .matchAll(/\/docs\/components\/(?<page>[a-z0-9-]*)/gu)
       .map((match) => match.groups?.page ?? "")
   );
 
