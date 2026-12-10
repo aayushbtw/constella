@@ -17,16 +17,6 @@ minimumReleaseAgeExclude:
   - "@cloudflare/runtime-types@1.0.1"
   - "@cloudflare/build-output-utils@1.0.0"
   - miniflare@5.20261207.1
-  - workerd@1.20261208.1
-  - "@tanstack/intent@0.5.5"
-  - "@tanstack/react-start-rsc@0.1.63"
-  - "@tanstack/react-start-server@1.167.50"
-  - "@tanstack/react-start@1.169.2"
-  - "@tanstack/router-generator@1.167.44"
-  - "@tanstack/router-plugin@1.168.46"
-  - "@tanstack/router-utils@1.162.4"
-  - "@tanstack/start-plugin-core@1.171.53"
-  - "@tanstack/start-server-core@1.169.43"
   - "@ui-sdk/core@0.1.0-beta.24"
   - "@ui-sdk/react@0.1.0-beta.24"
 overrides:
