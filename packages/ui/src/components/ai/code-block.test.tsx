@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { createAgent } from "@ui-sdk/react/agent";
 import { useState } from "react";
-import { expect, onTestFinished, test, vi } from "vite-plus/test";
+import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 
 import { CopyButton } from "@/components/primitives/copy-button";
 import { Toggle } from "@/components/primitives/toggle";
@@ -30,17 +30,20 @@ function stubClipboard() {
   onTestFinished(() => {
     Reflect.deleteProperty(navigator, "clipboard");
   });
+
   return writeText;
 }
 
 const route = `export async function POST(request: Request) {
   return streamText({ messages: await request.json() });
 }`;
+
 const install = "pnpm add ai @ai-sdk/react zod";
 const lint = "$ pnpm lint\n✖ 2 problems (1 error, 1 warning)";
 
 function Blocks() {
   const [wrap, setWrap] = useState(true);
+
   return (
     <>
       <CodeBlock>
@@ -79,54 +82,58 @@ function Blocks() {
   );
 }
 
-test("an agent sees each block's controls by name and none of its code", () => {
-  render(<Blocks />);
-
-  for (const entry of entries()) {
-    expect(
-      entry.label,
-      `${entry.component} ${entry.ref} has no name`
-    ).toBeTruthy();
-  }
-  expect(
-    entries()
-      .map((entry) => `${entry.component} ${entry.label}`)
-      .toSorted()
-  ).toEqual([
-    "button Copy code",
-    "button Copy command",
-    "button Copy output",
-    "toggle Wrap lines",
-  ]);
-});
-
 const wrapsOutput = () =>
   screen.getByText(/pnpm lint/u).closest("pre")?.dataset.wrap !== undefined;
 
-test("an agent copies each block and turns off line wrap", async () => {
-  const writeText = stubClipboard();
-  render(<Blocks />);
-  expect(wrapsOutput()).toBe(true);
+describe("code-block", () => {
+  it("an agent sees each block's controls by name and none of its code", () => {
+    render(<Blocks />);
 
-  const result = await agent.act({
-    steps: [
-      { action: "press", ref: "Copy code" },
-      { action: "press", ref: "Copy command" },
-      { action: "press", ref: "Copy output" },
-      { action: "setPressed", args: [false], ref: "Wrap lines" },
-    ],
+    for (const entry of entries()) {
+      expect(
+        entry.label,
+        `${entry.component} ${entry.ref} has no name`
+      ).toMatch(/\S/u);
+    }
+
+    expect(
+      entries()
+        .map((entry) => `${entry.component} ${entry.label}`)
+        .toSorted()
+    ).toStrictEqual([
+      "button Copy code",
+      "button Copy command",
+      "button Copy output",
+      "toggle Wrap lines",
+    ]);
   });
-  expect(result.ok, result.error?.message).toBe(true);
-  expect(writeText.mock.calls).toEqual([[route], [install], [lint]]);
-  expect(wrapsOutput()).toBe(false);
-});
 
-test("a block with no actions adds nothing to the snapshot", () => {
-  render(
-    <CodeBlock>
-      <CodeBlockContent>{install}</CodeBlockContent>
-    </CodeBlock>
-  );
+  it("an agent copies each block and turns off line wrap", async () => {
+    const writeText = stubClipboard();
+    render(<Blocks />);
+    expect(wrapsOutput()).toBe(true);
 
-  expect(entries()).toEqual([]);
+    const result = await agent.act({
+      steps: [
+        { action: "press", ref: "Copy code" },
+        { action: "press", ref: "Copy command" },
+        { action: "press", ref: "Copy output" },
+        { action: "setPressed", args: [false], ref: "Wrap lines" },
+      ],
+    });
+
+    expect(result.ok, result.error?.message).toBe(true);
+    expect(writeText.mock.calls).toStrictEqual([[route], [install], [lint]]);
+    expect(wrapsOutput()).toBe(false);
+  });
+
+  it("a block with no actions adds nothing to the snapshot", () => {
+    render(
+      <CodeBlock>
+        <CodeBlockContent>{install}</CodeBlockContent>
+      </CodeBlock>
+    );
+
+    expect(entries()).toStrictEqual([]);
+  });
 });

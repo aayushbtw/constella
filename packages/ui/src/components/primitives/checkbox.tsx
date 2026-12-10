@@ -195,4 +195,5 @@ function CheckboxGroup<Value extends string = string>({
 }
 
 export { Checkbox, CheckboxGroup, checkboxSizes };
+
 export type { CheckboxProps, CheckboxSize };

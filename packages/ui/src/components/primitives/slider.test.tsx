@@ -3,7 +3,7 @@ import { checkPattern } from "@ui-sdk/core/testing";
 import { createAgent } from "@ui-sdk/react/agent";
 import type { ReactNode } from "react";
 import { renderToString } from "react-dom/server";
-import { expect, test, vi } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 import { Field, FieldDescription, FieldLabel } from "./field";
 import { InputGroup, InputGroupInput } from "./input-group";
@@ -122,6 +122,7 @@ function TooltipVolume() {
 function wiring(root: ParentNode) {
   const label = root.querySelector("label");
   const thumb = root.querySelector("input[type='range']");
+
   return {
     describedBy: thumb?.getAttribute("aria-describedby"),
     description: root.querySelector("[data-slot='field-description']")?.id,
@@ -132,186 +133,215 @@ function wiring(root: ParentNode) {
   };
 }
 
-test("a single slider in a Field is named by the label and described by the description, from the server's HTML on", () => {
-  const html = renderToString(<Volume />);
-  const container = document.createElement("div");
-  document.body.append(container);
-  container.innerHTML = html;
-  const server = wiring(container);
-  expect(server.thumbId).toBeTruthy();
-  expect(server.for).toBe(server.thumbId);
-  expect(server.labelledBy).toBe(server.labelId);
-  expect(server.describedBy).toBe(server.description);
+describe("slider", () => {
+  it("a single slider in a Field is named by the label and described by the description, from the server's HTML on", () => {
+    const html = renderToString(<Volume />);
+    const container = document.createElement("div");
+    document.body.append(container);
+    container.innerHTML = html;
+    const server = wiring(container);
+    expect(server.thumbId).toMatch(/\S/u);
+    expect(server.for).toBe(server.thumbId);
+    expect(server.labelledBy).toBe(server.labelId);
+    expect(server.describedBy).toBe(server.description);
 
-  const error = vi.spyOn(console, "error").mockImplementation(() => {});
-  render(<Volume />, { container, hydrate: true });
-  expect(error).not.toHaveBeenCalled();
-  error.mockRestore();
-  expect(wiring(container)).toEqual(server);
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    render(<Volume />, { container, hydrate: true });
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+    expect(wiring(container)).toStrictEqual(server);
 
-  const thumb = screen.getByRole("slider", { name: "Volume" });
-  expect(thumb.getAttribute("aria-describedby")).toBe(
-    screen.getByText("How loud it plays.").id
-  );
-});
+    const thumb = screen.getByRole("slider", { name: "Volume" });
+    expect(thumb.getAttribute("aria-describedby")).toBe(
+      screen.getByText("How loud it plays.").id
+    );
+  });
 
-test("a range in a Field names and describes the group, and each thumb by its own aria-label", () => {
-  render(<Price />);
-  const group = screen.getByRole("group", { name: "Price" });
-  expect(group.getAttribute("aria-describedby")).toBe(
-    screen.getByText("Set your budget.").id
-  );
-  for (const name of ["Minimum price", "Maximum price"]) {
-    const thumb = screen.getByRole("slider", { name });
-    expect(thumb.hasAttribute("aria-describedby"), name).toBe(false);
-  }
-});
+  it("a range in a Field names and describes the group, and each thumb by its own aria-label", () => {
+    render(<Price />);
+    const group = screen.getByRole("group", { name: "Price" });
+    expect(group.getAttribute("aria-describedby")).toBe(
+      screen.getByText("Set your budget.").id
+    );
 
-test("a Field's disabled, invalid and name reach the slider", () => {
-  const { rerender } = render(<Price />);
-  const group = screen.getByRole("group", { name: "Price" });
-  const hidden = document.querySelector("input[type='hidden'][name='price']");
-  expect(hidden?.getAttribute("value")).toBe("20/80");
-  expect(Object.hasOwn(group.dataset, "disabled")).toBe(false);
-  expect(group.hasAttribute("aria-invalid")).toBe(false);
-  for (const thumb of screen.getAllByRole("slider")) {
-    expect(thumb.matches(":disabled")).toBe(false);
-  }
+    for (const name of ["Minimum price", "Maximum price"]) {
+      const thumb = screen.getByRole("slider", { name });
+      expect(thumb.hasAttribute("aria-describedby"), name).toBe(false);
+    }
+  });
 
-  rerender(<Price disabled invalid />);
-  expect(group.matches("[data-disabled]")).toBe(true);
-  expect(group.matches("[aria-invalid='true'][data-invalid]")).toBe(true);
-  for (const thumb of screen.getAllByRole("slider")) {
-    expect(thumb.matches(":disabled")).toBe(true);
-  }
-});
+  it("a Field's disabled, invalid and name reach the slider", () => {
+    const { rerender } = render(<Price />);
+    const group = screen.getByRole("group", { name: "Price" });
+    const hidden = document.querySelector("input[type='hidden'][name='price']");
+    expect(hidden?.getAttribute("value")).toBe("20/80");
+    expect(Object.hasOwn(group.dataset, "disabled")).toBe(false);
+    expect(group.hasAttribute("aria-invalid")).toBe(false);
 
-test.each<[string, () => ReactNode, string[]]>([
-  ["a Field's label", Volume, ["Volume"]],
-  ["a range's thumb labels", Price, ["Minimum price", "Maximum price"]],
-  [
-    "thumb labels without a Field",
-    Stops,
-    ["First stop", "Second stop", "Third stop"],
-  ],
-  ["a vertical thumb's label", Bass, ["Bass"]],
-  ["its own label beside an input's Field", Opacity, ["Opacity"]],
-  ["the Field's label under a description tooltip", TooltipVolume, ["Volume"]],
-])("every thumb is named by %s", (_, Demo, names) => {
-  render(<Demo />);
-  const thumbs = screen.getAllByRole("slider");
-  expect(thumbs).toHaveLength(names.length);
-  for (const [index, name] of names.entries()) {
-    expect(thumbs[index]).toBe(screen.getByRole("slider", { name }));
-  }
-});
+    for (const thumb of screen.getAllByRole("slider")) {
+      expect(thumb.matches(":disabled")).toBe(false);
+    }
 
-test("the input demo's Field names the input, and no id repeats", () => {
-  render(<Opacity />);
-  expect(screen.getByRole("spinbutton", { name: "Opacity" })).toBeTruthy();
-  const ids = [...document.querySelectorAll("[id]")].map(
-    (element) => element.id
-  );
-  expect(new Set(ids).size).toBe(ids.length);
-});
+    rerender(<Price disabled invalid />);
+    expect(group.matches("[data-disabled]")).toBe(true);
+    expect(group.matches("[aria-invalid='true'][data-invalid]")).toBe(true);
 
-test("format drives both the shown value and what the thumb announces", () => {
-  render(
-    <Field>
-      <Slider defaultValue={20} format={{ style: "unit", unit: "gigabyte" }}>
-        <FieldLabel>Storage</FieldLabel>
-        <SliderValue />
-        <SliderControl />
-      </Slider>
-    </Field>
-  );
-  const thumb = screen.getByRole("slider", { name: "Storage" });
-  expect(thumb.getAttribute("aria-valuetext")).toBe("20 GB");
-  expect(
-    document.querySelector("[data-slot='slider-value']")?.textContent
-  ).toBe("20 GB");
-});
+    for (const thumb of screen.getAllByRole("slider")) {
+      expect(thumb.matches(":disabled")).toBe(true);
+    }
+  });
 
-test("an agent names every slider and sets a value", async () => {
-  render(
-    <>
-      <Volume />
-      <Price />
-      <Stops />
-      <Bass />
-    </>
-  );
-  const entries = agent
-    .snapshot()
-    .filter((entry) => entry.offPage !== true && entry.component !== "more");
-  for (const entry of entries) {
+  it.each<[string, () => ReactNode, string[]]>([
+    ["a Field's label", Volume, ["Volume"]],
+    ["a range's thumb labels", Price, ["Minimum price", "Maximum price"]],
+    [
+      "thumb labels without a Field",
+      Stops,
+      ["First stop", "Second stop", "Third stop"],
+    ],
+    ["a vertical thumb's label", Bass, ["Bass"]],
+    ["its own label beside an input's Field", Opacity, ["Opacity"]],
+    [
+      "the Field's label under a description tooltip",
+      TooltipVolume,
+      ["Volume"],
+    ],
+  ])("every thumb is named by %s", (_, Demo, names) => {
+    render(<Demo />);
+    const thumbs = screen.getAllByRole("slider");
+    expect(thumbs).toHaveLength(names.length);
+
+    for (const [index, name] of names.entries()) {
+      expect(thumbs[index]).toBe(screen.getByRole("slider", { name }));
+    }
+  });
+
+  it("the input demo's Field names the input, and no id repeats", () => {
+    render(<Opacity />);
+    expect(screen.getByRole("spinbutton", { name: "Opacity" })).toBeInstanceOf(
+      Element
+    );
+
+    const ids = [...document.querySelectorAll("[id]")].map(
+      (element) => element.id
+    );
+
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("format drives both the shown value and what the thumb announces", () => {
+    render(
+      <Field>
+        <Slider defaultValue={20} format={{ style: "unit", unit: "gigabyte" }}>
+          <FieldLabel>Storage</FieldLabel>
+          <SliderValue />
+          <SliderControl />
+        </Slider>
+      </Field>
+    );
+    const thumb = screen.getByRole("slider", { name: "Storage" });
+    expect(thumb.getAttribute("aria-valuetext")).toBe("20 GB");
     expect(
-      entry.label,
-      `${entry.component} ${entry.ref} has no name`
-    ).toBeTruthy();
-  }
-  const labels = entries.map((entry) => entry.label);
-  for (const label of ["Volume", "Price", "Stops", "Bass"]) {
-    expect(labels, `${label} is missing from the snapshot`).toContain(label);
-  }
-
-  const result = await agent.act({
-    steps: [{ action: "setValue", args: [65], ref: "Volume" }],
-  });
-  expect(result.ok, result.error?.message).toBe(true);
-  expect(screen.getByRole("slider", { name: "Volume" })).toHaveProperty(
-    "value",
-    "65"
-  );
-});
-
-// ui-sdk 0.1.0-beta.13 names a tooltip from its trigger, and this trigger is the thumb, whose name sits on its inner input.
-test("the Tooltip demo's open tooltip is unnamed in the snapshot", () => {
-  render(<TooltipVolume />);
-  const thumb = screen.getByRole("slider", { name: "Volume" }).parentElement;
-  if (thumb === null) {
-    throw new Error("the thumb renders");
-  }
-  act(() => {
-    fireEvent.pointerEnter(thumb, { pointerType: "mouse" });
+      document.querySelector("[data-slot='slider-value']")?.textContent
+    ).toBe("20 GB");
   });
 
-  expect(screen.getByRole("tooltip").textContent).toBe("40%");
-  expect(
-    agent
+  it("an agent names every slider and sets a value", async () => {
+    render(
+      <>
+        <Volume />
+        <Price />
+        <Stops />
+        <Bass />
+      </>
+    );
+
+    const entries = agent
       .snapshot()
-      .filter((entry) => entry.component === "tooltip")
-      .map(({ component, label, open }) => ({ component, label, open }))
-  ).toEqual([{ component: "tooltip", label: undefined, open: true }]);
-});
+      .filter((entry) => entry.offPage !== true && entry.component !== "more");
 
-test("the thumb and slider carry their slots, and data-dragging while pressed", () => {
-  render(<Bass />);
-  const group = screen.getByRole("group");
-  const control = document.querySelector("[data-slot='slider-control']");
-  const thumb = screen.getByRole("slider", { name: "Bass" }).parentElement;
-  expect(group.dataset.slot).toBe("slider");
-  expect(thumb?.dataset.slot).toBe("slider-thumb");
-  for (const slot of ["slider-track", "slider-indicator"]) {
-    expect(document.querySelector(`[data-slot='${slot}']`), slot).toBeTruthy();
-  }
-  if (control === null || thumb === null) {
-    throw new Error("the control and thumb render");
-  }
+    for (const entry of entries) {
+      expect(
+        entry.label,
+        `${entry.component} ${entry.ref} has no name`
+      ).toMatch(/\S/u);
+    }
 
-  const pointer = { button: 0, clientX: 5, clientY: 50, pointerId: 1 };
-  act(() => {
-    fireEvent.pointerDown(control, pointer);
+    const labels = entries.map((entry) => entry.label);
+
+    for (const label of ["Volume", "Price", "Stops", "Bass"]) {
+      expect(labels, `${label} is missing from the snapshot`).toContain(label);
+    }
+
+    const result = await agent.act({
+      steps: [{ action: "setValue", args: [65], ref: "Volume" }],
+    });
+
+    expect(result.ok, result.error?.message).toBe(true);
+    expect(screen.getByRole("slider", { name: "Volume" })).toHaveProperty(
+      "value",
+      "65"
+    );
   });
-  expect(Object.hasOwn(thumb.dataset, "dragging")).toBe(true);
-  expect(Object.hasOwn(group.dataset, "dragging")).toBe(true);
-  act(() => {
-    fireEvent.pointerUp(control, pointer);
-  });
-  expect(Object.hasOwn(thumb.dataset, "dragging")).toBe(false);
-});
 
-test("a slider follows the WAI-ARIA slider pattern", async () => {
-  render(<Volume />);
-  await checkPattern(screen.getByRole("slider", { name: "Volume" }), "slider");
+  // ui-sdk 0.1.0-beta.13 names a tooltip from its trigger, and this trigger is the thumb, whose name sits on its inner input.
+  it("the Tooltip demo's open tooltip is unnamed in the snapshot", () => {
+    render(<TooltipVolume />);
+    const thumb = screen.getByRole("slider", { name: "Volume" }).parentElement;
+
+    if (thumb === null) {
+      throw new Error("the thumb renders");
+    }
+
+    act(() => {
+      fireEvent.pointerEnter(thumb, { pointerType: "mouse" });
+    });
+
+    expect(screen.getByRole("tooltip").textContent).toBe("40%");
+    expect(
+      agent
+        .snapshot()
+        .filter((entry) => entry.component === "tooltip")
+        .map(({ component, label, open }) => ({ component, label, open }))
+    ).toStrictEqual([{ component: "tooltip", label: undefined, open: true }]);
+  });
+
+  it("the thumb and slider carry their slots, and data-dragging while pressed", () => {
+    render(<Bass />);
+    const group = screen.getByRole("group");
+    const control = document.querySelector("[data-slot='slider-control']");
+    const thumb = screen.getByRole("slider", { name: "Bass" }).parentElement;
+    expect(group.dataset.slot).toBe("slider");
+    expect(thumb?.dataset.slot).toBe("slider-thumb");
+
+    for (const slot of ["slider-track", "slider-indicator"]) {
+      expect(
+        document.querySelector(`[data-slot='${slot}']`),
+        slot
+      ).toBeInstanceOf(Element);
+    }
+
+    if (control === null || thumb === null) {
+      throw new Error("the control and thumb render");
+    }
+
+    const pointer = { button: 0, clientX: 5, clientY: 50, pointerId: 1 };
+    act(() => {
+      fireEvent.pointerDown(control, pointer);
+    });
+    expect(Object.hasOwn(thumb.dataset, "dragging")).toBe(true);
+    expect(Object.hasOwn(group.dataset, "dragging")).toBe(true);
+    act(() => {
+      fireEvent.pointerUp(control, pointer);
+    });
+    expect(Object.hasOwn(thumb.dataset, "dragging")).toBe(false);
+  });
+
+  it("a slider follows the WAI-ARIA slider pattern", async () => {
+    render(<Volume />);
+    await checkPattern(
+      screen.getByRole("slider", { name: "Volume" }),
+      "slider"
+    );
+  });
 });

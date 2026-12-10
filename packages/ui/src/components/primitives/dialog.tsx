@@ -320,7 +320,9 @@ function DialogCloseButton({
 }
 
 export { createDialogController } from "@ui-sdk/react/dialog";
+
 export type { DialogController } from "@ui-sdk/react/dialog";
+
 export {
   Dialog,
   DialogBackdrop,
@@ -339,4 +341,5 @@ export {
   dialogStyles,
   useDialogSkipMotion,
 };
+
 export type { DialogPopupProps, DialogSize };

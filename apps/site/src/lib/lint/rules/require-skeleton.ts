@@ -10,6 +10,7 @@ export const requireSkeleton = definePageRule({
     if (headings[0] !== "Installation" || headings[1] !== "Usage") {
       errors.push("Start with Installation, then Usage.");
     }
+
     if (headings.at(end) !== "API Reference") {
       errors.push("End with API Reference, then Pending on a draft.");
     }

@@ -9,6 +9,7 @@ import { resolvePin, workspaceSchema } from "./pins.ts";
 
 const root = path.join(import.meta.dirname, "..");
 const repo = path.join(root, "../..");
+
 // shadcn expects the app to provide React.
 const provided = new Set(["react", "react-dom"]);
 const exactVersion = /^\d+\.\d+\.\d+(?:-[\w.]+)?$/u;
@@ -38,12 +39,15 @@ const readManifest = async (dir: string) =>
 const errors: string[] = [];
 
 const { dependencies } = await readManifest(root);
+
 const pins = new Map(
   Object.entries(dependencies).map(([name, range]) => {
     const pin = resolvePin(workspace, name, range);
+
     if ("error" in pin) {
       errors.push(pin.error);
     }
+
     return [name, pin] as const;
   })
 );
@@ -54,15 +58,18 @@ const requiredPeers = new Map(
       const { peerDependencies, peerDependenciesMeta } = await readManifest(
         path.join(root, "node_modules", name)
       );
+
       const peers = Object.keys(peerDependencies).filter(
         (peer) => peerDependenciesMeta[peer]?.optional !== true
       );
+
       return [name, peers] as const;
     })
   )
 );
 
 const owners = new Map<string, string[]>();
+
 for (const { name, files = [] } of registry.items) {
   for (const file of files) {
     owners.set(file.path, [...(owners.get(file.path) ?? []), name]);
@@ -74,6 +81,7 @@ for await (const file of glob(
   { cwd: repo }
 )) {
   const manifest = await readManifest(path.join(repo, path.dirname(file)));
+
   for (const [name, range] of [
     ...Object.entries(manifest.dependencies),
     ...Object.entries(manifest.devDependencies),
@@ -88,10 +96,13 @@ for await (const file of glob(
 }
 
 const sources = await readdir(path.join(root, "src"), { recursive: true });
+
 const shipped = (entry: string) =>
   /\.(?:tsx?|css)$/u.test(entry) && !/\.(?:test|oracle)\.tsx?$/u.test(entry);
+
 for (const file of sources.filter(shipped)) {
   const owned = owners.get(`src/${file}`) ?? [];
+
   if (owned.length !== 1) {
     errors.push(
       `src/${file} is in ${owned.length ? owned.join(", ") : "no item"}`
@@ -118,11 +129,13 @@ function compare(
 ) {
   const missing = [...used].filter((name) => !declared.has(name));
   const unused = [...declared].filter((name) => !used.has(name));
+
   if (missing.length) {
     errors.push(
       `${item} needs ${missing.join(", ")} but doesn't list it in ${kind}`
     );
   }
+
   if (unused.length) {
     errors.push(
       `${item} lists ${unused.join(", ")} in ${kind} but doesn't import it`
@@ -149,6 +162,7 @@ for (const item of registry.items) {
     )) {
       const specifier = match.groups?.specifier ?? "";
       let target: string | undefined;
+
       if (specifier.startsWith("@/")) {
         target = `src/${specifier.slice(2)}`;
       } else if (specifier.startsWith(".")) {
@@ -159,7 +173,9 @@ for (const item of registry.items) {
         packages.add(packageName(specifier));
         continue;
       }
+
       const owner = ownerOf(target);
+
       if (owner === undefined) {
         errors.push(`${file} imports ${specifier}, which no item ships`);
       } else if (owner !== item.name) {
@@ -175,23 +191,28 @@ for (const item of registry.items) {
   );
 
   const declared = new Set<string>();
+
   for (const dep of item.dependencies ?? []) {
     const at = dep.indexOf("@", 1);
     const name = at === -1 ? dep : dep.slice(0, at);
     const range = at === -1 ? undefined : dep.slice(at + 1);
     const pin = pins.get(name);
     declared.add(name);
+
     if (pin === undefined) {
       errors.push(`${item.name} lists ${name}, which package.json doesn't`);
       continue;
     }
+
     if ("error" in pin) {
       continue;
     }
+
     // npm saves a bare version with ^, so an exact pin ships as the range X - X.
     const expected = exactVersion.test(pin.range)
       ? `${pin.range} - ${pin.range}`
       : pin.range;
+
     if (range === undefined ? /^\d/u.test(pin.range) : range !== expected) {
       errors.push(
         `${item.name} lists ${dep}, but ${pin.source} has ${name}@${pin.range}, so the item must list ${name}@${expected}`

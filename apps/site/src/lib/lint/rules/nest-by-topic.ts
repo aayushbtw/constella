@@ -8,6 +8,7 @@ export const nestByTopic = definePageRule({
       const topic = sections.find(
         (other) => other !== heading && heading.startsWith(`${other} `)
       );
+
       return topic === undefined || components.includes(heading)
         ? []
         : [

@@ -163,6 +163,7 @@ function MenubarCheckboxDemo() {
 function MenubarRadioDemo() {
   const [person, setPerson] = useState("sam");
   const [theme, setTheme] = useState("system");
+
   return (
     <DemoRow>
       <Menubar aria-label="Account">
@@ -287,6 +288,7 @@ function MenubarIconsDemo() {
 
 function MenubarRtlDemo() {
   const [person, setPerson] = useState("sam");
+
   return (
     <DemoRow dir="rtl" lang="ar">
       <Menubar aria-label="المتصفح">

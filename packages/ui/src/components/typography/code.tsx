@@ -39,4 +39,5 @@ function Code({ render, sx, ...props }: CodeProps) {
 }
 
 export { Code };
+
 export type { CodeProps };

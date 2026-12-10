@@ -19,6 +19,7 @@ type Styled<T> = Omit<T, "className" | "style"> & {
 };
 
 const closing = ":is([data-ending-style])";
+
 // ui-sdk holds the starting style one frame, which a 0s open would show as an empty panel.
 const opening = ":is([data-starting-style]):not([data-collapsible-instant])";
 
@@ -70,6 +71,7 @@ function Collapsible({
   const [toggledTo, setToggledTo] = useState<boolean>();
   // A later change from the app's `open` isn't the keyboard's, so it animates.
   const instant = skip && (open === undefined || open === toggledTo);
+
   return (
     <Instant value={instant}>
       <CollapsiblePrimitive

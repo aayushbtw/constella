@@ -41,6 +41,7 @@ const rowInPlaceOf = ({ row, table }: FocusOrigin) => {
   const rows = [
     ...(table?.querySelectorAll<HTMLElement>("tr[data-index]") ?? []),
   ];
+
   return (
     (row === null
       ? undefined
@@ -51,6 +52,7 @@ const rowInPlaceOf = ({ row, table }: FocusOrigin) => {
 };
 
 const closed = ":is([data-closed])";
+
 // A key in the table, or in the bar itself, moved it: the keyboard never animates.
 const byKeyboard =
   ":is(:root:has([data-slot='data-table'] :focus-visible) *, :has(:focus-visible))";
@@ -131,9 +133,11 @@ function DataTableActionBar({
   const open = count > 0;
   // The last count stays on screen while the bar leaves.
   const [held, setHeld] = useState(count);
+
   if (count > 0 && count !== held) {
     setHeld(count);
   }
+
   const bar = useRef<HTMLDivElement>(null);
   const origin = useRef<FocusOrigin>(noOrigin);
   // Closing inerts the bar, which would drop a focused Clear or action to the page.
@@ -141,14 +145,18 @@ function DataTableActionBar({
     if (open || bar.current?.contains(document.activeElement) !== true) {
       return;
     }
+
     const { element } = origin.current;
+
     if (element?.isConnected === true) {
       element.focus();
     }
+
     if (document.activeElement !== element) {
       rowInPlaceOf(origin.current)?.focus();
     }
   }, [open]);
+
   return (
     <Toolbar
       aria-label={label}
@@ -159,6 +167,7 @@ function DataTableActionBar({
           const row =
             relatedTarget?.closest<HTMLElement>("tr[data-index]")?.dataset
               .index;
+
           origin.current = {
             element:
               relatedTarget instanceof HTMLElement ? relatedTarget : null,

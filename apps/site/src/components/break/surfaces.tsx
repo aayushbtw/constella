@@ -112,6 +112,7 @@ const statuses = ["success", "info", "warning", "danger"] as const;
 
 function BadgeBreak({ data }: { data: Dataset }) {
   const labels = badgeLabels[data];
+
   return (
     <div {...stylex.props(styles.column)}>
       <div {...stylex.props(styles.row)}>
@@ -163,6 +164,7 @@ const stats = {
 
 function CardBreak({ data }: { data: Dataset }) {
   const worst = data === "worst";
+
   const rows = {
     demo: stats.demo,
     empty: [],
@@ -170,6 +172,7 @@ function CardBreak({ data }: { data: Dataset }) {
     one: stats.demo.slice(0, 1),
     worst: stats.worst,
   }[data];
+
   return (
     <div {...stylex.props(styles.column)}>
       <Card sx={styles.card}>
@@ -253,6 +256,7 @@ function AlertBreak({ data }: { data: Dataset }) {
     one: alerts.demo,
     worst: alerts.worst,
   }[data];
+
   return (
     <div {...stylex.props(styles.column)}>
       {rows.map((alert) => (
@@ -288,6 +292,7 @@ const tabsLabels = {
 
 function TabsBreak({ data }: { data: Dataset }) {
   const tabs = tabSets[data];
+
   return (
     <div {...stylex.props(styles.column)}>
       {tabsListVariants.map((variant) => (
@@ -347,6 +352,7 @@ const fields = {
 
 function FieldBreak({ data }: { data: Dataset }) {
   const copy = data === "worst" ? fields.worst : fields.demo;
+
   return (
     <div {...stylex.props(styles.column)}>
       <FieldSet>

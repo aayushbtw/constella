@@ -95,6 +95,7 @@ const found = [
 
 function CitationGroupDemo() {
   const last = found.at(-1);
+
   return (
     <DemoRow>
       <Citations aria-label="Sources found">

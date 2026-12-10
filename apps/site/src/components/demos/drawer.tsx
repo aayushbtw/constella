@@ -266,6 +266,7 @@ const nestedDrawers = [
 
 function NestedDrawer({ depth }: { depth: number }) {
   const { description, open, title } = nestedDrawers[depth];
+
   return (
     <Drawer>
       <DrawerTrigger render={<Button variant="outline" />}>
@@ -332,6 +333,7 @@ const desktopQuery = media.md.slice("@media ".length);
 function subscribe(onChange: () => void) {
   const query = window.matchMedia(desktopQuery);
   query.addEventListener("change", onChange);
+
   return () => {
     query.removeEventListener("change", onChange);
   };
@@ -364,6 +366,7 @@ function DrawerResponsiveDemo() {
   const [open, setOpen] = useState(false);
   const isDesktop = useIsDesktop();
   const title = "Edit profile";
+
   const description =
     "Make changes to your profile here. Click save when you're done.";
 

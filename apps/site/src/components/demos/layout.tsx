@@ -97,20 +97,24 @@ function useMeasured<T extends HTMLElement>(read: (element: T) => string) {
         setValue(read(ref.current));
       }
     };
+
     update();
     const observer = new MutationObserver(update);
     observer.observe(document.documentElement, {
       attributeFilter: ["class", "data-theme"],
     });
+
     return () => {
       observer.disconnect();
     };
   }, [read]);
+
   return [ref, value] as const;
 }
 
 const readRadius = (element: HTMLElement) =>
   getComputedStyle(element).borderTopLeftRadius;
+
 const readHeight = (element: HTMLElement) => `${element.offsetHeight}px`;
 
 function Label({ name, value }: { name: string; value: string }) {
@@ -126,6 +130,7 @@ function Label({ name, value }: { name: string; value: string }) {
 
 function RadiusItem({ name, value }: { name: string; value: string }) {
   const [ref, resolved] = useMeasured<HTMLSpanElement>(readRadius);
+
   return (
     <div {...stylex.props(styles.item)}>
       <Well sx={styles.cornerWell}>
@@ -138,6 +143,7 @@ function RadiusItem({ name, value }: { name: string; value: string }) {
 
 function SizeItem({ name, size }: { name: string; size: ButtonSize }) {
   const [ref, resolved] = useMeasured<HTMLButtonElement>(readHeight);
+
   return (
     <div {...stylex.props(styles.item)}>
       <Button ref={ref} size={size} variant="outline">

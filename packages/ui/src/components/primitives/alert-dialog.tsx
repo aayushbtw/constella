@@ -107,6 +107,7 @@ function AlertDialogContent<Payload = unknown>({
   ...props
 }: AlertDialogContentProps<Payload>) {
   const skip = useDialogSkipMotion();
+
   return (
     <>
       <AlertDialogBackdropPrimitive
@@ -225,6 +226,7 @@ export {
   AlertDialogTitle,
   AlertDialogTrigger,
 };
+
 export type {
   AlertDialogButtonProps,
   AlertDialogContentProps,

@@ -35,14 +35,17 @@ type Styled<T> = Omit<T, "className" | "style"> & {
 };
 
 const closing = ":is([data-ending-style])";
+
 // ui-sdk holds the starting style one frame, which a 0s open would show as an empty panel.
 const opening = ":is([data-starting-style]):not([data-accordion-instant])";
 const disabled = ":is([data-disabled])";
 const hovered = ":hover:not([data-disabled])";
 const pressed = ":active:not([data-disabled])";
 const turned = ":is([data-slot='accordion-trigger'][data-open] *)";
+
 const turning =
   ":is([data-slot='accordion-trigger'][data-open]:not([data-accordion-instant]) *)";
+
 const snapped =
   ":is([data-slot='accordion-trigger'][data-accordion-instant] *)";
 
@@ -174,11 +177,13 @@ function Accordion<Value extends string = string>({
   const [skip, handleValueChange] = useSkipMotion(onValueChange);
   const [lastChange, setLastChange] = useState<Value[]>();
   const valueIsLastChange = value === undefined || sameItems(value, lastChange);
+
   return (
     <Instant value={skip && valueIsLastChange}>
       <AccordionPrimitive<Value>
         onValueChange={(next, details) => {
           handleValueChange(next, details);
+
           if (!details.canceled) {
             setLastChange(next);
           }

@@ -18,6 +18,7 @@ function tokenKey(node: ESTree.Node, object: string) {
   ) {
     return node.property.name;
   }
+
   return null;
 }
 
@@ -36,30 +37,41 @@ export const typeScale = defineRule({
       if (keyName(node) !== "fontSize" || styleKeys(node).length === 0) {
         return;
       }
+
       const { value } = node;
+
       if (value.type === "Literal") {
         if (!relative.test(String(value.value))) {
           context.report({ messageId: "raw", node: value });
         }
+
         return;
       }
+
       const step = tokenKey(value, "fontSizes");
+
       if (step === null || node.parent.type !== "ObjectExpression") {
         return;
       }
+
       // Only `typeStyles` itself names a style after its step; a pseudo-element can't take it.
       const keys = styleKeys(node);
+
       if (keys.some((key) => key.startsWith("::"))) {
         return;
       }
+
       if (keys[0] !== step) {
         context.report({ data: { step }, messageId: "shared", node: value });
+
         return;
       }
+
       const lineHeight = node.parent.properties.find(
         (property) =>
           property.type === "Property" && keyName(property) === "lineHeight"
       );
+
       if (
         lineHeight?.type !== "Property" ||
         tokenKey(lineHeight.value, "lineHeights") !== step

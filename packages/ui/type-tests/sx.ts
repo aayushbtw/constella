@@ -46,14 +46,23 @@ const ok = stylex.create({
 });
 
 accepts(ok.tokens);
+
 accepts(ok.keywords);
+
 accepts(ok.unset);
+
 accepts(ok.math);
+
 accepts(ok.lists);
+
 accepts(ok.open);
+
 accepts([ok.tokens, false, ok.open]);
+
 accepts(ok.mixed);
+
 accepts(ok.listTail);
+
 accepts(ok.radiusFactor);
 
 const raw = stylex.create({
@@ -74,27 +83,39 @@ const raw = stylex.create({
 
 // @ts-expect-error -- raw color
 accepts(raw.color);
+
 // @ts-expect-error -- raw color in a condition
 accepts(raw.hover);
+
 // @ts-expect-error -- raw length
 accepts(raw.padding);
+
 // @ts-expect-error -- math with no token
 accepts(raw.paddingCalc);
+
 // @ts-expect-error -- raw radius
 accepts(raw.radius);
+
 // @ts-expect-error -- raw duration
 accepts(raw.duration);
+
 // @ts-expect-error -- easing outside the tokens and keywords
 accepts(raw.easing);
+
 // @ts-expect-error -- raw shadow
 accepts(raw.shadow);
+
 // @ts-expect-error -- raw type size
 accepts(raw.fontSize);
+
 // @ts-expect-error -- raw layer
 accepts(raw.zIndex);
+
 // @ts-expect-error -- shorthand
 accepts(raw.shorthand);
+
 // @ts-expect-error -- math on a variable that isn't a token
 accepts(raw.foreignVar);
+
 // @ts-expect-error -- dynamic value
 accepts(raw.dynamic("red"));

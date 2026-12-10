@@ -107,6 +107,7 @@ function currentSection(pathname: string) {
 function Header({ actions }: { actions?: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const current = currentSection(pathname);
+
   const themeToggle = (
     <Button
       aria-label="Toggle theme"

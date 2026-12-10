@@ -49,6 +49,7 @@ const chartTickFormat = (locale: Intl.LocalesArgument) => {
     maximumFractionDigits: 1,
     notation: "compact",
   });
+
   return (value: number) =>
     Number.isInteger(value) ? compact.format(value) : "";
 };
@@ -190,6 +191,7 @@ function ChartTooltipContent({
   if (typeof content === "string") {
     return <ChartTooltip sx={sx}>{content}</ChartTooltip>;
   }
+
   return (
     <ChartTooltip sx={sx}>
       {hideLabel ||
@@ -234,49 +236,61 @@ function useChartTween<T extends Record<string, number>>(
   // Before paint, so a jump lands in the same frame as the axis it belongs to.
   useLayoutEffect(() => {
     const from = painted.current;
+
     const duration =
       animate && !matchMedia("(prefers-reduced-motion: reduce)").matches
         ? tweenFor
         : 0;
+
     // A real animation keeps time, so the tween takes the `out` curve and follows DevTools' playback speed.
     const clock = document.documentElement.animate(null, {
       duration,
       easing: easings.out,
       fill: "forwards",
     });
+
     const paint = () => {
       const eased = clock.effect?.getComputedTiming().progress ?? 1;
+
       const next = {
         ...target,
         ...Object.fromEntries(
           Object.entries(target).map(([key, value]) => {
             const begin = from[key] ?? 0;
+
             return [key, begin + (value - begin) * eased];
           })
         ),
       };
+
       painted.current = next;
       setCurrent(next);
     };
+
     if (duration === 0) {
       paint();
     }
+
     const controller = new AbortController();
     requestAnimationFrame(function step() {
       // A cancelled clock reads as done, so a frame left over from cleanup would paint the old target.
       if (controller.signal.aborted) {
         return;
       }
+
       paint();
+
       if (clock.playState !== "finished") {
         requestAnimationFrame(step);
       }
     });
+
     return () => {
       controller.abort();
       clock.cancel();
     };
   }, [animate, target]);
+
   return current;
 }
 
@@ -290,24 +304,32 @@ const chartGroupScale = (
   padding = 0
 ): ConfiguredScaleLike<string> => {
   let [from, to] = [0, 1];
+
   // At least one slot wide, so a last series closing doesn't stretch its bars.
   const total = Math.max(
     1,
     weights.reduce((sum, [, weight]) => sum + weight, 0)
   );
+
   const step = () => (to - from) / (total + padding);
+
   const scale = (key: string) => {
     const index = weights.findIndex(([member]) => member === key);
+
     // Not a member: NaN, which TanStack reports as a key outside the group's domain.
     if (index === -1) {
       return Number.NaN;
     }
+
     const before = weights
       .slice(0, index)
       .reduce((sum, [, weight]) => sum + weight, 0);
+
     const first = from + step() * padding;
+
     return Math.min(first + step() * before, first + step() * (total - 1));
   };
+
   const band = Object.assign(scale, {
     bandwidth: () => step() * (1 - padding),
     copy: () => chartGroupScale(weights, padding).range([from, to]),
@@ -315,9 +337,11 @@ const chartGroupScale = (
     // TanStack sets the range in place and reads the bandwidth after.
     range: (values: Iterable<number>) => {
       [from = 0, to = 1] = values;
+
       return band;
     },
   });
+
   return band;
 };
 
@@ -392,29 +416,37 @@ function Chart<
   const placed = useRef(
     new WeakMap<Element, { text: string | null; x: number; y: number }>()
   );
+
   const painted = useRef(props.definition);
+
   const definition = useMemo(
     () => withChartDefaults(props.definition),
     [props.definition]
   );
+
   const renderConfigTooltip = ({ content }: ChartTooltipBodyRenderContext) => (
     <ChartTooltipContent config={config} content={content} />
   );
+
   const fadeLabels: typeof onRender = (context) => {
     const changed = painted.current !== props.definition;
     painted.current = props.definition;
+
     for (const label of context.svg.querySelectorAll(".ts-chart__axes text")) {
       const at = {
         text: label.textContent,
         x: Number(label.getAttribute("x")),
         y: Number(label.getAttribute("y")),
       };
+
       const was = placed.current.get(label);
+
       // A label width change nudges the plot under a pixel; that isn't a move.
       const moved =
         was === undefined ||
         was.text !== at.text ||
         Math.hypot(at.x - was.x, at.y - was.y) >= 1;
+
       if (animate && changed && moved) {
         // From partway, never from nothing: the old label is already gone.
         label.animate([{ opacity: 0.4 }, { opacity: 1 }], {
@@ -422,10 +454,13 @@ function Chart<
           easing: easings.crossfade,
         });
       }
+
       placed.current.set(label, at);
     }
+
     onRender?.(context);
   };
+
   return (
     <div
       data-slot="chart"

@@ -17,8 +17,11 @@ import {
 } from "./bridge-site.ts";
 
 type Kind = string;
+
 type PagePath = string;
+
 type Unnamed = Record<Kind, number>;
+
 interface Scan {
   ambiguous: string[];
   native: string[];
@@ -43,6 +46,7 @@ const baselineSchema = z.record(
     z.object({ count: z.number().int().positive(), why: z.string().min(1) })
   )
 );
+
 type Baseline = z.infer<typeof baselineSchema>;
 
 type Verdict =
@@ -52,19 +56,23 @@ type Verdict =
 
 const home = "/";
 const workers = 4;
+
 const baselinePath = path.join(
   import.meta.dirname,
   "agent-audit-baseline.json"
 );
+
 const assetsDir = path.resolve(process.argv[2] ?? builtAssetsDir);
 
 async function gatedPages() {
   const slugs = await gatedSlugs();
+
   return new Set(slugs.map((slug) => `/docs/components/${slug}`));
 }
 
 async function listPages() {
   const files = await readdir(assetsDir, { recursive: true });
+
   const pages = files
     .map((file) => file.split(path.sep).join("/"))
     .filter(
@@ -73,6 +81,7 @@ async function listPages() {
         /^(?:docs|blocks)\//u.test(file)
     )
     .map((file) => `/${path.posix.dirname(file)}`);
+
   return [home, ...pages].toSorted();
 }
 
@@ -88,10 +97,13 @@ const toNamed = (entries: AgentComponent[]): Named[] =>
 async function nativeUnseenIn(page: Page, index: number): Promise<string[]> {
   return await page.evaluate((at) => {
     const demo = document.querySelectorAll("[data-slot='demo']")[at];
+
     if (demo === undefined || globalThis.agentBridge === undefined) {
       return [];
     }
+
     const { agent } = globalThis.agentBridge;
+
     const controls = [
       ...demo.querySelectorAll<HTMLElement>(
         "a[href], button, input:not([type='hidden']), select, textarea"
@@ -102,8 +114,10 @@ async function nativeUnseenIn(page: Page, index: number): Promise<string[]> {
           "[aria-hidden='true'], [data-agent-hidden], [inert]"
         ) === null && control.checkVisibility()
     );
+
     const bridgeSeesItAlone = (control: HTMLElement) => {
       const hidden: Element[] = [];
+
       for (
         let el: Element = control;
         el !== demo && el.parentElement;
@@ -116,26 +130,33 @@ async function nativeUnseenIn(page: Page, index: number): Promise<string[]> {
           }
         }
       }
+
       const seen = agent
         .snapshot()
         .some((entry) => entry.component !== "more" && entry.offPage !== true);
+
       for (const el of hidden) {
         el.removeAttribute("aria-hidden");
       }
+
       return seen;
     };
-    return controls
-      .filter((control) => !bridgeSeesItAlone(control))
-      .map((control) => {
-        const name = (
-          control.getAttribute("aria-label") ??
-          control.textContent ??
-          ""
-        )
-          .trim()
-          .slice(0, 40);
-        return `${control.localName}${name === "" ? "" : ` "${name}"`}`;
-      });
+
+    return controls.flatMap((control) => {
+      if (bridgeSeesItAlone(control)) {
+        return [];
+      }
+
+      const name = (
+        control.getAttribute("aria-label") ??
+        control.textContent ??
+        ""
+      )
+        .trim()
+        .slice(0, 40);
+
+      return [`${control.localName}${name === "" ? "" : ` "${name}"`}`];
+    });
   }, index);
 }
 
@@ -150,6 +171,7 @@ async function scanDemo(page: Page, index: number): Promise<DemoScan> {
   await page.evaluate(
     ({ at, mark }) => {
       const demo = document.querySelectorAll("[data-slot='demo']")[at];
+
       for (let el = demo; el?.parentElement; el = el.parentElement) {
         for (const sibling of el.parentElement.children) {
           if (sibling !== el && !sibling.hasAttribute("aria-hidden")) {
@@ -161,9 +183,11 @@ async function scanDemo(page: Page, index: number): Promise<DemoScan> {
     },
     { at: index, mark: hiddenMark }
   );
+
   const named = toNamed(
     await page.evaluate(() => globalThis.agentBridge?.agent.snapshot() ?? [])
   );
+
   const native = await nativeUnseenIn(page, index);
   await page.evaluate((mark) => {
     for (const el of document.querySelectorAll(`[${mark}]`)) {
@@ -171,6 +195,7 @@ async function scanDemo(page: Page, index: number): Promise<DemoScan> {
       el.removeAttribute(mark);
     }
   }, hiddenMark);
+
   return { named, native };
 }
 
@@ -182,8 +207,10 @@ async function scanDemos(
   if (name === undefined) {
     return { ambiguous: [], native: [] };
   }
+
   const demo = await scanDemo(page, index);
   const others = await scanDemos(page, rest, index + 1);
+
   return {
     ambiguous: [
       ...ambiguousIn(demo.named).map((clash) => `${name}: ${clash}`),
@@ -204,6 +231,7 @@ const liveEntries = async (page: Page) =>
       (entry) => entry.component !== "more" && entry.offPage !== true
     )
   );
+
 type LiveEntry = Awaited<ReturnType<typeof liveEntries>>[number];
 
 const setOpen = async (page: Page, ref: string, open: boolean) =>
@@ -212,6 +240,7 @@ const setOpen = async (page: Page, ref: string, open: boolean) =>
       const result = await globalThis.agentBridge?.agent.act({
         steps: [{ action: "setOpen", args: [step.open], ref: step.ref }],
       });
+
       return result?.ok === true;
     },
     { open, ref }
@@ -225,20 +254,26 @@ async function openEach(
   if (popup === undefined) {
     return [];
   }
+
   const label = popup.label ?? popup.component;
+
   if (!(await setOpen(page, popup.ref, true))) {
     return [
       { entries: [], label, opened: false },
       ...(await openEach(page, rest, known)),
     ];
   }
+
   await page.waitForTimeout(popupRenderMs);
   const after = await liveEntries(page);
   const entries = after.filter((entry) => !known.has(entry.ref));
+
   for (const entry of entries) {
     known.add(entry.ref);
   }
+
   await setOpen(page, popup.ref, false);
+
   return [
     { entries, label, opened: true },
     ...(await openEach(page, rest, known)),
@@ -247,6 +282,7 @@ async function openEach(
 
 async function scanPopups(page: Page) {
   const before = await liveEntries(page);
+
   const popups = await openEach(
     page,
     before.filter(
@@ -254,7 +290,9 @@ async function scanPopups(page: Page) {
     ),
     new Set(before.map((entry) => entry.ref))
   );
+
   const inside = popups.flatMap(({ entries }) => entries);
+
   return {
     ambiguous: popups.flatMap(({ entries, label }) =>
       ambiguousIn(toNamed(entries)).map((clash) => `popup "${label}": ${clash}`)
@@ -273,24 +311,33 @@ async function scanPopups(page: Page) {
 
 async function scan(page: Page, url: string): Promise<Scan> {
   await openBridgePage(page, url);
+
   const demos = await page.$$eval("[data-slot='demo']", (found) =>
     found.map((demo) =>
       demo instanceof HTMLElement ? (demo.dataset.demo ?? "demo") : "demo"
     )
   );
+
   const { ambiguous, native } = await scanDemos(page, demos);
+
   const counted = await page.evaluate(async () => {
     if (globalThis.agentBridge === undefined) {
       throw new Error("agent bridge left the page");
     }
+
     const { agent } = globalThis.agentBridge;
+
     type Entry = ReturnType<typeof agent.snapshot>[number];
+
     const listed = (list: Entry[]) =>
       list.filter((entry) => entry.component !== "more");
+
     const left = (list: Entry[]) =>
       list.find((entry) => entry.component === "more")?.more ?? 0;
+
     const unnamedIn = (list: Entry[]) =>
       listed(list).filter((entry) => (entry.label?.trim() ?? "") === "");
+
     const tally = (list: Entry[]) =>
       Object.fromEntries(
         Object.entries(
@@ -300,26 +347,35 @@ async function scan(page: Page, url: string): Promise<Scan> {
 
     const entries = agent.snapshot();
     const more = left(entries);
+
     if (more === 0) {
       return { unnamed: tally(entries), unseen: 0 };
     }
+
     const kinds = [...new Set(listed(entries).map((entry) => entry.component))];
+
     const found = await Promise.all(
       kinds.map(async (kind) => {
         const result = await agent.query({ kind });
+
         if ("error" in result) {
           throw new Error(`query ${kind}: ${result.error}`);
         }
+
         return result;
       })
     );
+
     const all = found.flatMap(listed);
+
     return {
       unnamed: tally(all),
       unseen: listed(entries).length + more - all.length,
     };
   });
+
   const popups = await scanPopups(page);
+
   return {
     ambiguous: [...ambiguous, ...popups.ambiguous],
     native,
@@ -336,20 +392,26 @@ function judge(
   if (scanned === undefined) {
     return [{ kind: "stale", text: "remove the page, it isn't built" }];
   }
+
   const counts = countsOf(scanned);
   const kinds = new Set([...Object.keys(counts), ...Object.keys(pinned)]);
+
   return [...kinds].toSorted().map((kind): Verdict => {
     const actual = counts[kind] ?? 0;
     const allowed = pinned[kind]?.count;
+
     if (allowed === undefined) {
       return { kind: "fail", text: `${kind}×${actual} not in baseline` };
     }
+
     if (actual > allowed) {
       return { kind: "fail", text: `${kind} ${actual} > baseline ${allowed}` };
     }
+
     if (actual < allowed) {
       return { kind: "stale", text: `lower ${kind} to ${actual}` };
     }
+
     return { kind: "pinned" };
   });
 }
@@ -357,12 +419,15 @@ function judge(
 function status(verdicts: Verdict[]) {
   const fails = verdicts.filter((verdict) => verdict.kind === "fail");
   const stale = verdicts.filter((verdict) => verdict.kind === "stale");
+
   if (fails.length > 0) {
     return `FAIL: ${fails.map((verdict) => verdict.text).join("; ")}`;
   }
+
   if (stale.length > 0) {
     return `stale: ${stale.map((verdict) => verdict.text).join(", ")}`;
   }
+
   return verdicts.length > 0 ? "pinned" : "ok";
 }
 
@@ -375,6 +440,7 @@ const formatCounts = (counts: Unnamed) =>
 const baseline = baselineSchema.parse(
   JSON.parse(await readFile(baselinePath, "utf-8"))
 );
+
 const [gated, pages] = await Promise.all([gatedPages(), listPages()]);
 
 const server = await serveSite(assetsDir);
@@ -387,9 +453,11 @@ const queue = pages.filter((pagePath) => pagePath !== home);
 
 async function drain(page: Page): Promise<void> {
   const pagePath = queue.shift();
+
   if (pagePath === undefined) {
     return;
   }
+
   try {
     results.set(pagePath, await scan(page, `${origin}${pagePath}`));
   } catch (error) {
@@ -399,24 +467,30 @@ async function drain(page: Page): Promise<void> {
         ""
     );
   }
+
   await drain(page);
 }
 
 let bridgeMissing = false;
+
 try {
   const first = await browser.newPage();
+
   try {
     results.set(home, await scan(first, origin));
   } catch (error) {
     if (!(error instanceof NoBridgeError)) {
       throw error;
     }
+
     bridgeMissing = true;
   }
+
   if (!bridgeMissing) {
     const others = await Promise.all(
       Array.from({ length: workers - 1 }, async () => await browser.newPage())
     );
+
     await Promise.all([first, ...others].map(drain));
   }
 } finally {
@@ -433,15 +507,19 @@ if (bridgeMissing) {
 
 function verdictsFor(pagePath: PagePath): Verdict[] {
   const failure = crashed.get(pagePath);
+
   if (failure !== undefined) {
     return [{ kind: "fail", text: `scan failed: ${failure}` }];
   }
+
   if (gated.has(pagePath)) {
     return judge(results.get(pagePath), baseline[pagePath]);
   }
+
   if (pagePath in baseline) {
     return [{ kind: "stale", text: "remove the page, it isn't gated" }];
   }
+
   return [];
 }
 
@@ -451,18 +529,22 @@ const rows = [...new Set([...pages, ...Object.keys(baseline)])]
     const scanned = results.get(pagePath);
     const verdicts = verdictsFor(pagePath);
     const counts = formatCounts(scanned === undefined ? {} : countsOf(scanned));
+
     if (counts === "" && verdicts.length === 0) {
       return [];
     }
+
     const line = [
       pagePath,
       gated.has(pagePath) ? "gate" : "report",
       counts === "" ? "-" : counts,
       status(verdicts),
     ];
+
     const ambiguous = scanned?.ambiguous ?? [];
     const native = scanned?.native ?? [];
     const unopened = scanned?.unopened ?? [];
+
     return [
       {
         ambiguous: ambiguous.length > 0,
@@ -483,8 +565,11 @@ const failures = rows.filter((row) => row.failing).length;
 const withUnnamed = rows.filter((row) => row.unnamed).length;
 const withAmbiguous = rows.filter((row) => row.ambiguous).length;
 const withNative = rows.filter((row) => row.native).length;
+
 console.log(rows.flatMap((row) => row.lines).join("\n"));
+
 console.log(
   `\n${pages.length} pages scanned, ${withUnnamed} with unnamed entries, ${withAmbiguous} with ambiguous names, ${withNative} with native controls the bridge can't see, ${crashed.size} failed to scan, ${failures} failing.`
 );
+
 process.exitCode = failures > 0 ? 1 : 0;

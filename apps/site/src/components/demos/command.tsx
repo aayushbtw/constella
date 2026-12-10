@@ -130,6 +130,7 @@ function Palette({ onRun }: { onRun?: (entry: Entry) => void }) {
 
 function CommandDemo() {
   const [ran, setRan] = useState("Nothing yet");
+
   return (
     <DemoRow sx={styles.stack}>
       <Command sx={styles.command}>
@@ -150,6 +151,7 @@ function CommandDialogDemo() {
   // oxlint-disable-next-line react/hook-use-state -- created once and never set, as ui-sdk's controller docs do
   const [palette] = useState(() => createDialogController());
   const hint = useShortcutHint("mod+j");
+
   return (
     <DemoRow>
       <DialogTrigger

@@ -20,10 +20,13 @@ function PlainChrome({ children }: { children: ReactNode }) {
 function agentChrome(loadLoop: NonNullable<typeof agentFlag>["loadLoop"]) {
   const AgentLoop = lazy(async () => {
     const { AgentLoop: loop } = await loadLoop();
+
     return { default: loop };
   });
+
   const ActivityButton = lazy(async () => {
     const { AgentActivityButton: button } = await loadLoop();
+
     return { default: button };
   });
 

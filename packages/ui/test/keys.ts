@@ -9,7 +9,9 @@ export async function pressKeys(...names: string[]): Promise<void> {
       "pressKeys can't press Tab: mount scopes it to its own markup"
     );
   }
+
   const view = mount(button, {}, "<root data-agent-hidden>x</root>");
+
   try {
     await act(async () => {
       await view.keys(...names);

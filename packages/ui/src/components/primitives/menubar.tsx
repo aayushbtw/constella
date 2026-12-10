@@ -101,6 +101,7 @@ function MenubarTrigger<Payload = unknown>({
 }
 
 export { Menubar, MenubarTrigger };
+
 export {
   DropdownMenuCheckboxItem as MenubarCheckboxItem,
   DropdownMenuContent as MenubarContent,
@@ -116,10 +117,14 @@ export {
   DropdownMenuSubContent as MenubarSubContent,
   DropdownMenuSubTrigger as MenubarSubTrigger,
 } from "@/components/primitives/dropdown-menu";
+
 export type {
   DropdownMenuContentProps as MenubarContentProps,
   DropdownMenuSize as MenubarSize,
 } from "@/components/primitives/dropdown-menu";
+
 export { createMenubarController } from "@ui-sdk/react/menubar";
+
 export type { MenubarController } from "@ui-sdk/react/menubar";
+
 export type { MenubarProps, MenubarTriggerProps };

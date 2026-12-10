@@ -138,6 +138,7 @@ const radixFiles = import.meta.glob<string>(
 
 async function loadRadixFile(file: string) {
   const load = radixFiles[`/node_modules/@radix-ui/colors/${file}.css`];
+
   return load === undefined ? "" : await load();
 }
 
@@ -148,17 +149,22 @@ function useScalesCss(scales: string[]) {
   useEffect(() => {
     let current = true;
     const files = key === "" ? [] : key.split(" ").flatMap(scaleFiles);
+
     async function load() {
       const parts = await Promise.all(files.map(loadRadixFile));
+
       if (current) {
         setCss(parts.join("\n"));
       }
     }
+
     void load();
+
     return () => {
       current = false;
     };
   }, [key]);
+
   return css;
 }
 

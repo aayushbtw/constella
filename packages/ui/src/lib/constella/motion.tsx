@@ -37,19 +37,24 @@ function useSkipMotion<
   skips: (value: Value, details: Details) => boolean = skipsMotion
 ) {
   const [skip, setSkip] = useState(false);
+
   function handleChange(value: Value, details: Details) {
     const next = skips(value, details);
+
     if (next !== skip) {
       // ui-sdk reads the content's transitions right after this callback, so the attribute lands first.
       flushSync(() => {
         setSkip(next);
       });
     }
+
     onChange?.(value, details);
   }
+
   function reset() {
     setSkip(false);
   }
+
   return [skip, handleChange, reset] as const;
 }
 
@@ -70,6 +75,7 @@ interface SkipMotionProps<
 /** One popup family's skip: its root wraps its open-change handlers here, and its parts read the value for `data-skip-motion`. */
 function createSkipMotion() {
   const Skip = createContext(false);
+
   function SkipMotion<Details extends OpenChangeDetails>({
     children,
     inherit = false,
@@ -79,13 +85,16 @@ function createSkipMotion() {
   }: SkipMotionProps<Details>) {
     const inherited = use(Skip);
     const [skip, handleOpenChange, reset] = useSkipMotion(onOpenChange, skips);
+
     // A controlled `open` fires no onOpenChange, so the next open must not keep the last close's skip.
     function handleOpenChangeComplete(open: boolean) {
       if (!open) {
         reset();
       }
+
       onOpenChangeComplete?.(open);
     }
+
     return (
       <Skip value={(inherit && inherited) || skip}>
         {children({
@@ -95,25 +104,32 @@ function createSkipMotion() {
       </Skip>
     );
   }
+
   function useSkip() {
     return use(Skip);
   }
+
   return [SkipMotion, useSkip] as const;
 }
 
 // ui-sdk holds `data-starting-style` a frame on an instant open, so a skipped one is never offstage.
 const offstage =
   ":is([data-starting-style], [data-ending-style]):not([data-skip-motion])";
+
 const entering = ":is([data-starting-style]):not([data-skip-motion])";
 const closing = ":is([data-ending-style]):not([data-skip-motion])";
 const instant = ":is([data-skip-motion])";
+
 const skippedOpenOrClose =
   ":is([data-starting-style], [data-ending-style])[data-skip-motion]";
+
 const gliding =
   ":is([data-moving]):not([data-ending-style], [data-skip-motion])";
+
 // Tooltip also skips on ui-sdk's `data-instant`, which stays set while closing, and a close still fades.
 const tooltipOffstage =
   ":is([data-starting-style], [data-ending-style]):not([data-instant][data-open], [data-skip-motion])";
+
 const tooltipInstant = ":is([data-instant][data-open], [data-skip-motion])";
 const stack = "var(--dialog-stack, 0)";
 const stepBackUnderStack = `translateY(calc(${stack} * -1 * ${space.sm})) scale(calc(1 - ${stack} * ${motion.stackScale}))`;
@@ -123,6 +139,7 @@ const popoverDuration = {
   [closing]: durations.popoverExit,
   [instant]: "0s",
 };
+
 const scaleProperty = {
   default: "opacity, transform",
   [media.reducedMotion]: "opacity",

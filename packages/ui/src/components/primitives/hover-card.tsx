@@ -92,10 +92,13 @@ function HoverCard({
         delay={delay}
         onOpenChange={(nextOpen, details) => {
           handleOpenChange(nextOpen, details);
+
           if (details.canceled) {
             return;
           }
+
           isOpen.current = nextOpen;
+
           if (!nextOpen) {
             clearTimeout(settle.current);
             setMoving(false);
@@ -103,6 +106,7 @@ function HoverCard({
         }}
         onPayloadChange={(payload, details) => {
           onPayloadChange?.(payload, details);
+
           if (
             details.canceled ||
             !isOpen.current ||
@@ -110,6 +114,7 @@ function HoverCard({
           ) {
             return;
           }
+
           // ui-sdk rewrites the inset right after this callback, so the transition has to be on first.
           flushSync(() => {
             setMoving(true);
@@ -138,6 +143,7 @@ function HoverCardContent<Payload = unknown>({
   ...props
 }: HoverCardContentProps<Payload>) {
   const { moving, skip } = use(Motion);
+
   return (
     <HoverCardContentPrimitive<Payload>
       data-moving={moving || undefined}
@@ -162,6 +168,9 @@ function HoverCardContent<Payload = unknown>({
 }
 
 export { createHoverCardController } from "@ui-sdk/react/hover-card";
+
 export type { HoverCardController } from "@ui-sdk/react/hover-card";
+
 export { HoverCard, HoverCardContent, HoverCardTrigger };
+
 export type { HoverCardContentProps, HoverCardTriggerProps };

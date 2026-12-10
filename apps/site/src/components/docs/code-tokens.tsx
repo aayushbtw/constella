@@ -8,9 +8,11 @@ import { codeLines } from "~/lib/highlight";
 function CodeTokens({ tokens }: { tokens: readonly HighlightToken[] }) {
   // Keyed by offset, not index: two identical words would collide.
   let offset = 0;
+
   return tokens.map((token) => {
     const key = offset;
     offset += token.value.length;
+
     return (
       <span
         className={

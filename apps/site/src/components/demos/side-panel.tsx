@@ -166,6 +166,7 @@ const files = [
 function SidePanelDemo() {
   // oxlint-disable-next-line react/hook-use-state -- created once and never set, as ui-sdk's controller docs do
   const [panel] = useState(() => createSidePanelController<ActivityEvent>());
+
   return (
     <DemoRow sx={styles.stage}>
       <div {...stylex.props(styles.frame)}>

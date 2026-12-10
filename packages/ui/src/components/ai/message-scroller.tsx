@@ -131,6 +131,7 @@ function createMessageScroller(position: MessageScrollerPosition) {
     connect(element: HTMLElement) {
       viewport = element;
       const disconnect = stick.connect(element);
+
       return () => {
         disconnect();
         viewport = undefined;
@@ -138,12 +139,14 @@ function createMessageScroller(position: MessageScrollerPosition) {
     },
     holdContent: (element: HTMLElement) => {
       content = element;
+
       return () => {
         content = undefined;
       };
     },
     register(messageId: string, element: HTMLElement) {
       messages.set(messageId, element);
+
       return () => {
         if (messages.get(messageId) === element) {
           messages.delete(messageId);
@@ -154,6 +157,7 @@ function createMessageScroller(position: MessageScrollerPosition) {
       if (!viewport) {
         return;
       }
+
       viewport.style.setProperty(
         anchorRoomVar,
         `${Math.max(0, scrollTopOf(viewport, element))}px`
@@ -181,9 +185,11 @@ function createMessageScroller(position: MessageScrollerPosition) {
         options?: MessageScrollerScrollOptions
       ) => {
         const element = messages.get(messageId);
+
         if (!viewport || !element) {
           return;
         }
+
         stick.release();
         viewport.scrollTo({ ...options, top: scrollTopOf(viewport, element) });
       },
@@ -201,11 +207,13 @@ const ScrollerContext = createContext<Scroller | null>(null);
 
 function useScroller() {
   const scroller = use(ScrollerContext);
+
   if (!scroller) {
     throw new Error(
       "Message Scroller parts must be inside a MessageScrollerProvider."
     );
   }
+
   return scroller;
 }
 
@@ -221,6 +229,7 @@ function MessageScrollerProvider({
   const [scroller] = useState(() =>
     createMessageScroller(defaultScrollPosition)
   );
+
   return <ScrollerContext value={scroller}>{children}</ScrollerContext>;
 }
 
@@ -230,6 +239,7 @@ function useMessageScroller() {
 
 function useMessageScrollerState(): StickToBottomState {
   const { getState, subscribe } = useScroller();
+
   return useSyncExternalStore(subscribe, getState, getState);
 }
 
@@ -251,10 +261,12 @@ function MessageScrollerViewport({
 }: Styled<ComponentProps<"section">>) {
   const scroller = useScroller();
   const [pending, setPending] = useState(scroller.position === "end");
+
   const connect = useCallback(
     (element: HTMLElement) => {
       const disconnect = scroller.connect(element);
       setPending(false);
+
       return disconnect;
     },
     [scroller]
@@ -288,6 +300,7 @@ function MessageScrollerContent({
   ...props
 }: Styled<ComponentProps<"ol">>) {
   const scroller = useScroller();
+
   return (
     <ol
       aria-live="polite"
@@ -311,11 +324,13 @@ function MessageScrollerItem({
   scrollAnchor?: boolean;
 }) {
   const scroller = useScroller();
+
   const register = useCallback(
     (element: HTMLLIElement) => {
       if (scrollAnchor) {
         scroller.pinQuestionToTop(element);
       }
+
       return scroller.register(messageId, element);
     },
     [messageId, scrollAnchor, scroller]
@@ -344,6 +359,7 @@ function MessageScrollerButton({
   const scroller = useScroller();
   const { following, atBottom, unseen } = useMessageScrollerState();
   const visible = !following && !atBottom;
+
   return (
     <Button
       aria-label={label}
@@ -353,9 +369,11 @@ function MessageScrollerButton({
       inert={!visible}
       onClick={(event, details) => {
         onClick?.(event, details);
+
         if (!event.defaultPrevented) {
           const button = event.currentTarget;
           scroller.jumpToEnd(details.source === "keyboard");
+
           if (button.ownerDocument.activeElement === button) {
             scroller.focusContent();
           }
@@ -387,4 +405,5 @@ export {
   useMessageScroller,
   useMessageScrollerState,
 };
+
 export type { MessageScrollerPosition, MessageScrollerScrollOptions };

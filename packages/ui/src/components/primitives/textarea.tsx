@@ -116,4 +116,5 @@ function Textarea({ size = "default", sx, ...props }: TextareaProps) {
 }
 
 export { Textarea, textareaSizes };
+
 export type { TextareaProps, TextareaSize };

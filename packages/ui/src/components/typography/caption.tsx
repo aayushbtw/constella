@@ -75,4 +75,5 @@ function Caption({
 }
 
 export { Caption, captionSizes };
+
 export type { CaptionProps, CaptionSize };

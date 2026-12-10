@@ -408,6 +408,7 @@ function SelectTrigger({
   ...props
 }: SelectTriggerProps) {
   const trigger = selectTriggerStyles({ size });
+
   return (
     <SelectTriggerPrimitive
       data-size={size}
@@ -433,6 +434,7 @@ function SelectContent({
 }: SelectContentProps) {
   const skip = useSelectSkipMotion();
   const opensInPlace = alignItemWithTrigger;
+
   return (
     <Size value={size}>
       <SelectContentPrimitive
@@ -486,6 +488,7 @@ function SelectItem<T = string>({
 }) {
   const size = use(Size);
   const sized = contentSizeStyles[size];
+
   return (
     <SelectItemPrimitive<T>
       {...withStyles(
@@ -512,6 +515,7 @@ function SelectInput({
   "render" | "size"
 >) {
   const input = inputGroupInputStyles();
+
   return (
     <InputGroup
       data-slot="select-input-group"
@@ -572,9 +576,11 @@ function SelectItemText({
     >
       {({ segments }) => {
         let start = 0;
+
         return segments.map((segment) => {
           const key = start;
           start += segment.text.length;
+
           return segment.match ? (
             <mark key={key} {...stylex.props(styles.match)}>
               {segment.text}
@@ -623,4 +629,5 @@ export {
   selectTriggerStyles,
   SelectValue,
 };
+
 export type { SelectContentProps, SelectSize, SelectTriggerProps };

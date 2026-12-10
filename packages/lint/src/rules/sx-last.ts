@@ -8,6 +8,7 @@ function styleList(node: ESTree.Node) {
   if (node.type === "ArrayExpression") {
     return node.elements;
   }
+
   if (
     node.type === "CallExpression" &&
     node.callee.type === "MemberExpression" &&
@@ -18,6 +19,7 @@ function styleList(node: ESTree.Node) {
   ) {
     return node.arguments;
   }
+
   return null;
 }
 
@@ -33,7 +35,9 @@ export const sxLast = defineRule({
       if (node.name !== "sx") {
         return;
       }
+
       const list = styleList(node.parent);
+
       if (list !== null && list.at(-1) !== node) {
         context.report({ messageId: "last", node });
       }

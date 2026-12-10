@@ -45,6 +45,7 @@ function sortedPages() {
 
 function llmsTxt() {
   const pages = sortedPages();
+
   const sections = labels.flatMap((label) => {
     const links = pages
       .filter((page) => labelOf(page) === label)

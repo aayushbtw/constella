@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { expect, test } from "vite-plus/test";
+import { describe, expect, it } from "vite-plus/test";
 
 import { createSkipMotion } from "@/lib/constella/motion";
 
@@ -71,66 +71,68 @@ function skipped(name: string) {
   return Object.hasOwn(screen.getByTestId(name).dataset, "skipMotion");
 }
 
-test("a keyboard open stamps the root's parts, and the change still reaches the caller", () => {
-  const changes: [boolean, Details][] = [];
-  render(
-    <Root
-      details={keyboard}
-      name="menu"
-      onOpenChange={(isOpen, details) => {
-        changes.push([isOpen, details]);
-      }}
-    />
-  );
-  expect(skipped("menu")).toBe(false);
+describe(createSkipMotion, () => {
+  it("a keyboard open stamps the root's parts, and the change still reaches the caller", () => {
+    const changes: [boolean, Details][] = [];
+    render(
+      <Root
+        details={keyboard}
+        name="menu"
+        onOpenChange={(isOpen, details) => {
+          changes.push([isOpen, details]);
+        }}
+      />
+    );
+    expect(skipped("menu")).toBe(false);
 
-  open("menu");
+    open("menu");
 
-  expect(skipped("menu")).toBe(true);
-  expect(changes).toEqual([[true, keyboard]]);
-});
+    expect(skipped("menu")).toBe(true);
+    expect(changes).toStrictEqual([[true, keyboard]]);
+  });
 
-test("a pointer open leaves the parts animated", () => {
-  render(<Root details={mouse} name="menu" />);
-  open("menu");
-  expect(skipped("menu")).toBe(false);
-});
+  it("a pointer open leaves the parts animated", () => {
+    render(<Root details={mouse} name="menu" />);
+    open("menu");
+    expect(skipped("menu")).toBe(false);
+  });
 
-test("a root's own skips decides", () => {
-  render(
-    <Root
-      details={mouse}
-      name="dialog"
-      skips={(isOpen, details) => isOpen && details.source === "mouse"}
-    />
-  );
-  open("dialog");
-  expect(skipped("dialog")).toBe(true);
-});
+  it("a root's own skips decides", () => {
+    render(
+      <Root
+        details={mouse}
+        name="dialog"
+        skips={(isOpen, details) => isOpen && details.source === "mouse"}
+      />
+    );
+    open("dialog");
+    expect(skipped("dialog")).toBe(true);
+  });
 
-test("a nested root keeps its own skip unless it inherits", () => {
-  render(
-    <Root details={keyboard} name="menu">
-      <Root details={mouse} inherit name="submenu" />
-      <Root details={mouse} name="nested" />
-    </Root>
-  );
-  open("menu");
-  open("submenu");
-  open("nested");
+  it("a nested root keeps its own skip unless it inherits", () => {
+    render(
+      <Root details={keyboard} name="menu">
+        <Root details={mouse} inherit name="submenu" />
+        <Root details={mouse} name="nested" />
+      </Root>
+    );
+    open("menu");
+    open("submenu");
+    open("nested");
 
-  expect(skipped("submenu")).toBe(true);
-  expect(skipped("nested")).toBe(false);
-});
+    expect(skipped("submenu")).toBe(true);
+    expect(skipped("nested")).toBe(false);
+  });
 
-test("a finished close clears the skip, so an open with no change details animates", () => {
-  render(<Root details={keyboard} name="dialog" />);
-  open("dialog");
-  expect(skipped("dialog")).toBe(true);
+  it("a finished close clears the skip, so an open with no change details animates", () => {
+    render(<Root details={keyboard} name="dialog" />);
+    open("dialog");
+    expect(skipped("dialog")).toBe(true);
 
-  fireEvent.click(
-    screen.getByRole("button", { name: "Finish closing dialog" })
-  );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Finish closing dialog" })
+    );
 
-  expect(skipped("dialog")).toBe(false);
+    expect(skipped("dialog")).toBe(false);
+  });
 });

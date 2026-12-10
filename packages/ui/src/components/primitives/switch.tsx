@@ -34,6 +34,7 @@ type SwitchProps = Omit<
 
 const invalid = ":is([aria-invalid='true'], [data-invalid])";
 const disabled = ":is([data-disabled])";
+
 const beside =
   ":is([data-orientation='horizontal'] > *, [data-slot='field-label'] > *)";
 
@@ -149,6 +150,7 @@ const sizeStyles = {
 
 function Switch({ size = "default", sx, ...props }: SwitchProps) {
   const [root, thumb] = sizeStyles[size];
+
   return (
     <SwitchPrimitive
       data-size={size}
@@ -160,4 +162,5 @@ function Switch({ size = "default", sx, ...props }: SwitchProps) {
 }
 
 export { Switch, switchSizes };
+
 export type { SwitchProps, SwitchSize };

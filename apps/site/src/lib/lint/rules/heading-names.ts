@@ -17,9 +17,11 @@ export const headingNames = definePageRule({
   check: ({ body, parts, sections }) =>
     sections.flatMap((heading) => {
       const isPart = parts.some((part) => startsWith(heading, part));
+
       const isProp = body.includes(
         `\`${heading[0].toLowerCase()}${heading.slice(1).replaceAll(" ", "")}\``
       );
+
       if (isPart || isProp) {
         return [];
       }
@@ -29,6 +31,7 @@ export const headingNames = definePageRule({
         (/\bWith\b/u.test(heading) && !heading.endsWith("With Icon")
           ? "the component's name, without With"
           : undefined);
+
       return rename === undefined ? [] : [`"${heading}": ${rename}.`];
     }),
 });

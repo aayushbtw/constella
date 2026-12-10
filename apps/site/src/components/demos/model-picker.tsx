@@ -204,11 +204,14 @@ function Picker({
   label?: string;
 }) {
   const [value, setValue] = useState("gpt-5");
+
   const [highlightedValue, setHighlightedValue] = useState<string | null>(
     first.value
   );
+
   const picked = models.find((model) => model.value === value);
   const highlighted = models.find((model) => model.value === highlightedValue);
+
   return (
     <ModelPicker
       onOpenChange={(open) => {

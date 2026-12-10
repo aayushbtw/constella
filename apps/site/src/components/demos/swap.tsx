@@ -69,6 +69,7 @@ function CopyButtonLabelDemo() {
 
 function SwapIconDemo() {
   const [playing, setPlaying] = useState(false);
+
   return (
     <DemoRow>
       <Button
@@ -102,6 +103,7 @@ function SwapIconDemo() {
 
 function SwapTextDemo() {
   const [following, setFollowing] = useState(false);
+
   return (
     <DemoRow>
       <Button

@@ -60,23 +60,29 @@ const chartFold = <TRow extends Record<string, unknown>>(
   }: { label?: ReactNode; series: keyof TRow; value: keyof TRow }
 ) => {
   const keys = Object.keys(config);
+
   if (keys.length <= palette.length) {
     return { config, rows };
   }
+
   const kept = new Set(keys.slice(0, palette.length));
   const folded: TRow[] = [];
   const at = new Map<string, number>();
+
   for (const row of rows) {
     if (kept.has(String(row[series]))) {
       folded.push(row);
       continue;
     }
+
     const by = JSON.stringify(
       Object.entries(row).filter(
         ([field]) => field !== series && field !== value
       )
     );
+
     const index = at.get(by);
+
     if (index === undefined) {
       at.set(by, folded.length);
       folded.push({ ...row, [series]: "other", [value]: Number(row[value]) });
@@ -88,6 +94,7 @@ const chartFold = <TRow extends Record<string, unknown>>(
       };
     }
   }
+
   return {
     config: {
       ...Object.fromEntries(
@@ -102,6 +109,7 @@ const chartFold = <TRow extends Record<string, unknown>>(
 /** The definition's `color`: every series in `config` keeps its paint, shown or hidden. */
 const chartColor = (config: ChartConfig) => {
   const series = chartSeries(config);
+
   return {
     domain: series.map(({ key }) => key),
     range: series.map(({ color }) => color),
@@ -241,4 +249,5 @@ export {
   chartFold,
   chartIndicatorVariants,
 };
+
 export type { ChartConfig, ChartIndicatorVariant };

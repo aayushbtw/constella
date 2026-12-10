@@ -164,6 +164,7 @@ type PageId = (typeof pages)[number]["id"];
 function SettingsDialogDemo() {
   const [current, setCurrent] = useState<PageId>("general");
   const page = pages.find((entry) => entry.id === current) ?? pages[0];
+
   return (
     <DemoRow>
       <SettingsDialog>

@@ -29,6 +29,7 @@ const voidTags = new Set([
   "track",
   "wbr",
 ]);
+
 const textTags = new Set(["style", "textarea", "title"]);
 
 function parseTag(html: string, start: number) {
@@ -42,17 +43,22 @@ function parseTag(html: string, start: number) {
     while (/\s/u.test(html[i] ?? "")) {
       i += 1;
     }
+
     if (html.startsWith("/>", i)) {
       return { attrs, end: i + 2, name, selfClosing: true };
     }
+
     if (html[i] === ">") {
       return { attrs, end: i + 1, name, selfClosing: false };
     }
+
     const attrEnd = html.slice(i).search(/[\s=/>]/u) + i;
     const attr = html.slice(i, attrEnd);
     i = attrEnd;
+
     if (html[i] === "=") {
       const quote = html[i + 1];
+
       if (quote === '"' || quote === "'") {
         const close = html.indexOf(quote, i + 2);
         attrs.push([attr, html.slice(i + 2, close)]);
@@ -74,13 +80,16 @@ const formatTag = (name: string, attrs: [string, string | undefined][]) => {
       if (value === undefined) {
         return attr;
       }
+
       const sorted =
         attr === "class"
           ? value.split(/\s+/u).filter(Boolean).toSorted().join(" ")
           : value;
+
       return `${attr}="${sorted}"`;
     })
     .toSorted();
+
   return `<${[name, ...parts].join(" ")}>`;
 };
 
@@ -88,12 +97,14 @@ const formatTag = (name: string, attrs: [string, string | undefined][]) => {
 function normalize(html: string) {
   const lines: string[] = [];
   const open: string[] = [];
+
   const push = (text: string) => {
     lines.push(
       "  ".repeat(open.length) +
         text.replaceAll("\\", "\\\\").replaceAll("\n", String.raw`\n`)
     );
   };
+
   let i = 0;
 
   while (i < html.length) {
@@ -107,24 +118,30 @@ function normalize(html: string) {
       i = end;
     } else if (html.startsWith("</", i)) {
       const end = html.indexOf(">", i);
+
       const name = html
         .slice(i + 2, end)
         .trim()
         .toLowerCase();
+
       const at = open.lastIndexOf(name);
+
       if (at !== -1) {
         open.length = at;
       }
+
       push(`</${name}>`);
       i = end + 1;
     } else if (html[i] === "<" && /[a-z]/iu.test(html[i + 1] ?? "")) {
       const { attrs, end, name, selfClosing } = parseTag(html, i);
       i = end;
+
       if (name === "script") {
         // Inline scripts carry router stream state and chunk URLs, not markup.
         i = html.indexOf(">", html.indexOf("</script", i)) + 1;
         continue;
       }
+
       // Hashed chunk names change between builds of the same source.
       if (
         name === "link" &&
@@ -132,15 +149,20 @@ function normalize(html: string) {
       ) {
         continue;
       }
+
       push(formatTag(name, attrs));
+
       if (!selfClosing && !voidTags.has(name)) {
         open.push(name);
       }
+
       if (textTags.has(name)) {
         const close = html.indexOf(`</${name}`, i);
+
         if (close > i) {
           push(html.slice(i, close));
         }
+
         i = close;
       }
     } else {
@@ -157,6 +179,7 @@ function normalize(html: string) {
 async function pages(dir: string) {
   const files = await readdir(dir, { recursive: true });
   const html = files.filter((file) => file.endsWith(".html"));
+
   return new Map(
     await Promise.all(
       html.map(
@@ -180,6 +203,7 @@ async function write(dir: string, normalized: Map<string, string>) {
 }
 
 const [dirA, dirB] = process.argv.slice(2);
+
 if (!dirA || !dirB) {
   console.error(
     "Usage: node apps/site/scripts/diff-prerender.ts <dirA> <dirB>"
@@ -188,6 +212,7 @@ if (!dirA || !dirB) {
 }
 
 const missing = [dirA, dirB].filter((dir) => !existsSync(dir));
+
 if (missing.length > 0) {
   console.error(`Not found: ${missing.join(", ")}`);
   process.exit(2);
@@ -195,6 +220,7 @@ if (missing.length > 0) {
 
 const [a, b] = await Promise.all([pages(dirA), pages(dirB)]);
 const tmp = await mkdtemp(path.join(tmpdir(), "diff-prerender-"));
+
 await Promise.all([
   write(path.join(tmp, "a"), a),
   write(path.join(tmp, "b"), b),
@@ -205,9 +231,12 @@ const git = spawnSync(
   ["diff", "--no-index", "--no-color", "--no-prefix", "-U3", "a", "b"],
   { cwd: tmp, stdio: "inherit" }
 );
+
 await rm(tmp, { force: true, recursive: true });
 
 const names = new Set([...a.keys(), ...b.keys()]);
 const differing = [...names].filter((name) => a.get(name) !== b.get(name));
+
 console.log(`\n${differing.length} of ${names.size} pages differ.`);
+
 process.exitCode = git.status === 0 || git.status === 1 ? git.status : 2;

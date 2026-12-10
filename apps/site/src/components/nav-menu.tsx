@@ -166,20 +166,25 @@ function NavMenu() {
   const navRef = useRef<HTMLElement>(null);
   const backRef = useRef<HTMLButtonElement>(null);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+
   const groups = docsGroups(useLoaderData({ from: "__root__" })).filter(
     ({ items }) => items.length > 0
   );
+
   const group = groups.find(({ label }) => label === openGroup);
 
   const onOpenChange = (next: boolean) => {
     if (next) {
       setOpenGroup(null);
     }
+
     setOpen(next);
   };
+
   const close = () => {
     setOpen(false);
   };
+
   // The pressed row unmounts, so focus moves to what replaced it.
   const swap = (
     direction: "back" | "forward",
@@ -193,28 +198,36 @@ function NavMenu() {
       navRef.current?.scrollTo({ top: 0 });
       focus();
     };
+
     if (!supportsSectionChange()) {
       update();
+
       return;
     }
+
     flushSync(() => {
       setSwapping(true);
     });
+
     const transition = document.startViewTransition({
       types: [`sidebar-${direction}`],
       update,
     });
+
     async function settle() {
       await Promise.allSettled([transition.finished]);
       setSwapping(false);
     }
+
     void settle();
   };
+
   const enter = (label: string) => {
     swap("forward", label, () => {
       backRef.current?.focus();
     });
   };
+
   const back = () => {
     swap("back", null, () => {
       navRef.current

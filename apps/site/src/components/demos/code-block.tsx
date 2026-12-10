@@ -93,6 +93,7 @@ apps/web/components/message-list.tsx
 
 function CodeBlockWrapDemo() {
   const [wrap, setWrap] = useState(true);
+
   return (
     <DemoRow>
       <CodeBlock sx={styles.width}>
@@ -163,13 +164,16 @@ const patch = ` export function Greeting({ name }: { name: string }) {
  }`;
 
 const patchLines = patch.split("\n");
+
 function diffVariant(line: string): CodeBlockLineVariant {
   if (line.startsWith("+")) {
     return "added";
   }
+
   if (line.startsWith("-")) {
     return "removed";
   }
+
   return "default";
 }
 

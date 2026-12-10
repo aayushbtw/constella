@@ -24,11 +24,13 @@ function mapCode(
       case "code": {
         return replace(node);
       }
+
       case "blockquote":
       case "callout":
       case "component": {
         return { ...node, children: mapCode(node.children, replace) };
       }
+
       case "list": {
         return {
           ...node,
@@ -38,6 +40,7 @@ function mapCode(
           })),
         };
       }
+
       case "footnotes": {
         return {
           ...node,
@@ -47,6 +50,7 @@ function mapCode(
           })),
         };
       }
+
       case "heading":
       case "html":
       case "paragraph":
@@ -54,8 +58,10 @@ function mapCode(
       case "thematicBreak": {
         return node;
       }
+
       default: {
         const exhaustive: never = node;
+
         return exhaustive;
       }
     }
@@ -70,16 +76,20 @@ function labelCodeBlocks(document: MarkdownDocument): MarkdownDocument {
   mapCode(document.children, (node) => {
     const word = wordOf(rendererLangOf(node));
     totals.set(word, (totals.get(word) ?? 0) + 1);
+
     return node;
   });
 
   const seen = new Map<string, number>();
+
   const labelOf = (word: string) => {
     if (totals.get(word) === 1) {
       return `Copy code, ${word}`;
     }
+
     const count = (seen.get(word) ?? 0) + 1;
     seen.set(word, count);
+
     return `Copy code, ${word}, ${count}`;
   };
 

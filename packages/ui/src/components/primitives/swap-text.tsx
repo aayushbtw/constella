@@ -41,6 +41,7 @@ function SwapText({ children, sx }: { children: string; sx?: Sx }) {
     duration: morphFor,
     ease: easings.crossfade,
   });
+
   // Splitting the text into letters measures each one, so it waits for the first change.
   const unsplit = useRef<string | null>(children);
   useEffect(() => {
@@ -48,11 +49,14 @@ function SwapText({ children, sx }: { children: string; sx?: Sx }) {
       if (children === unsplit.current) {
         return;
       }
+
       update(unsplit.current);
       unsplit.current = null;
     }
+
     update(children);
   }, [children, update]);
+
   return (
     <span data-slot="swap-text" ref={ref} {...stylex.props(styles.root, sx)}>
       <FirstLines text={children} />

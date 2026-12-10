@@ -156,6 +156,7 @@ function SelectDemo() {
 
 function SelectAlignItemDemo() {
   const [alignItemWithTrigger, setAlignItemWithTrigger] = useState(false);
+
   return (
     <DemoRow sx={styles.narrow}>
       <FieldGroup>
@@ -241,6 +242,7 @@ function SearchOptions({ entries }: { entries: ListData<unknown> }) {
     const item =
       // oxlint-disable-next-line anti-slop/no-runtime-typeof -- a plain string is an item in ui-sdk's ListData
       typeof entry === "string" ? { label: entry, value: entry } : entry;
+
     if ("type" in item) {
       return item.type === "group" ? (
         <SelectGroup key={item.label}>
@@ -249,6 +251,7 @@ function SearchOptions({ entries }: { entries: ListData<unknown> }) {
         </SelectGroup>
       ) : null;
     }
+
     return (
       <SelectItem key={item.label} label={item.label} value={item.value}>
         <SelectItemText />
@@ -283,6 +286,7 @@ function SelectDisabledDemo() {
   const items = fruits.map((item) =>
     item.value === "grapes" ? { ...item, disabled: true } : item
   );
+
   return (
     <DemoRow>
       <Select disabled items={items} placeholder="Select a fruit">

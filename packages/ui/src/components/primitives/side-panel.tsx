@@ -310,7 +310,9 @@ function SidePanelFooter({ sx, ...props }: Styled<ComponentProps<"div">>) {
 }
 
 export { createDialogController as createSidePanelController } from "@ui-sdk/react/dialog";
+
 export type { DialogController as SidePanelController } from "@ui-sdk/react/dialog";
+
 export {
   Panel,
   PanelBody,
@@ -326,4 +328,5 @@ export {
   SidePanelTitle,
   SidePanelTrigger,
 };
+
 export type { SidePanelContentProps };

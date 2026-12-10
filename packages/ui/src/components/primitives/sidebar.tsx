@@ -66,9 +66,13 @@ const sidebarMenuButtonVariants = ["default", "outline"] as const;
 const sidebarSectionDirections = ["forward", "back"] as const;
 
 type SidebarSide = (typeof sidebarSides)[number];
+
 type SidebarCollapsible = (typeof sidebarCollapsibles)[number];
+
 type SidebarMenuButtonSize = (typeof sidebarMenuButtonSizes)[number];
+
 type SidebarMenuButtonVariant = (typeof sidebarMenuButtonVariants)[number];
+
 type SidebarSectionDirection = (typeof sidebarSectionDirections)[number];
 
 type Styled<T> = Omit<T, "className" | "style"> & {
@@ -94,9 +98,11 @@ const SidebarContext = createContext<SidebarContextValue | null>(null);
 
 function useSidebar() {
   const context = use(SidebarContext);
+
   if (!context) {
     throw new Error("useSidebar must be used within a SidebarProvider.");
   }
+
   return context;
 }
 
@@ -128,6 +134,7 @@ const desktopQuery = media.md.slice("@media ".length);
 function subscribe(onChange: () => void) {
   const query = window.matchMedia(desktopQuery);
   query.addEventListener("change", onChange);
+
   return () => {
     query.removeEventListener("change", onChange);
   };
@@ -158,16 +165,20 @@ function useTruncated(enabled: boolean) {
   const [truncated, setTruncated] = useState(enabled);
   useLayoutEffect(() => {
     const node = ref.current;
+
     function measure() {
       const next =
         enabled && node !== null && node.scrollWidth > node.clientWidth;
+
       setTruncated(next);
       report?.(next);
     }
+
     measure();
     // Its box changes width with the sidebar, and its text on a rename.
     const resize = new ResizeObserver(measure);
     const content = new MutationObserver(measure);
+
     if (node !== null) {
       resize.observe(node);
       content.observe(node, {
@@ -176,11 +187,13 @@ function useTruncated(enabled: boolean) {
         subtree: true,
       });
     }
+
     return () => {
       resize.disconnect();
       content.disconnect();
     };
   }, [enabled, report]);
+
   return { ref, truncated };
 }
 
@@ -188,15 +201,21 @@ function useTruncated(enabled: boolean) {
 // router's; `sidebar-scoped` marks a provider's own, so other sidebars on the page stay put.
 const inSectionChange =
   ":is([data-section-change] *, :root:active-view-transition-type(sidebar-forward, sidebar-back):not(:active-view-transition-type(sidebar-scoped)) *)";
+
 // Toggled from the keyboard: too frequent to animate.
 const fromKeyboard = ":is([data-instant] *)";
+
 // The collapsed selectors outrank it, so each close duration pairs with it to stay at once.
 const iconOnly = ":is([data-slot='sidebar'][data-collapsible='icon'] *)";
+
 const expandingContent =
   ":is([data-slot='sidebar'][data-expanding] [data-slot='sidebar-content'] *)";
+
 const fadeIn = stylex.keyframes({ from: { opacity: 0 } });
+
 const inContentIconOnly =
   ":is([data-slot='sidebar'][data-collapsible='icon'] [data-slot='sidebar-content'] *)";
+
 const inRail = ":is([data-slot='sidebar'][data-rail] *)";
 const highlighted = ":is([data-active])";
 const pressable = ":not(:disabled, [aria-disabled='true'])";
@@ -209,16 +228,20 @@ const triggerFocused = ":is([data-slot='sidebar-trigger']:focus-visible *)";
 // rendering the row, its button or its action writes its slot over theirs.
 const item = "[data-sidebar-menu-item]";
 const action = "[data-sidebar-menu-action]";
+
 // Its own children only, so a sub-row or the row's tooltip or menu, rendered in place, doesn't light it.
 const ownHover = `${item}:has(> :not([data-slot='sidebar-menu-sub'], [data-slot='tooltip-content'], [data-slot='menu-content'], [data-slot='collapsible-panel']):hover)`;
 const ownFocus = `${item}:has(> :focus-visible)`;
 const rowHovered = `:is(${ownHover} > *)`;
+
 // A collapsible's trigger carries `data-open` too, without `aria-haspopup`.
 const menuOpen = ":where([aria-haspopup])[data-open]";
 const actionOpen = `${item}:has(> ${action}${menuOpen})`;
+
 // Or the row's own popup, as a menu's trigger; a collapsible's trigger is expanded without one.
 const rowOpen = `:is(${actionOpen} > *, [aria-haspopup][aria-expanded='true'])`;
 const idle = ":not([data-active])";
+
 const rowFill = {
   default: "transparent",
   [media.hover]: {
@@ -231,6 +254,7 @@ const rowFill = {
   [`:active${pressable}${idle}`]: colors.fillSubtle,
   [highlighted]: colors.fill,
 };
+
 // An inset shadow, not a second fill, so hover stacks on the current row's `fill` and still fades.
 const lit = `inset 0 0 0 100vmax ${colors.fillSubtle}`;
 const unlit = "inset 0 0 0 100vmax transparent";
@@ -238,11 +262,15 @@ const unlit = "inset 0 0 0 100vmax transparent";
 // The label fades out before the row's end, or before an action drawn over it:
 // the action's width and inset, less the row's padding.
 const actionRoom = `(${sizes.controlXs} + ${space.xxs} - ${space.xs})`;
+
 const fadeAtEdge = (to: string) =>
   `linear-gradient(to ${to}, black calc(100% - ${space.lg}), transparent)`;
+
 const fadeBeforeAction = (to: string) =>
   `linear-gradient(to ${to}, black calc(100% - ${actionRoom} - ${space.md}), transparent calc(100% - ${actionRoom}))`;
+
 const withAction = `${item}:has(> ${action})`;
+
 // Whenever the action is drawn: always unless it waits for hover, and while its row is
 // hovered, focused or has its menu open.
 const actionShown = `:is(${item}:has(> ${action}:not([data-show-on-hover])) *, ${withAction}${ownFocus} *, ${actionOpen} *)`;
@@ -891,22 +919,27 @@ function SidebarProvider({
     ) => {
       if (!supportsSectionChange()) {
         void update();
+
         return;
       }
+
       flushSync(() => {
         setSectionChanges((count) => count + 1);
       });
+
       const transition = document.startViewTransition({
         types: [`sidebar-${direction}`, "sidebar-scoped"],
         update: async () => {
           await flushSync(update);
         },
       });
+
       // `finished` rejects when `update` does; the names come off either way.
       async function settle() {
         await Promise.allSettled([transition.finished]);
         setSectionChanges((count) => count - 1);
       }
+
       void settle();
     },
     []
@@ -962,6 +995,7 @@ function Sidebar({
 }) {
   const { isMobile, openMobile, sectionChanging, setOpenMobile, state } =
     useSidebar();
+
   const desktop = useRef<HTMLDivElement>(null);
   const isCollapsed = state === "collapsed";
   const [settled, setSettled] = useState(isCollapsed);
@@ -969,17 +1003,21 @@ function Sidebar({
   useEffect(() => {
     const running = desktop.current?.getAnimations() ?? [];
     const controller = new AbortController();
+
     async function settle() {
       await Promise.allSettled(
         running.map(async (animation) => await animation.finished)
       );
+
       // The next toggle cancels this run, and its own run settles it. Any other end, like the
       // column unmounting for the sheet, still settles, so the rail never waits on it.
       if (!controller.signal.aborted) {
         setSettled(isCollapsed);
       }
     }
+
     void settle();
+
     return () => {
       controller.abort();
     };
@@ -987,10 +1025,12 @@ function Sidebar({
   const collapsing = isCollapsed && collapsible === "icon";
   const rail = collapsing && settled;
   const tooltipSide: "left" | "right" = side === "right" ? "left" : "right";
+
   const railState = useMemo(
     () => ({ collapsing, rail, tooltipSide }),
     [collapsing, rail, tooltipSide]
   );
+
   const sectionChange = sectionChanging ? "" : undefined;
   const triggerName = `sidebar-trigger${useId()}`;
 
@@ -1083,6 +1123,7 @@ function SidebarTrigger({
 }: ButtonProps & { kbd?: ReactNode }) {
   const { isMobile, open, openMobile, setOpenMobile, toggleSidebar } =
     useSidebar();
+
   const inSheet = use(InSheetContext);
   const name = use(TriggerNameContext);
   const triggerSx = [name !== null && styles.triggerName(name), sx];
@@ -1098,6 +1139,7 @@ function SidebarTrigger({
         onClick={(event, details) => {
           const result = onClick?.(event, details);
           setOpenMobile(false);
+
           return result;
         }}
         size={size}
@@ -1111,6 +1153,7 @@ function SidebarTrigger({
   }
 
   const label = ariaLabel ?? "Toggle sidebar";
+
   return (
     <Tooltip type={kbd === undefined ? "label" : "description"}>
       <TooltipTrigger
@@ -1123,12 +1166,14 @@ function SidebarTrigger({
             data-slot="sidebar-trigger"
             onClick={(event, details) => {
               const result = onClick?.(event, details);
+
               // Enter or Space: a keyboard toggle, so it skips the animation.
               if (details.source === "keyboard" && toggleFromKeyboard) {
                 toggleFromKeyboard();
               } else {
                 toggleSidebar();
               }
+
               return result;
             }}
             size={size}
@@ -1152,11 +1197,13 @@ function SidebarTrigger({
 function SidebarTriggerIcon() {
   const { isMobile } = useSidebar();
   let icon = SidebarLeftIcon;
+
   if (use(InSheetContext)) {
     icon = Cancel01Icon;
   } else if (isMobile) {
     icon = Menu01Icon;
   }
+
   return <Glyph icon={icon} />;
 }
 
@@ -1168,6 +1215,7 @@ function SidebarTriggerMark({ children }: { children: ReactNode }) {
   if (!use(RailContext).rail) {
     return <SidebarTriggerIcon />;
   }
+
   return (
     <span {...stylex.props(styles.markStack)}>
       <span {...stylex.props(styles.markLayer, styles.markIdle)}>
@@ -1223,6 +1271,7 @@ function SidebarRail({
   ...props
 }: Styled<SidebarButtonProps>) {
   const { toggleSidebar } = useSidebar();
+
   return (
     <SidebarButton
       aria-label="Sidebar rail"
@@ -1255,6 +1304,7 @@ function SidebarExpandedOnly({
   if (use(RailContext).rail) {
     return null;
   }
+
   return (
     <div
       data-slot="sidebar-expanded-only"
@@ -1329,6 +1379,7 @@ function SidebarGroup({ sx, ...props }: Styled<ComponentProps<"div">>) {
 
 function SidebarGroupLabel({ render, sx, ...props }: Styled<PartProps<"div">>) {
   const { ref, truncated } = useTruncated(true);
+
   return renderElement(
     "div",
     mergeProps(
@@ -1422,6 +1473,7 @@ function SidebarMenuButton({
 }) {
   const { rail, tooltipSide } = use(RailContext);
   const [truncated, setTruncated] = useState(false);
+
   const own = mergeProps(
     {
       "aria-current": isActive ? "page" : undefined,
@@ -1475,6 +1527,7 @@ function SidebarMenuButton({
 function SidebarMenuLabel({ sx, ...props }: Styled<ComponentProps<"span">>) {
   const { rail } = use(RailContext);
   const { ref, truncated } = useTruncated(!rail);
+
   return (
     <span
       data-slot="sidebar-menu-label"
@@ -1633,6 +1686,7 @@ export {
   SidebarTriggerMark,
   useSidebar,
 };
+
 export type {
   SidebarCollapsible,
   SidebarMenuButtonSize,

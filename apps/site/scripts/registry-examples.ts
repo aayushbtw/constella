@@ -45,9 +45,11 @@ function sections(body: string) {
 }
 
 const registryPath = path.join(out, "registry.json");
+
 const registry = registrySchema.parse(
   JSON.parse(await readFile(registryPath, "utf-8"))
 );
+
 const components = new Set(registry.items.map(({ name }) => name));
 
 const examples = markdown

@@ -124,6 +124,7 @@ const ariaSorts = { asc: "ascending", desc: "descending" } as const;
 
 const ariaSortOf = (column: { id: string }) => {
   const sorted = isSortable(column) && column.getIsSorted();
+
   return sorted === false ? undefined : ariaSorts[sorted];
 };
 
@@ -217,23 +218,28 @@ function useRows<
 ) {
   const { rows } = table.getRowModel();
   const ids = useMemo(() => rows.map((row) => row.id), [rows]);
+
   const indexOf = useMemo(
     () => new Map(rows.map((row, index) => [row.id, index])),
     [rows]
   );
+
   const rowOf = (id: string) => rows[indexOf.get(id) ?? -1];
   const selectable = isSelectable(table) ? table : undefined;
   const rowSelection = selectable?.atoms.rowSelection?.get() ?? noSelection;
+
   const handle = usePrimitive(dataTable, {
     ids,
     multiple: (id) => {
       const row = rowOf(id);
+
       return hasSelection(row) && row.getCanMultiSelect();
     },
     onRowOpen:
       onRowClick &&
       ((id) => {
         const row = rowOf(id);
+
         if (row !== undefined) {
           onRowClick(row);
         }
@@ -242,6 +248,7 @@ function useRows<
       selectable?.setRowSelection(
         Object.fromEntries(selected.map((id) => [id, true] as const))
       );
+
       if (selected.length > 0) {
         announce(`${selected.length} selected`);
       }
@@ -250,16 +257,19 @@ function useRows<
       selectable &&
       ((id) => {
         const row = rowOf(id);
+
         return hasSelection(row) && row.getCanSelect();
       }),
     selected: Object.keys(rowSelection).filter((id) => rowSelection[id]),
   });
+
   // A key that moves to an unrendered row waits one task for it, so this re-renders on the move.
   const focused = useSyncExternalStore(
     handle.instance.subscribe,
     () => handle.instance.get().focused,
     noFocus
   );
+
   return {
     handle,
     indexOf,
@@ -289,15 +299,18 @@ function DataTable<
   table,
 }: DataTableProps<TFeatures, TData, TSelected>) {
   const body = useRef<HTMLTableSectionElement>(null);
+
   const { handle, indexOf, keep, rows, selectable } = useRows(
     table,
     onRowClick
   );
+
   const { handlePointerDown, handlePointerOver } = useDragSelect({
     onDragEnd: handle.api.selection.setAnchor,
     rows,
     table: selectable,
   });
+
   const { items, padAfter, spaceBefore, virtualizer } = useDataTableVirtualizer(
     {
       body,
@@ -307,10 +320,12 @@ function DataTable<
       scrollRef,
     }
   );
+
   // Bubbles from the row after its own keydown has moved the focus.
   const scrollToFocusedRow = () => {
     const moved = handle.instance.get().focused;
     const index = moved === null ? undefined : indexOf.get(moved);
+
     if (index !== undefined && index !== keep) {
       virtualizer.scrollToIndex(index);
     }
@@ -319,6 +334,7 @@ function DataTable<
   const columns = hasVisibility(table)
     ? table.getVisibleLeafColumns()
     : table.getAllLeafColumns();
+
   const pending = query?.isPending === true;
   // The old page stays on screen while the next loads (`placeholderData: keepPreviousData`).
   const stale = query?.isFetching === true && query.isPlaceholderData;
@@ -375,9 +391,11 @@ function DataTable<
         {items.map((item, at) => {
           const row = rows[item.index];
           const gap = spaceBefore[at] ?? 0;
+
           if (row === undefined) {
             return null;
           }
+
           return (
             <Fragment key={row.id}>
               {gap > 0 && <tr aria-hidden {...stylex.props(styles.pad(gap))} />}
@@ -471,8 +489,10 @@ function DataTableColumnHeader({
       </span>
     );
   }
+
   const sorted = column.getIsSorted();
   const end = alignsEnd(column);
+
   const sortIcon = (
     <SwapIcon
       aria-hidden
@@ -490,6 +510,7 @@ function DataTableColumnHeader({
       ))}
     </SwapIcon>
   );
+
   return (
     <Button
       data-slot="data-table-column-header"
@@ -506,14 +527,19 @@ function DataTableColumnHeader({
 }
 
 export { DataTable, DataTableColumnHeader };
+
 export {
   DataTableActionBar,
   DataTableActionBarAction,
 } from "@/components/tanstack/data-table-action-bar";
+
 export { DataTablePagination } from "@/components/tanstack/data-table-pagination";
+
 export {
   DataTableSelectAll,
   DataTableSelectRow,
 } from "@/components/tanstack/data-table-selection";
+
 export { DataTableViewOptions } from "@/components/tanstack/data-table-view-options";
+
 export type { DataTableProps };

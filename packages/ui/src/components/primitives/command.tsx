@@ -183,6 +183,7 @@ function CommandInput({
   ...props
 }: Omit<Styled<ComponentProps<typeof CommandInputPrimitive>>, "render">) {
   const input = inputGroupInputStyles();
+
   return (
     <InputGroup size="lg" sx={[styles.input, sx]}>
       <span data-slot="input-group-input" {...stylex.props(input.slot)}>
@@ -273,9 +274,11 @@ function CommandItemText({
     >
       {({ segments }) => {
         let start = 0;
+
         return segments.map((segment) => {
           const key = start;
           start += segment.text.length;
+
           return segment.match ? (
             <mark key={key} {...stylex.props(styles.match)}>
               {segment.text}
@@ -342,4 +345,5 @@ export {
   CommandShortcut,
   commandStyles,
 };
+
 export type { CommandProps };

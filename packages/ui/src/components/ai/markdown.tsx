@@ -112,6 +112,7 @@ const alignStyles = {
 
 function alignOf(style: Props<"td">["style"]) {
   const align = style?.textAlign;
+
   return align === "left" || align === "center" || align === "right"
     ? alignStyles[align]
     : undefined;
@@ -122,6 +123,7 @@ const IdPrefix = createContext("");
 
 function useFootnoteId(id: string | undefined) {
   const prefix = use(IdPrefix);
+
   return id === undefined ? undefined : `${prefix}${id}`;
 }
 
@@ -136,10 +138,12 @@ function MarkdownLink({
   const footnote =
     props["data-footnote-ref"] !== undefined ||
     props["data-footnote-backref"] !== undefined;
+
   const id = useFootnoteId(props.id);
   const href = useFootnoteId(props.href?.slice(1));
   const describedBy = useFootnoteId(props["aria-describedby"]);
   const inPage = props.href?.startsWith("#") === true;
+
   return (
     <Link
       {...props}
@@ -160,6 +164,7 @@ function MarkdownLink({
 function SecondHeading({ children, className, id, ...props }: Props<"h2">) {
   const footnotes = className === "sr-only";
   const footnoteId = useFootnoteId(id);
+
   return (
     <h4
       {...props}
@@ -187,6 +192,7 @@ function MarkdownCode({ className, ...props }: Props<"code">) {
   if (className?.startsWith("language-") ?? false) {
     return <span {...props} />;
   }
+
   return <Code {...props} />;
 }
 
@@ -196,6 +202,7 @@ function CodeBlock({
 }: Props<"pre"> & { "data-lang"?: string }) {
   const pre = useRef<HTMLPreElement>(null);
   const lang = props["data-lang"];
+
   return (
     // The margin goes on a wrapper: `sx` takes only space tokens, and here 1em is the prose's.
     <div {...stylex.props(styles.block)}>
@@ -294,6 +301,7 @@ function Markdown({
   ...props
 }: MarkdownProps) {
   const prefix = useId();
+
   return (
     <div
       data-slot="markdown"
@@ -313,4 +321,5 @@ function Markdown({
 }
 
 export { Markdown };
+
 export type { MarkdownProps };

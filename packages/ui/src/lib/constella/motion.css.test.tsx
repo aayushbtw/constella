@@ -7,7 +7,7 @@ import {
 } from "@testing-library/react";
 import { settle } from "@ui-sdk/core/testing";
 import type { ReactElement } from "react";
-import { expect, test } from "vite-plus/test";
+import { describe, expect, it } from "vite-plus/test";
 
 import {
   ModelPicker,
@@ -88,9 +88,11 @@ interface PopupRow {
 
 function slot(name: string) {
   const element = document.querySelector<HTMLElement>(`[data-slot='${name}']`);
+
   if (element === null) {
     throw new Error(`No [data-slot='${name}'] is rendered`);
   }
+
   return element;
 }
 
@@ -161,6 +163,7 @@ const rows: PopupRow[] = [
     content: async () => {
       fireEvent.click(screen.getByRole("combobox", { name: "Fruit" }));
       await screen.findByRole("listbox");
+
       return slot("select-content");
     },
     name: "Select content",
@@ -188,6 +191,7 @@ const rows: PopupRow[] = [
       await act(async () => {
         await settle();
       });
+
       return slot("combobox-content");
     },
     name: "Combobox content",
@@ -217,8 +221,10 @@ const rows: PopupRow[] = [
       const subTrigger = await screen.findByRole("menuitem", {
         name: "Invite users",
       });
+
       subTrigger.focus();
       fireEvent.keyDown(subTrigger, { key: "ArrowRight" });
+
       return await screen.findByRole("menu", { name: "Invite users" });
     },
     name: "Dropdown Menu submenu content",
@@ -232,6 +238,7 @@ const rows: PopupRow[] = [
   {
     content: async () => {
       await screen.findByRole("dialog", { name: "Share" });
+
       return slot("dialog-backdrop");
     },
     name: "Dialog backdrop",
@@ -246,6 +253,7 @@ const rows: PopupRow[] = [
   {
     content: async () => {
       await screen.findByRole("alertdialog", { name: "Delete" });
+
       return slot("alert-dialog-backdrop");
     },
     name: "Alert Dialog backdrop",
@@ -277,6 +285,7 @@ const rows: PopupRow[] = [
       fireEvent.click(
         screen.getByRole("button", { name: "Model: Pick a model" })
       );
+
       return await screen.findByRole("dialog");
     },
     name: "Model Picker popup",
@@ -297,6 +306,7 @@ const rows: PopupRow[] = [
   {
     content: async () => {
       fireEvent.click(screen.getByRole("button", { name: /^Report period/u }));
+
       return await screen.findByRole("dialog");
     },
     name: "Date Range Picker popup",
@@ -317,6 +327,7 @@ const rows: PopupRow[] = [
 function* cssRules(list: CSSRuleList): Generator<CSSRule> {
   for (const rule of list) {
     yield rule;
+
     if (rule instanceof CSSGroupingRule) {
       yield* cssRules(rule.cssRules);
     }
@@ -326,38 +337,41 @@ function* cssRules(list: CSSRuleList): Generator<CSSRule> {
 function hiddenRules(element: HTMLElement) {
   return [...document.styleSheets]
     .flatMap((sheet) => [...cssRules(sheet.cssRules)])
-    .filter(
-      (rule): rule is CSSStyleRule =>
-        rule instanceof CSSStyleRule &&
-        rule.style.opacity === "0" &&
-        element.matches(rule.selectorText)
-    )
-    .map((rule) => rule.cssText);
+    .flatMap((rule) =>
+      rule instanceof CSSStyleRule &&
+      rule.style.opacity === "0" &&
+      element.matches(rule.selectorText)
+        ? [rule.cssText]
+        : []
+    );
 }
 
-test.each(rows)(
-  "$name: an instant open's first frame is not offstage",
-  async (row) => {
-    render(row.render());
-    const element = await row.content();
-    element.dataset.skipMotion = "";
-    element.dataset.startingStyle = "";
+describe("motion.css", () => {
+  it.each(rows)(
+    "$name: an instant open's first frame is not offstage",
+    async (row) => {
+      render(row.render());
+      const element = await row.content();
+      element.dataset.skipMotion = "";
+      element.dataset.startingStyle = "";
 
-    const matched = hiddenRules(element);
-    expect(matched, `opacity: 0 still matches: ${matched.join(" | ")}`).toEqual(
-      []
-    );
-  }
-);
+      const matched = hiddenRules(element);
+      expect(
+        matched,
+        `opacity: 0 still matches: ${matched.join(" | ")}`
+      ).toStrictEqual([]);
+    }
+  );
 
-test.each(rows)(
-  "$name: an animated open's first frame is offstage",
-  async (row) => {
-    render(row.render());
-    const element = await row.content();
-    delete element.dataset.skipMotion;
-    element.dataset.startingStyle = "";
+  it.each(rows)(
+    "$name: an animated open's first frame is offstage",
+    async (row) => {
+      render(row.render());
+      const element = await row.content();
+      delete element.dataset.skipMotion;
+      element.dataset.startingStyle = "";
 
-    expect(hiddenRules(element).length).toBeGreaterThan(0);
-  }
-);
+      expect(hiddenRules(element).length).toBeGreaterThan(0);
+    }
+  );
+});

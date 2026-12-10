@@ -26,7 +26,9 @@ const itemSizes = ["xs", "sm", "default"] as const;
 const itemMediaVariants = ["default", "icon", "image", "tile"] as const;
 
 type ItemVariant = (typeof itemVariants)[number];
+
 type ItemSize = (typeof itemSizes)[number];
+
 type ItemMediaVariant = (typeof itemMediaVariants)[number];
 
 type Styled<T> = Omit<T, "className" | "style"> & {
@@ -41,6 +43,7 @@ type ItemProps = Styled<PartProps<"div">> & {
 // An item only answers when it's rendered as a link, a button or a label for its control.
 const pressable = ":is(a, button, label)";
 const inSize = (size: ItemSize) => `:is([data-item][data-size='${size}'] *)`;
+
 const withDescription =
   ":is([data-item]:has([data-slot='item-description']) > *)";
 
@@ -380,4 +383,5 @@ export {
   ItemTitle,
   itemVariants,
 };
+
 export type { ItemMediaVariant, ItemProps, ItemSize, ItemVariant };

@@ -184,6 +184,7 @@ function GenerateButton() {
           setGenerating(false);
         }, 4000)
       : undefined;
+
     return () => {
       clearTimeout(done);
     };

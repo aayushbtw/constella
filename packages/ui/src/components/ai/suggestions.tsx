@@ -74,4 +74,5 @@ function Suggestion({
 }
 
 export { Suggestion, Suggestions };
+
 export type { SuggestionProps };

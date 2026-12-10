@@ -86,6 +86,7 @@ const firstNames = [
 
 const hugePeople: Person[] = Array.from({ length: 1284 }, (_, index) => {
   const name = `${firstNames[index % firstNames.length]} ${index + 1}`;
+
   return {
     email: `member-${index + 1}@acme.com`,
     initials: name.slice(0, 1),
@@ -121,4 +122,5 @@ const text = {
 } as const;
 
 export { datasetLabels, datasets, peopleFor, text };
+
 export type { Dataset, Person };

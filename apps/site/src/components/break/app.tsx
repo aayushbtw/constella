@@ -127,6 +127,7 @@ function MessageBreak({ data }: { data: Dataset }) {
     one: turns.demo.slice(0, 1),
     worst: turns.worst,
   }[data];
+
   return (
     <div {...stylex.props(styles.column)}>
       {rows.map((turn, index) => (
@@ -162,6 +163,7 @@ const recents = {
 
 function SidebarBreak({ data }: { data: Dataset }) {
   const people = peopleFor(data);
+
   const chats = {
     demo: recents.demo,
     empty: [],
@@ -169,7 +171,9 @@ function SidebarBreak({ data }: { data: Dataset }) {
     one: recents.demo.slice(0, 1),
     worst: recents.worst,
   }[data];
+
   const [me] = people;
+
   return (
     <SidebarProvider sx={styles.frame}>
       <Sidebar collapsible="icon">
@@ -248,6 +252,7 @@ const worstConfig = {
 } satisfies ChartConfig;
 
 const demoMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
+
 const worstMonths = [
   "January 2025",
   "February 2025",
@@ -267,6 +272,7 @@ function chartFor(data: Dataset) {
   const worst = data === "worst" || data === "huge";
   const all: ChartConfig = worst ? worstConfig : demoConfig;
   const keys = Object.keys(all);
+
   const months = {
     demo: demoMonths,
     empty: demoMonths,
@@ -274,7 +280,9 @@ function chartFor(data: Dataset) {
     one: demoMonths.slice(0, 1),
     worst: worstMonths,
   }[data];
+
   const scale = worst ? 104_729 : 37;
+
   const { config, rows } = chartFold(
     all,
     months.flatMap((month, m) =>
@@ -289,6 +297,7 @@ function chartFor(data: Dataset) {
     ),
     { series: "key", value: "visitors" }
   );
+
   return { config, months, rows, series: Object.keys(config) };
 }
 
@@ -298,6 +307,7 @@ function ChartBreak({ data }: { data: Dataset }) {
   const visible = shown.filter((key) => series.includes(key));
   const keys = visible.length > 0 ? visible : series;
   const max = Math.max(1, ...rows.map((row) => row.visitors));
+
   const bars = useMemo(
     () =>
       defineChart({
@@ -341,6 +351,7 @@ function ChartBreak({ data }: { data: Dataset }) {
       }),
     [config, keys, max, rows]
   );
+
   const slices = useMemo(() => {
     const totals = series.map((key) => ({
       key,
@@ -348,6 +359,7 @@ function ChartBreak({ data }: { data: Dataset }) {
         .filter((row) => row.key === key)
         .reduce((sum, row) => sum + row.visitors, 0),
     }));
+
     return defineChart({
       marks: [
         polar({
@@ -366,6 +378,7 @@ function ChartBreak({ data }: { data: Dataset }) {
       color: chartColor(config),
     });
   }, [config, rows, series]);
+
   return (
     <div {...stylex.props(styles.card)}>
       <ChartLegendContent

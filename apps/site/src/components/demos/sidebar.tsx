@@ -249,9 +249,11 @@ function HeaderTrigger({
 }) {
   const { isMobile } = useSidebar();
   const hint = useShortcutHint("mod+b");
+
   if (collapsible !== "icon" && !isMobile) {
     return null;
   }
+
   return (
     <SidebarHeaderActions>
       <SidebarTrigger kbd={<Kbd>{hint.text}</Kbd>}>
@@ -485,6 +487,7 @@ function AppSidebar({
   const { changeSection } = useSidebar();
   const [inSettings, setInSettings] = useState(false);
   const newChat = useShortcutHint("mod+o");
+
   if (inSettings) {
     return (
       <Sidebar collapsible={collapsible} side={side}>
@@ -519,6 +522,7 @@ function AppSidebar({
       </Sidebar>
     );
   }
+
   return (
     <Sidebar collapsible={collapsible} side={side}>
       <Header collapsible={collapsible} />
@@ -618,6 +622,7 @@ function Page({
 }) {
   const { isMobile } = useSidebar();
   const showTrigger = trigger || isMobile;
+
   return (
     <SidebarInset>
       <header
@@ -648,6 +653,7 @@ function App({
   trigger?: boolean;
 }) {
   const [current, setCurrent] = useState("Chats");
+
   const sidebar = (
     <AppSidebar
       collapsible={collapsible}
@@ -656,7 +662,9 @@ function App({
       side={side}
     />
   );
+
   const page = <Page title={current} trigger={trigger} />;
+
   return (
     <DemoRow sx={styles.stage}>
       <SidebarProvider sx={styles.frame}>
@@ -686,13 +694,16 @@ function RecentChats() {
     const timer = setTimeout(() => {
       setLoading(false);
     }, 1500);
+
     return () => {
       clearTimeout(timer);
     };
   }, []);
+
   if (!loading) {
     return <Recents current={current} onSelect={setCurrent} />;
   }
+
   return (
     <SidebarGroup>
       <SidebarGroupLabel>Recents</SidebarGroupLabel>

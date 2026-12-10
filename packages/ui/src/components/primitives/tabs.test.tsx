@@ -1,15 +1,11 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { checkPattern } from "@ui-sdk/core/testing";
 import { createAgent } from "@ui-sdk/react/agent";
-import { afterEach, expect, test, vi } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs";
 
 const agent = createAgent();
-
-afterEach(() => {
-  vi.useRealTimers();
-});
 
 function Ranges({ orientation }: { orientation?: "horizontal" | "vertical" }) {
   return (
@@ -43,68 +39,80 @@ function layOut() {
     offsetLeft: { value: 300 },
     offsetWidth: { value: 100 },
   });
+
   return writes;
 }
 
-test("the list mirrors its variant and size", () => {
-  render(<Ranges />);
-  expect(screen.getByRole("tablist", { name: "Range" }).dataset).toMatchObject({
-    size: "sm",
-    slot: "tabs-list",
-    variant: "line",
+describe("tabs", () => {
+  afterEach(() => {
+    vi.useRealTimers();
   });
-});
 
-test("a pick in a row scrolls the tab clear of the edge on the next frame", async () => {
-  render(<Ranges />);
-  const writes = layOut();
-  vi.useFakeTimers({ toFake: ["requestAnimationFrame"] });
-
-  fireEvent.click(screen.getByRole("tab", { name: "Year" }));
-  await Promise.resolve();
-  expect(writes).toEqual([]);
-  vi.advanceTimersToNextFrame();
-
-  expect(writes).toEqual([224]);
-});
-
-test("a pick in a column leaves its scroll alone", async () => {
-  render(<Ranges orientation="vertical" />);
-  const writes = layOut();
-  vi.useFakeTimers({ toFake: ["requestAnimationFrame"] });
-
-  fireEvent.click(screen.getByRole("tab", { name: "Year" }));
-  await Promise.resolve();
-  vi.advanceTimersToNextFrame();
-
-  expect(
-    screen.getByRole("tab", { name: "Year" }).getAttribute("aria-selected")
-  ).toBe("true");
-  expect(writes).toEqual([]);
-});
-
-test("an agent finds the tabs by the list's name and picks one", async () => {
-  render(<Ranges />);
-  const entries = agent
-    .snapshot()
-    .filter(
-      (entry) =>
-        entry.offPage !== true &&
-        entry.component !== "more" &&
-        entry.component !== "closed"
-    );
-  expect(entries.map((entry) => entry.label)).toEqual(["Range"]);
-
-  const result = await agent.act({
-    steps: [{ action: "setValue", args: ["week"], ref: "Range" }],
+  it("the list mirrors its variant and size", () => {
+    render(<Ranges />);
+    expect(
+      screen.getByRole("tablist", { name: "Range" }).dataset
+    ).toMatchObject({
+      size: "sm",
+      slot: "tabs-list",
+      variant: "line",
+    });
   });
-  expect(result.ok, result.error?.message).toBe(true);
-  expect(
-    screen.getByRole("tab", { name: "Week" }).getAttribute("aria-selected")
-  ).toBe("true");
-});
 
-test("the tabs follow the WAI-ARIA tabs pattern", async () => {
-  render(<Ranges />);
-  await checkPattern(screen.getByRole("tablist", { name: "Range" }), "tabs");
+  it("a pick in a row scrolls the tab clear of the edge on the next frame", async () => {
+    render(<Ranges />);
+    const writes = layOut();
+    vi.useFakeTimers({ toFake: ["requestAnimationFrame"] });
+
+    fireEvent.click(screen.getByRole("tab", { name: "Year" }));
+    await Promise.resolve();
+    expect(writes).toStrictEqual([]);
+    vi.advanceTimersToNextFrame();
+
+    expect(writes).toStrictEqual([224]);
+  });
+
+  it("a pick in a column leaves its scroll alone", async () => {
+    render(<Ranges orientation="vertical" />);
+    const writes = layOut();
+    vi.useFakeTimers({ toFake: ["requestAnimationFrame"] });
+
+    fireEvent.click(screen.getByRole("tab", { name: "Year" }));
+    await Promise.resolve();
+    vi.advanceTimersToNextFrame();
+
+    expect(
+      screen.getByRole("tab", { name: "Year" }).getAttribute("aria-selected")
+    ).toBe("true");
+    expect(writes).toStrictEqual([]);
+  });
+
+  it("an agent finds the tabs by the list's name and picks one", async () => {
+    render(<Ranges />);
+
+    const entries = agent
+      .snapshot()
+      .filter(
+        (entry) =>
+          entry.offPage !== true &&
+          entry.component !== "more" &&
+          entry.component !== "closed"
+      );
+
+    expect(entries.map((entry) => entry.label)).toStrictEqual(["Range"]);
+
+    const result = await agent.act({
+      steps: [{ action: "setValue", args: ["week"], ref: "Range" }],
+    });
+
+    expect(result.ok, result.error?.message).toBe(true);
+    expect(
+      screen.getByRole("tab", { name: "Week" }).getAttribute("aria-selected")
+    ).toBe("true");
+  });
+
+  it("the tabs follow the WAI-ARIA tabs pattern", async () => {
+    render(<Ranges />);
+    await checkPattern(screen.getByRole("tablist", { name: "Range" }), "tabs");
+  });
 });

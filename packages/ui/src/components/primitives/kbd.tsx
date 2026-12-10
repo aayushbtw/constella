@@ -21,8 +21,10 @@ const inTooltip = ":where([data-slot='tooltip-content'] *)";
 
 const inButton = (size: string) =>
   `:where([data-slot='button'][data-size='${size}'] > *)`;
+
 const inInputGroup = (size: string) =>
   `:where([data-slot='input-group'][data-size='${size}'] *)`;
+
 // Concentric with the box's corner; at `lg` the inset reaches the radius, so it keeps its own.
 const nested = (height: string) =>
   `calc(${radii.sm} - (${height} - ${sizes.kbd}) / 2)`;

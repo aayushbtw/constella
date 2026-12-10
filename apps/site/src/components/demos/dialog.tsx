@@ -127,6 +127,7 @@ function DialogControlledDemo() {
         open={open}
         onOpenChange={(next, details) => {
           setOpen(next);
+
           if (!next && details.returnValue === "delete") {
             toast({ title: "Project deleted" });
           }

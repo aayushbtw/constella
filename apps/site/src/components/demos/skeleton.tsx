@@ -122,10 +122,12 @@ function Members() {
     const timer = setTimeout(() => {
       setLoading(false);
     }, 1500);
+
     return () => {
       clearTimeout(timer);
     };
   }, []);
+
   return (
     <ItemGroup>
       {people.map((person) => (
@@ -161,6 +163,7 @@ function Members() {
 
 function SkeletonItemDemo() {
   const [run, setRun] = useState(0);
+
   return (
     <DemoRow
       sx={styles.stage}

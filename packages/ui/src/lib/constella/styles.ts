@@ -23,6 +23,7 @@ import {
 // select's trigger.
 const notFirst =
   ":not(:nth-child(1 of [data-slot]:not([popover], [hidden], [data-slot='select-form-input'])))";
+
 const notLast =
   ":not(:nth-last-child(1 of [data-slot]:not([popover], [hidden], [data-slot='select-form-input'])))";
 
@@ -223,6 +224,7 @@ const selectable = <R>(rest: R) => ({
   [activeUnpressed]: colors.fillSubtle,
   [pressed]: colors.fill,
 });
+
 const lit = `inset 0 0 0 100vmax ${colors.fillSubtle}`;
 const unlit = "inset 0 0 0 100vmax transparent";
 
@@ -322,6 +324,7 @@ const trackStyles = stylex.create({
 
 // The weights and colors Text, Heading and Caption take as props.
 const textWeights = ["regular", "semimedium", "medium", "semibold"] as const;
+
 const textColors = [
   "primary",
   "secondary",
@@ -333,6 +336,7 @@ const textColors = [
 ] as const;
 
 type TextWeight = (typeof textWeights)[number];
+
 type TextColor = (typeof textColors)[number];
 
 const textWeightStyles = stylex.create({
@@ -353,6 +357,7 @@ const textColorStyles = stylex.create({
 });
 
 type Values<T> = T[keyof T];
+
 type SpaceValue = Values<typeof space>;
 
 type ColorProperty =
@@ -376,11 +381,13 @@ type ColorProperty =
   | "outlineColor"
   | "stroke"
   | "textDecorationColor";
+
 type SpaceProperty =
   | `${"margin" | "padding"}${"" | "Block" | "BlockEnd" | "BlockStart" | "Bottom" | "Inline" | "InlineEnd" | "InlineStart" | "Left" | "Right" | "Top"}`
   | "columnGap"
   | "gap"
   | "rowGap";
+
 type RadiusProperty =
   | "borderBottomLeftRadius"
   | "borderBottomRightRadius"
@@ -391,11 +398,13 @@ type RadiusProperty =
   | "borderStartStartRadius"
   | "borderTopLeftRadius"
   | "borderTopRightRadius";
+
 type DurationProperty =
   | "animationDelay"
   | "animationDuration"
   | "transitionDelay"
   | "transitionDuration";
+
 type EasingProperty = "animationTimingFunction" | "transitionTimingFunction";
 
 type ShorthandProperty =
@@ -419,7 +428,9 @@ type ShorthandProperty =
   | "transition";
 
 type SpaceToken = SpaceValue | Values<typeof sizes>;
+
 type DurationValue = Values<typeof durations>;
+
 type EasingValue = Values<typeof easings> | "ease" | "linear";
 
 type TokenStyles = Partial<
@@ -483,15 +494,19 @@ const withStyles = <P extends object>(
       props["data-slot"] === undefined
         ? ""
         : ` [data-slot="${props["data-slot"]}"]`;
+
     const message = `Two parts style one element${slot}. Put \`sx\` on the part that draws and leave the others unstyled.`;
+
     if (process.env.NODE_ENV !== "production") {
       throw new Error(message);
     }
+
     if (!reported.has(message)) {
       reported.add(message);
       console.error(message);
     }
   }
+
   return {
     ...props,
     ...own,
@@ -516,4 +531,5 @@ export {
   visuallyHidden,
   withStyles,
 };
+
 export type { Sx, TextColor, TextWeight };

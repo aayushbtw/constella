@@ -39,13 +39,17 @@ const inputGroupAddonAligns = [
   "block-start",
   "block-end",
 ] as const;
+
 const inputGroupButtonSizes = ["xs", "sm", "icon-xs", "icon-sm"] as const;
 const inputGroupSizes = ["sm", "default", "lg"] as const;
 const inputGroupToggleSizes = ["sm", "icon-xs", "icon-sm"] as const;
 
 type InputGroupAddonAlign = (typeof inputGroupAddonAligns)[number];
+
 type InputGroupButtonSize = (typeof inputGroupButtonSizes)[number];
+
 type InputGroupSize = (typeof inputGroupSizes)[number];
+
 type InputGroupToggleSize = (typeof inputGroupToggleSizes)[number];
 
 type Styled<T> = Omit<T, "className" | "style"> & {
@@ -80,28 +84,36 @@ type InputGroupInputProps = Omit<
 
 const control =
   ":is([data-slot='input-group-input'] > input, [data-slot='input-group'] > [data-slot='textarea'], [data-slot='input-group-control'])";
+
 const invalid = `:has(${control}:is([aria-invalid='true'], [data-invalid]))`;
 const disabled = `:has(${control}:is(:disabled, [data-disabled]))`;
 const controlDisabled = ":is(:disabled, [data-disabled])";
 const sm = ":is([data-size='sm'])";
+
 // Not `:dir(rtl)`: Lightning CSS lowers it to a `:lang()` list that ignores `dir`.
 const rtl = ":is([dir='rtl'] *)";
+
 // The first button in a run, inside a block addon.
 const leadingBlockButton =
   ":where([data-slot='input-group-addon'][data-align^='block'] > :not(:is([data-slot='button'], [data-input-group-button]) + *))";
+
 // A text prefix like `https://` or `$`, or a suffix like `%`, reads as part of the value. `:is`, not `:where`, so it outranks the inline padding.
 const afterPrefix =
   ":is([data-slot='input-group']:has(> [data-align='inline-start'] > [data-slot='input-group-text']:only-child) *)";
+
 const beforeSuffix =
   ":is([data-slot='input-group']:has(> [data-align='inline-end'] > [data-slot='input-group-text']:only-child) *)";
+
 // A trailing button sits as far from the side as from the edge it rests on.
 const trailingButton =
   ":has(> :is([data-slot='button'], [data-input-group-button]):last-child)";
+
 const stacked = ":has(> [data-align^='block'], > textarea)";
 
 // Conditions on the control, read from the group around it.
 const inGroupWith = (align: InputGroupAddonAlign) =>
   `:where([data-slot='input-group']:has(> [data-align='${align}']) *)`;
+
 const inGroupSized = (size: InputGroupSize) =>
   `:where([data-slot='input-group'][data-size='${size}'] *)`;
 
@@ -118,6 +130,7 @@ const insetMargin = (group: string, item: string) =>
 const stackedInput = `calc(${lineHeights.textSm} + ${space.xs} + ${space.xxs})`;
 const chipInset = `calc((${sizes.controlMd} - ${sizes.controlXs}) / 2 - ${strokes.border})`;
 const unscaled = (length: string) => `calc(${length} / ${inputVars.scale})`;
+
 // An xs button or a keycap sits in the box with an even inset on three sides.
 const insetEdge = {
   default: null,
@@ -445,6 +458,7 @@ function InputGroupAddon({
       data-slot="input-group-addon"
       onClick={(event) => {
         onClick?.(event);
+
         if (
           !(event.target instanceof Element) ||
           !event.currentTarget.contains(event.target) ||
@@ -452,6 +466,7 @@ function InputGroupAddon({
         ) {
           return;
         }
+
         event.currentTarget.parentElement
           ?.querySelector<HTMLElement>(control)
           ?.focus();
@@ -522,6 +537,7 @@ function inputGroupInputStyles() {
 
 function InputGroupInput({ sx, type, ...props }: InputGroupInputProps) {
   const input = inputGroupInputStyles();
+
   return (
     <span data-slot="input-group-input" {...stylex.props(input.slot)}>
       <InputPrimitive
@@ -553,6 +569,7 @@ export {
   InputGroupToggle,
   inputGroupToggleSizes,
 };
+
 export type {
   InputGroupAddonAlign,
   InputGroupAddonProps,

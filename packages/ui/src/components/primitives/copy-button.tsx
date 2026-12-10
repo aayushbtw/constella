@@ -53,6 +53,7 @@ function CopyButton({
 
   async function copy() {
     const text = read(value);
+
     try {
       await (html === undefined
         ? navigator.clipboard.writeText(text)
@@ -64,8 +65,10 @@ function CopyButton({
           ]));
     } catch {
       announce("Couldn't copy", { priority: "assertive" });
+
       return;
     }
+
     announce("Copied");
     setCopied(true);
     clearTimeout(timeout.current ?? undefined);
@@ -115,4 +118,5 @@ function CopyButton({
 }
 
 export { CopyButton };
+
 export type { CopyButtonProps };

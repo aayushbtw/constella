@@ -35,6 +35,7 @@ const easingNames = [
   "layout",
   "crossfade",
 ] as const satisfies readonly (keyof typeof easings)[];
+
 type EasingName = (typeof easingNames)[number];
 
 // Every mover rests at its end and plays from its start, so reduced motion shows the end.

@@ -144,4 +144,5 @@ function Sidebar({ groups, name }: { groups: SidebarGroup[]; name: string }) {
 }
 
 export { Sidebar };
+
 export type { SidebarGroup };

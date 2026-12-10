@@ -99,14 +99,18 @@ const shown = (label: string, text = "Unknown") =>
 
 async function suggest(): Promise<State> {
   const staged = await stageChanges(agent, proposals);
+
   if (staged.applied.length === 0) {
     return { kind: "unapplied" };
   }
+
   const labels = new Map(
     agent.snapshot().map(({ label, ref }) => [ref, label ?? ref])
   );
+
   const rows = staged.applied.map(({ before, ref, value }) => {
     const label = labels.get(ref) ?? ref;
+
     return {
       before: shown(label, controlValue.safeParse(before).data),
       label,
@@ -114,9 +118,11 @@ async function suggest(): Promise<State> {
       value: shown(label, controlValue.safeParse(value).data),
     };
   });
-  const skipped = proposals
-    .map((proposal) => proposal.ref)
-    .filter((label) => !rows.some((row) => row.label === label));
+
+  const skipped = proposals.flatMap(({ ref }) =>
+    rows.some((row) => row.label === ref) ? [] : [ref]
+  );
+
   return {
     kind: "review",
     revert: async () => await staged.revert(),
@@ -241,9 +247,11 @@ function AgentStaged() {
   ): Promise<void> => {
     setState({ kind: "reverting", rows: review.rows, skipped: review.skipped });
     const failed = await review.revert();
+
     const missed = failed.map(
       ({ ref }) => review.rows.find((row) => row.ref === ref)?.label ?? ref
     );
+
     setState({ kind: "discarded", missed });
   };
 

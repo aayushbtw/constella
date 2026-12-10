@@ -6,6 +6,7 @@ import { agentFlag } from "~/lib/agent-flag";
 function stagedPage(loadStaged: NonNullable<typeof agentFlag>["loadStaged"]) {
   const Staged = lazy(async () => {
     const { AgentStaged } = await loadStaged();
+
     return { default: AgentStaged };
   });
 

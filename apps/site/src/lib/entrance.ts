@@ -10,21 +10,26 @@ const wordsAt = 60;
 const wordStep = 60;
 const itemsAt = 300;
 const itemFor = 450;
+
 // A tile's content comes into focus this long after its surface starts rising.
 const contentLag = 80;
 
 const spinIn = stylex.keyframes({
   from: { opacity: 0, transform: "rotate(-180deg) scale(0.85)" },
 });
+
 const focusIn = stylex.keyframes({
   from: { filter: "blur(8px)", opacity: 0, transform: "translateY(0.3em)" },
 });
+
 const rise = stylex.keyframes({
   from: { opacity: 0, transform: `translateY(${space.xs})` },
 });
+
 const develop = stylex.keyframes({
   from: { filter: `blur(${motion.crossfadeBlur})`, opacity: 0 },
 });
+
 const fade = stylex.keyframes({ from: { opacity: 0 } });
 
 // Reduced motion keeps only the fade; after a client navigation nothing replays.

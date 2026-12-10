@@ -169,4 +169,5 @@ export {
   emptyMediaVariants,
   EmptyTitle,
 };
+
 export type { EmptyMediaVariant };

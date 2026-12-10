@@ -51,6 +51,7 @@ function play() {
   const upload = new Promise((resolve) => {
     setTimeout(resolve, 1800);
   });
+
   toast.promise(upload, {
     error: { title: "Upload failed" },
     loading: { title: "Uploading…" },

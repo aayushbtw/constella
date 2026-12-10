@@ -25,6 +25,7 @@ type AlertProps = Styled<ComponentProps<"div">> & { color?: AlertColor };
 
 const hasIcon = ":has(> svg)";
 const hasAction = ":has(> [data-slot='alert-action'])";
+
 // The title and description sit in the column after the icon, when there is one.
 const text = {
   default: 1,
@@ -137,4 +138,5 @@ function AlertAction({ sx, ...props }: Styled<ComponentProps<"div">>) {
 }
 
 export { Alert, AlertAction, AlertDescription, alertColors, AlertTitle };
+
 export type { AlertProps, AlertColor };

@@ -36,16 +36,20 @@ type Styled<T> = Omit<T, "className" | "style"> & {
 type CarouselProps = Styled<ComponentProps<typeof CarouselPrimitive>> & {
   "aria-label": string;
 };
+
 type CarouselContentProps = Styled<
   ComponentProps<typeof CarouselContentPrimitive>
 >;
+
 type CarouselItemProps = Styled<ComponentProps<typeof CarouselItemPrimitive>>;
+
 type CarouselStepProps = Styled<
   ComponentProps<typeof CarouselPreviousPrimitive>
 > & {
   size?: ButtonSize;
   variant?: ButtonVariant;
 };
+
 type CarouselPlayToggleProps = Styled<
   ComponentProps<typeof CarouselPlayTogglePrimitive>
 > & {
@@ -268,7 +272,9 @@ export {
   CarouselPlayToggle,
   CarouselPrevious,
 };
+
 export { createCarouselController } from "@ui-sdk/react/carousel";
+
 export type {
   CarouselContentProps,
   CarouselItemProps,

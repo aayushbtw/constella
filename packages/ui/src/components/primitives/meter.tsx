@@ -25,6 +25,7 @@ const meterColors = ["success", "info", "warning", "danger"] as const;
 const meterVariants = ["bar", "ring"] as const;
 
 type MeterColor = (typeof meterColors)[number];
+
 type MeterVariant = (typeof meterVariants)[number];
 
 type Styled<T> = Omit<T, "className" | "style"> & {
@@ -239,4 +240,5 @@ export {
   MeterValue,
   meterVariants,
 };
+
 export type { MeterColor, MeterProps, MeterVariant };

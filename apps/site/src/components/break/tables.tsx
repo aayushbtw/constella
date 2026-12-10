@@ -101,6 +101,7 @@ function invoicesFor(data: Dataset) {
 function TableBreak({ data }: { data: Dataset }) {
   const rows = invoicesFor(data);
   const total = rows.reduce((sum, row) => sum + row.amount, 0);
+
   return (
     <div {...stylex.props(styles.wide)}>
       <Table>
@@ -227,6 +228,7 @@ const getRowId = (row: Payment) => row.id;
 function DataTableBreak({ data }: { data: Dataset }) {
   const payments = useMemo(() => paymentsFor(data), [data]);
   const table = useTable({ columns, data: payments, features, getRowId });
+
   return (
     <DataTable
       columnSx={{

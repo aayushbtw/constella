@@ -42,6 +42,7 @@ const announceSelection = (table: SelectableTable) => {
   queueMicrotask(() => {
     const selection = table.atoms.rowSelection?.get() ?? {};
     const count = Object.values(selection).filter(Boolean).length;
+
     if (count > 0) {
       announce(`${count} selected`);
     }
@@ -80,19 +81,24 @@ function paintRange(rows: readonly { id: string }[], range: Drag, to: number) {
   range.endId = rows[to]?.id ?? range.endId;
   const low = Math.min(range.from, to);
   const high = Math.max(range.from, to);
+
   for (const [index, was] of range.was) {
     const row = rows[index];
+
     if ((index < low || index > high) && hasSelection(row)) {
       row.toggleSelected(was);
       range.was.delete(index);
     }
   }
+
   for (let index = low; index <= high; index += 1) {
     const row = rows[index];
+
     if (hasSelection(row) && row.getCanSelect()) {
       if (!range.was.has(index)) {
         range.was.set(index, row.getIsSelected());
       }
+
       row.toggleSelected(range.value);
     }
   }
@@ -115,6 +121,7 @@ function useDragSelect({
       event.stopPropagation();
       event.preventDefault();
     };
+
     const end = () => {
       if (drag.current !== null && drag.current.was.size > 0) {
         window.addEventListener("click", swallow, { capture: true });
@@ -122,14 +129,18 @@ function useDragSelect({
           window.removeEventListener("click", swallow, { capture: true });
         }, 0);
         onDragEnd(drag.current.endId);
+
         if (table !== undefined) {
           announceSelection(table);
         }
       }
+
       drag.current = null;
     };
+
     window.addEventListener("pointerup", end);
     window.addEventListener("pointercancel", end);
+
     return () => {
       window.removeEventListener("pointerup", end);
       window.removeEventListener("pointercancel", end);
@@ -139,6 +150,7 @@ function useDragSelect({
   const handlePointerDown = (event: PointerEvent<HTMLElement>) => {
     const from = rowIndexOf(event.target);
     const row = rows[from];
+
     if (
       event.pointerType !== "mouse" ||
       event.button !== 0 ||
@@ -150,6 +162,7 @@ function useDragSelect({
     ) {
       return;
     }
+
     drag.current = {
       endId: row.id,
       from,
@@ -162,9 +175,11 @@ function useDragSelect({
   const handlePointerOver = (event: PointerEvent<HTMLElement>) => {
     const { current } = drag;
     const to = rowIndexOf(event.target);
+
     if (current === null || Number.isNaN(to) || to === current.to) {
       return;
     }
+
     paintRange(rows, current, to);
     getSelection()?.removeAllRanges();
   };
@@ -174,6 +189,7 @@ function useDragSelect({
 
 const rowHovered =
   ":is(:is([data-slot='table-row'], [data-slot='data-table-row']):hover *)";
+
 const selecting = ":is([data-selecting] *)";
 
 const styles = stylex.create({
@@ -261,6 +277,7 @@ function DataTableSelectRow({
 }) {
   const table = use(DataTableContext);
   const toggle = row.getToggleSelectedHandler();
+
   const checkbox = (
     <Checkbox
       aria-label={label}
@@ -272,10 +289,12 @@ function DataTableSelectRow({
           (event instanceof globalThis.MouseEvent ||
             event instanceof globalThis.KeyboardEvent) &&
           event.shiftKey;
+
         if (table === null) {
           toggle({ shiftKey, target: { checked: checked === true } });
         } else if (shiftKey) {
           const why = { event, from: null, reason: "item-press" } as const;
+
           if (checked === true) {
             table.selection.extend(row.id, why);
           } else {
@@ -288,9 +307,11 @@ function DataTableSelectRow({
       sx={numbered ? [styles.stacked, styles.revealed] : sx}
     />
   );
+
   if (!numbered) {
     return checkbox;
   }
+
   return (
     <span data-slot="data-table-select" {...stylex.props(styles.numbered, sx)}>
       <span aria-hidden {...stylex.props(styles.stacked, styles.number)}>

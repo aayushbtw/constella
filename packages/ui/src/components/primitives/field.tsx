@@ -32,15 +32,19 @@ type Styled<T> = Omit<T, "className" | "style"> & {
 };
 
 const fieldOrientations = ["vertical", "horizontal"] as const;
+
 type FieldOrientation = (typeof fieldOrientations)[number];
 
 const legendVariants = ["legend", "label"] as const;
+
 type LegendVariant = (typeof legendVariants)[number];
 
 const card = ":has(> [data-slot='field-content'])";
+
 // A flush card's field group is a list: its cards become rows, split by hairlines.
 const list =
   "[data-slot='card'][data-size='flush'] > [data-slot='field-group']";
+
 const inList = ":is([data-slot='card'][data-size='flush'] > *)";
 const row = `:is(${list} > [data-slot='field'] > *)`;
 const afterRow = `:is(${list} > [data-slot='field'] ~ *)`;
@@ -49,6 +53,7 @@ const cardRadius = {
   default: null,
   [card]: { default: radii.md, [row]: 0 },
 } as const;
+
 const cardEdge = {
   default: null,
   [card]: { default: strokes.border, [row]: 0 },
@@ -343,9 +348,11 @@ function FieldError({ errors, sx, ...props }: FieldErrorProps) {
       />
     );
   }
+
   const messages = [
     ...new Set(errors.flatMap((issue) => issue?.message ?? [])),
   ];
+
   const children =
     props.children ??
     (messages.length > 1 ? (
@@ -357,9 +364,11 @@ function FieldError({ errors, sx, ...props }: FieldErrorProps) {
     ) : (
       messages[0]
     ));
+
   if (children === undefined) {
     return null;
   }
+
   return (
     <FieldErrorPrimitive
       match
@@ -414,4 +423,5 @@ export {
   fieldOrientations,
   legendVariants,
 };
+
 export type { FieldOrientation, LegendVariant };

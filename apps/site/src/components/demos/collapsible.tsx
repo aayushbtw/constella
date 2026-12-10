@@ -178,6 +178,7 @@ function CollapsibleDemo() {
 
 function CollapsibleControlledDemo() {
   const [open, setOpen] = useState(false);
+
   return (
     <DemoRow sx={styles.stage}>
       <Collapsible
@@ -258,6 +259,7 @@ function TreeNode({ node }: { node: Node }) {
       </div>
     );
   }
+
   return (
     <Collapsible defaultOpen={node.name === "components"}>
       <CollapsibleTrigger {...stylex.props(styles.branch)}>

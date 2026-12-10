@@ -33,13 +33,17 @@ const attachmentStates = [
   "error",
   "done",
 ] as const;
+
 const attachmentSizes = ["xs", "sm", "default"] as const;
 const attachmentOrientations = ["horizontal", "vertical"] as const;
 const attachmentMediaVariants = ["default", "image"] as const;
 
 type AttachmentState = (typeof attachmentStates)[number];
+
 type AttachmentSize = (typeof attachmentSizes)[number];
+
 type AttachmentOrientation = (typeof attachmentOrientations)[number];
+
 type AttachmentMediaVariant = (typeof attachmentMediaVariants)[number];
 
 type Styled<T> = Omit<T, "className" | "style"> & {
@@ -50,8 +54,10 @@ const State = createContext<AttachmentState>("done");
 
 const root = "[data-slot='attachment']";
 const inSize = (size: AttachmentSize) => `:is(${root}[data-size='${size}'] *)`;
+
 const inState = (state: AttachmentState) =>
   `:is(${root}[data-state='${state}'] *)`;
+
 const vertical = `:is(${root}[data-orientation='vertical'] *)`;
 const withMedia = ":has(> [data-slot='attachment-media'])";
 const withContent = ":has(> [data-slot='attachment-content'])";
@@ -66,6 +72,7 @@ const corner = {
 
 // A card with media is inset evenly around it; one with only text, wider at the sides.
 const textOnly = `:not(${withMedia})${withContent}`;
+
 const padBlock = {
   default: 0,
   [textOnly]: space.xs,
@@ -75,6 +82,7 @@ const padBlock = {
   [`:is([data-size='sm'])${withMedia}`]: space.row,
   [`:is([data-size='xs'])${withMedia}`]: space.xxs,
 };
+
 const padInline = {
   default: 0,
   [textOnly]: space.popup,
@@ -384,6 +392,7 @@ function AttachmentTitle({
 }: Styled<ComponentProps<"span">> & { children?: ReactNode }) {
   const state = use(State);
   const working = state === "uploading" || state === "processing";
+
   return (
     <span
       data-slot="attachment-title"
@@ -482,6 +491,7 @@ export {
   attachmentSizes,
   attachmentStates,
 };
+
 export type {
   AttachmentMediaVariant,
   AttachmentOrientation,

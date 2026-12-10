@@ -75,6 +75,7 @@ function ContextMenuContent<Payload = unknown>({
 }
 
 export { ContextMenuContent, ContextMenuTrigger };
+
 export {
   DropdownMenu as ContextMenu,
   DropdownMenuCheckboxItem as ContextMenuCheckboxItem,
@@ -89,10 +90,14 @@ export {
   DropdownMenuSubContent as ContextMenuSubContent,
   DropdownMenuSubTrigger as ContextMenuSubTrigger,
 } from "@/components/primitives/dropdown-menu";
+
 export type {
   DropdownMenuContentProps as ContextMenuContentProps,
   DropdownMenuSize as ContextMenuSize,
 } from "@/components/primitives/dropdown-menu";
+
 export { createMenuController as createContextMenuController } from "@ui-sdk/react/menu";
+
 export type { MenuController as ContextMenuController } from "@ui-sdk/react/menu";
+
 export type { ContextMenuTriggerProps };

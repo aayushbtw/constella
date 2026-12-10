@@ -154,6 +154,7 @@ function RadioGroupCardDemo() {
 function RadioGroupFieldsetDemo() {
   const legend = useId();
   const description = useId();
+
   return (
     <DemoRow sx={styles.narrow}>
       <FieldSet>
@@ -204,6 +205,7 @@ function RadioGroupDisabledDemo() {
 function RadioGroupInvalidDemo() {
   const legend = useId();
   const description = useId();
+
   return (
     <DemoRow sx={styles.narrow}>
       <FieldSet>

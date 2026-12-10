@@ -152,6 +152,7 @@ function PickerProvider({
   value,
 }: PickerState & { children: ReactNode }) {
   const state = useMemo(() => ({ locale, skip, value }), [locale, skip, value]);
+
   return <Picker value={state}>{children}</Picker>;
 }
 
@@ -174,6 +175,7 @@ function DateRangePicker({
   ...props
 }: DateRangePickerProps) {
   const [skip, handleOpenChange] = useSkipMotion(onOpenChange, skipsPickMotion);
+
   return (
     <DatePickerPrimitive
       locale={locale}
@@ -207,6 +209,7 @@ function DateRangePickerTrigger({
   ...props
 }: DateRangePickerTriggerProps) {
   const { locale, value } = use(Picker);
+
   const text =
     value === null
       ? placeholder
@@ -215,6 +218,7 @@ function DateRangePickerTrigger({
           month: "short",
           year: "numeric",
         });
+
   return (
     <DatePickerTriggerPrimitive
       aria-label={label === undefined ? undefined : `${label}, ${text}`}
@@ -240,6 +244,7 @@ function DateRangePickerContent({
   ...props
 }: Styled<ComponentProps<typeof DatePickerContentPrimitive>>) {
   const { skip } = use(Picker);
+
   return (
     <DatePickerContentPrimitive
       align={align}
@@ -320,6 +325,7 @@ export {
   DateRangePickerPresets,
   DateRangePickerTrigger,
 };
+
 export type {
   DateRange,
   DateRangePickerPresetProps,

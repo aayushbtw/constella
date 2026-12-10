@@ -174,6 +174,7 @@ function RadioGroupItem({
   ...props
 }: RadioGroupItemProps) {
   const [item, indicator] = sizeStyles[size];
+
   return (
     <RadioPrimitive
       data-size={size}
@@ -185,4 +186,5 @@ function RadioGroupItem({
 }
 
 export { RadioGroup, RadioGroupItem, radioGroupItemSizes };
+
 export type { RadioGroupItemProps, RadioGroupItemSize };

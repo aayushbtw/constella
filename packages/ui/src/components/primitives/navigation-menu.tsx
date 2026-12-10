@@ -66,12 +66,16 @@ const vertical = ":is([data-orientation='vertical'])";
 const rtl = ":is([dir='rtl'] *)";
 const instant = ":is([data-skip-motion])";
 const turned = ":is([data-slot='navigation-menu-trigger'][data-open] *)";
+
 const turning =
   ":is([data-slot='navigation-menu-trigger'][data-open]:not([data-skip-motion]) *)";
+
 const snapped =
   ":is([data-slot='navigation-menu-trigger'][data-skip-motion] *)";
+
 const fromEnd =
   ":is([data-motion='from-end'][data-starting-style]):not([data-skip-motion])";
+
 const fromStart =
   ":is([data-motion='from-start'][data-starting-style]):not([data-skip-motion])";
 
@@ -245,6 +249,7 @@ const Nested = createContext(false);
 
 function Viewport() {
   const { moving, skip } = use(Motion);
+
   return (
     <NavigationMenuViewportPrimitive
       data-moving={moving || undefined}
@@ -279,10 +284,13 @@ function NavigationMenu<Value extends string = string>({
     onValueChange,
     skipsMotion
   );
+
   const [lastChange, setLastChange] = useState<Value | null>();
+
   // A later change from the app's `value` isn't the keyboard's, so it animates.
   const skip =
     skipped && (props.value === undefined || props.value === lastChange);
+
   const nested = use(InPanel);
   const [moving, setMoving] = useState(false);
   const open = useRef((props.value ?? props.defaultValue ?? null) !== null);
@@ -303,17 +311,22 @@ function NavigationMenu<Value extends string = string>({
           <NavigationMenuPrimitive<Value>
             onValueChange={(next, details) => {
               handleValueChange(next, details);
+
               if (details.canceled) {
                 return;
               }
+
               setLastChange(next);
               const switching = open.current && next !== null;
               open.current = next !== null;
               clearTimeout(settle.current);
+
               if (!switching) {
                 setMoving(false);
+
                 return;
               }
+
               // ui-sdk rewrites the viewport's inset right after this callback, so the transition has to be on first.
               flushSync(() => {
                 setMoving(true);
@@ -389,6 +402,7 @@ function NavigationMenuContent({
   ...props
 }: Styled<ComponentProps<typeof NavigationMenuContentPrimitive>>) {
   const nested = use(Nested);
+
   return (
     <InPanel value>
       <NavigationMenuContentPrimitive
@@ -421,6 +435,7 @@ function NavigationMenuLink({
   ...props
 }: Styled<ComponentProps<typeof NavigationMenuLinkPrimitive>>) {
   const inPanel = use(InPanel);
+
   return (
     <NavigationMenuLinkPrimitive
       {...withStyles(
@@ -459,7 +474,9 @@ function NavigationMenuIndicator({
 }
 
 export { createNavigationMenuController } from "@ui-sdk/react/navigation-menu";
+
 export type { NavigationMenuController } from "@ui-sdk/react/navigation-menu";
+
 export {
   NavigationMenu,
   NavigationMenuContent,
@@ -470,4 +487,5 @@ export {
   NavigationMenuList,
   NavigationMenuTrigger,
 };
+
 export type { NavigationMenuProps };

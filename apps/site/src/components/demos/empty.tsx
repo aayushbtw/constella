@@ -170,6 +170,7 @@ const files = [
 function EmptyContentDemo() {
   const [query, setQuery] = useState("zzz");
   const matches = files.filter((file) => file.includes(query.toLowerCase()));
+
   return (
     <DemoRow sx={styles.stage}>
       <div {...stylex.props(styles.panel)}>

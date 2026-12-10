@@ -21,6 +21,7 @@ const sides = {
 
 // Each property's edges, so two properties conflict when they share some but not all.
 const edges = new Map<string, string[]>();
+
 for (const [side, atoms] of Object.entries(sides)) {
   for (const box of ["margin", "padding", "scrollMargin", "scrollPadding"]) {
     edges.set(
@@ -28,12 +29,14 @@ for (const [side, atoms] of Object.entries(sides)) {
       atoms.map((atom) => `${box}:${atom}`)
     );
   }
+
   edges.set(
     side === "" || side.startsWith("Block") || side.startsWith("Inline")
       ? `inset${side}`
       : side.toLowerCase(),
     atoms.map((atom) => `inset:${atom}`)
   );
+
   for (const part of ["", "Width", "Color", "Style"]) {
     const subs = part === "" ? ["Width", "Color", "Style"] : [part];
     edges.set(
@@ -42,7 +45,9 @@ for (const [side, atoms] of Object.entries(sides)) {
     );
   }
 }
+
 edges.set("borderRadius", ["ss", "se", "es", "ee"]);
+
 for (const [corner, physical, logical] of [
   ["ss", "TopLeft", "StartStart"],
   ["se", "TopRight", "StartEnd"],
@@ -63,12 +68,14 @@ export const noShorthandMix = defineRule({
   create: (context) => {
     let stylex = false;
     const found = new Map<string, ESTree.Node[]>();
+
     return {
       ImportDeclaration(node) {
         stylex ||= node.source.value === "@stylexjs/stylex";
       },
       Property(node) {
         const name = keyName(node);
+
         if (
           name !== null &&
           !node.computed &&
@@ -82,15 +89,19 @@ export const noShorthandMix = defineRule({
         if (!stylex) {
           return;
         }
+
         for (const shorthand of found.keys()) {
           const covers = new Set(edges.get(shorthand));
+
           const longhand = [...found.keys()].find((other) => {
             const otherEdges = edges.get(other) ?? [];
+
             return (
               otherEdges.length < covers.size &&
               otherEdges.some((edge) => covers.has(edge))
             );
           });
+
           if (longhand !== undefined) {
             for (const node of found.get(shorthand) ?? []) {
               context.report({

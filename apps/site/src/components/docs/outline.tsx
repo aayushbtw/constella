@@ -63,16 +63,18 @@ function useCurrentHeading(headings: Heading[]) {
   const [current, setCurrent] = useState<string | undefined>(headings[0]?.id);
 
   useEffect(() => {
-    const targets = headings
-      .map(({ id }) => document.querySelector(`#${id}`))
-      .filter((target) => target !== null);
+    const targets = headings.flatMap(
+      ({ id }) => document.querySelector(`#${id}`) ?? []
+    );
 
     function update() {
       const root = document.documentElement;
       const atBottom = scrollY + innerHeight >= root.scrollHeight - 1;
+
       const passed = targets.filter(
         (target) => target.getBoundingClientRect().top <= innerHeight / 3
       );
+
       // The last sections can be too short to ever reach the line.
       const target = atBottom ? targets.at(-1) : (passed.at(-1) ?? targets[0]);
 
@@ -146,4 +148,5 @@ function Outline({ headings }: { headings: Heading[] }) {
 }
 
 export { Outline };
+
 export type { Heading };

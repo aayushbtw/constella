@@ -32,10 +32,12 @@ function ProgressDemo() {
     const timer = setTimeout(() => {
       setValue(66);
     }, 500);
+
     return () => {
       clearTimeout(timer);
     };
   }, []);
+
   return (
     <DemoRow sx={styles.stage}>
       <div {...stylex.props(styles.column)}>
@@ -148,15 +150,18 @@ const megabytes = (value: number) => `${value.toFixed(1)} MB`;
 
 function Uploads() {
   const [progress, setProgress] = useState(() => uploads.map(() => 0));
+
   const uploading = uploads.some(
     (upload, index) => (progress[index] ?? 0) < upload.size
   );
+
   useEffect(() => {
     const timer = uploading
       ? setInterval(() => {
           setProgress((all) =>
             all.map((value, index) => {
               const upload = uploads[index];
+
               return upload === undefined
                 ? value
                 : Math.min(upload.size, value + upload.speed);
@@ -164,12 +169,15 @@ function Uploads() {
           );
         }, 200)
       : undefined;
+
     return () => {
       clearInterval(timer);
     };
   }, [uploading]);
+
   return uploads.map((upload, index) => {
     const value = progress[index] ?? 0;
+
     return (
       <Progress
         format={(sent) =>
@@ -190,6 +198,7 @@ function Uploads() {
 
 function ProgressValueDemo() {
   const [run, setRun] = useState(0);
+
   return (
     <DemoRow
       sx={styles.stage}

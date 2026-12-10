@@ -43,10 +43,13 @@ type Styled<T> = Omit<T, "className" | "style"> & {
 };
 
 const current = "[data-current]";
+
 const hoverIdle =
   ":hover:not(:disabled, [data-disabled], [data-pending], [data-current])";
+
 const activeIdle =
   ":active:not(:disabled, [data-disabled], [data-pending], [data-current])";
+
 const hoverCurrent = "[data-current]:hover:not([data-disabled])";
 const activeCurrent = "[data-current]:active:not([data-disabled])";
 const lit = `linear-gradient(${colors.fillSubtle}, ${colors.fillSubtle})`;
@@ -315,4 +318,5 @@ export {
   PaginationNext,
   PaginationPrevious,
 };
+
 export type { PaginationLinkProps, PaginationStepProps };

@@ -92,6 +92,7 @@ function SwapIconItem({
 }: Styled<ComponentProps<"span">> & { value: string }) {
   const { from, value: current } = use(SwapIconContext);
   const shown = current === value;
+
   return (
     <span
       aria-hidden={!shown}

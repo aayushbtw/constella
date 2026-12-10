@@ -127,12 +127,15 @@ function report(
 ) {
   event.preventDefault();
   const data = new FormData(event.currentTarget);
+
   const answers = names.map((name) => {
     const values = answerValues
       .parse(data.getAll(name))
       .filter((value) => value !== "");
+
     return `${name}: ${values.join(", ") || "none"}`;
   });
+
   toast({ description: answers.join(" · "), title });
 }
 
@@ -204,6 +207,7 @@ function QuestionnaireFreeformDemo() {
 
 function QuestionnaireSkipDemo() {
   const [status, setStatus] = useState<QuestionnaireItemStatus>("unanswered");
+
   return (
     <DemoRow sx={styles.stage}>
       <Questionnaire
@@ -246,6 +250,7 @@ function QuestionnaireShortcutsDemo() {
   const [mode, setMode] = useState<"none" | QuestionnaireShortcutMode>(
     "letters"
   );
+
   return (
     <DemoRow
       sx={styles.stage}
@@ -256,6 +261,7 @@ function QuestionnaireShortcutsDemo() {
             deselectable={false}
             onValueChange={(next) => {
               const [picked] = next;
+
               if (isShortcutMode(picked)) {
                 setMode(picked);
               }
@@ -334,26 +340,34 @@ function QuestionnaireValidationDemo() {
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
+
     const result = answerSchema.safeParse(
       Object.fromEntries(new FormData(event.currentTarget))
     );
+
     if (result.success) {
       setErrors({});
       toast({
         description: `detail: ${result.data.detail} · audience: ${result.data.audience}`,
         title: "Answer configured",
       });
+
       return;
     }
+
     const next: Partial<Record<AnswerName, string>> = {};
+
     for (const { message, path } of result.error.issues) {
       const [name] = path;
+
       if (isAnswerName(name) && next[name] === undefined) {
         next[name] = message;
       }
     }
+
     setErrors(next);
     const [first] = result.error.issues[0]?.path ?? [];
+
     if (isAnswerName(first)) {
       setItem(first);
     }
@@ -446,6 +460,7 @@ const workflowLabels = {
 
 function QuestionnaireControlledDemo() {
   const [item, setItem] = useState<string>("scope");
+
   return (
     <DemoRow
       sx={styles.stage}
@@ -585,6 +600,7 @@ function QuestionnaireResumeDemo() {
 function QuestionnaireConditionalDemo() {
   const [runtime, setRuntime] = useState("local");
   const cloud = runtime === "cloud";
+
   const items = useMemo(
     () => [
       { name: "runtime", required: true },
@@ -593,6 +609,7 @@ function QuestionnaireConditionalDemo() {
     ],
     [cloud]
   );
+
   return (
     <DemoRow sx={styles.stage}>
       <Questionnaire
@@ -642,10 +659,13 @@ function QuestionnaireConditionalDemo() {
 
 function QuestionnaireNavigationDemo() {
   const [item, setItem] = useState<string>("permission");
+
   const [statuses, setStatuses] = useState<
     Record<string, QuestionnaireItemStatus>
   >({});
+
   const unanswered = (statuses[item] ?? "unanswered") === "unanswered";
+
   return (
     <DemoRow sx={styles.stage}>
       <Questionnaire
@@ -772,6 +792,7 @@ function QuestionnaireCardDemo() {
 
 function QuestionnaireDialogDemo() {
   const [open, setOpen] = useState(false);
+
   return (
     <DemoRow>
       <Dialog onOpenChange={setOpen} open={open}>

@@ -1,6 +1,6 @@
 import { render } from "@testing-library/react";
 import { createAgent } from "@ui-sdk/react/agent";
-import { expect, onTestFinished, test, vi } from "vite-plus/test";
+import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 
 import { Button } from "@/components/primitives/button";
 import { CopyButton } from "@/components/primitives/copy-button";
@@ -23,6 +23,7 @@ function stubClipboard() {
   onTestFinished(() => {
     Reflect.deleteProperty(navigator, "clipboard");
   });
+
   return writeText;
 }
 
@@ -66,35 +67,39 @@ function Conversation({
   );
 }
 
-test("an agent finds a reply's actions by name, and the messages add nothing else", () => {
-  render(<Conversation />);
+describe("message", () => {
+  it("an agent finds a reply's actions by name, and the messages add nothing else", () => {
+    render(<Conversation />);
 
-  for (const entry of entries()) {
+    for (const entry of entries()) {
+      expect(
+        entry.label,
+        `${entry.component} ${entry.ref} has no name`
+      ).toMatch(/\S/u);
+    }
+
     expect(
-      entry.label,
-      `${entry.component} ${entry.ref} has no name`
-    ).toBeTruthy();
-  }
-  expect(entries().map((entry) => `${entry.component} ${entry.label}`)).toEqual(
-    ["button Copy", "button Good answer", "button Retry"]
-  );
-});
-
-test("an agent copies, rates and retries a reply", async () => {
-  const writeText = stubClipboard();
-  const onRate = vi.fn<() => void>();
-  const onRetry = vi.fn<() => void>();
-  render(<Conversation onRate={onRate} onRetry={onRetry} />);
-
-  const result = await agent.act({
-    steps: [
-      { action: "press", ref: "Copy" },
-      { action: "press", ref: "Good answer" },
-      { action: "press", ref: "Retry" },
-    ],
+      entries().map((entry) => `${entry.component} ${entry.label}`)
+    ).toStrictEqual(["button Copy", "button Good answer", "button Retry"]);
   });
-  expect(result.ok, result.error?.message).toBe(true);
-  expect(writeText.mock.calls).toEqual([[reply]]);
-  expect(onRate).toHaveBeenCalledOnce();
-  expect(onRetry).toHaveBeenCalledOnce();
+
+  it("an agent copies, rates and retries a reply", async () => {
+    const writeText = stubClipboard();
+    const onRate = vi.fn<() => void>();
+    const onRetry = vi.fn<() => void>();
+    render(<Conversation onRate={onRate} onRetry={onRetry} />);
+
+    const result = await agent.act({
+      steps: [
+        { action: "press", ref: "Copy" },
+        { action: "press", ref: "Good answer" },
+        { action: "press", ref: "Retry" },
+      ],
+    });
+
+    expect(result.ok, result.error?.message).toBe(true);
+    expect(writeText.mock.calls).toStrictEqual([[reply]]);
+    expect(onRate).toHaveBeenCalledOnce();
+    expect(onRetry).toHaveBeenCalledOnce();
+  });
 });

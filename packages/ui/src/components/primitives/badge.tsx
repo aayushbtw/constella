@@ -300,4 +300,5 @@ function BadgeDot({
 }
 
 export { Badge, BadgeDot, badgeSizes, badgeColors, badgeStyles, badgeVariants };
+
 export type { BadgeProps, BadgeSize, BadgeColor, BadgeVariant };

@@ -118,18 +118,22 @@ const QuestionnaireContext = createContext<QuestionnaireContextValue | null>(
 
 function useQuestionnaire(part: string) {
   const context = use(QuestionnaireContext);
+
   if (context === null) {
     throw new Error(`${part} must be used inside Questionnaire.`);
   }
+
   return context;
 }
 
 type SingleChange = Parameters<
   NonNullable<ComponentProps<typeof RadioGroup>["onValueChange"]>
 >;
+
 type MultipleChange = Parameters<
   NonNullable<ComponentProps<typeof CheckboxGroup>["onValueChange"]>
 >;
+
 type TextChange = Parameters<
   NonNullable<ComponentProps<typeof Input>["onValueChange"]>
 >;
@@ -145,6 +149,7 @@ function clearChoices({ many, one }: ItemControllers) {
   if ((one.getValue() ?? null) !== null) {
     one.setValue(null);
   }
+
   if ((many.getValue()?.length ?? 0) > 0) {
     many.setValue([]);
   }
@@ -163,6 +168,7 @@ function statusOf(
   if (answered) {
     return "answered";
   }
+
   return skipped ? "skipped" : "unanswered";
 }
 
@@ -185,9 +191,11 @@ const QuestionnaireItemContext =
 
 function useQuestionnaireItem(part: string) {
   const context = use(QuestionnaireItemContext);
+
   if (context === null) {
     throw new Error(`${part} must be used inside QuestionnaireItem.`);
   }
+
   return context;
 }
 
@@ -273,19 +281,24 @@ function Questionnaire({
   const scope = `questionnaire-${useId()}`;
   const form = useRef<HTMLFormElement>(null);
   const focusRequest = useRef<{ control: boolean; name: string } | null>(null);
+
   const enabled = useMemo(
     () => items.filter((definition) => definition.disabled !== true),
     [items]
   );
+
   const definitions = useMemo(
     () => new Map(items.map((definition) => [definition.name, definition])),
     [items]
   );
+
   const active = item ?? ownItem;
+
   const index = Math.max(
     0,
     enabled.findIndex((definition) => definition.name === active)
   );
+
   const current = enabled.at(index);
   const total = enabled.length;
   const shown = useRef(current?.name);
@@ -295,20 +308,27 @@ function Questionnaire({
     const moved = shown.current !== current?.name;
     shown.current = current?.name;
     const element = form.current?.querySelector<HTMLElement>(activeItem);
+
     if (current === undefined || element === null || element === undefined) {
       return;
     }
+
     if (request?.name === current.name) {
       focusRequest.current = null;
+
       if (request.control) {
         handles.get(current.name)?.focus();
       }
+
       if (!element.contains(document.activeElement)) {
         element.focus();
       }
+
       return;
     }
+
     const focused = document.activeElement;
+
     if (
       moved &&
       (focused === document.body || form.current?.contains(focused) === true)
@@ -337,12 +357,15 @@ function Questionnaire({
 
     function go(name: string, control = false) {
       focusRequest.current = { control, name };
+
       if (name === current?.name) {
         return;
       }
+
       if (item === undefined) {
         setOwnItem(name);
       }
+
       onItemChange?.(name);
     }
 
@@ -361,6 +384,7 @@ function Questionnaire({
       go,
       goPrevious: () => {
         const before = enabled.at(index - 1);
+
         if (index > 0 && before !== undefined) {
           go(before.name);
         }
@@ -369,6 +393,7 @@ function Questionnaire({
         const start =
           enabled.find((definition) => definition.name === defaultItem) ??
           enabled.at(0);
+
         if (start !== undefined) {
           go(start.name);
         }
@@ -377,8 +402,10 @@ function Questionnaire({
         if (current === undefined || current.required === true) {
           return;
         }
+
         handles.get(current.name)?.clear();
         setSkipped((names) => new Set(names).add(current.name));
+
         if (after === undefined) {
           queueMicrotask(() => form.current?.requestSubmit());
         } else {
@@ -420,26 +447,34 @@ function Questionnaire({
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     const { after, attempt, go, valid } = steps;
+
     if (current !== undefined && after !== undefined) {
       event.preventDefault();
+
       if (valid(current.name)) {
         go(after.name);
       } else {
         attempt(current.name);
       }
+
       return;
     }
+
     const invalid = enabled.find((definition) => !valid(definition.name));
+
     if (invalid !== undefined) {
       event.preventDefault();
       attempt(invalid.name);
+
       return;
     }
+
     onSubmit?.(event);
   }
 
   function handleReset(event: SyntheticEvent<HTMLFormElement>) {
     onReset?.(event);
+
     if (!event.defaultPrevented) {
       setSkipped(none);
       setAttempted(none);
@@ -454,6 +489,7 @@ function Questionnaire({
 
   function handleBlur(event: FocusEvent<HTMLFormElement>) {
     onBlur?.(event);
+
     if (!event.currentTarget.contains(event.relatedTarget)) {
       shortcutScopes.setScope(scope, false);
     }
@@ -485,8 +521,10 @@ function QuestionnaireProgress({
   ...props
 }: Styled<ComponentProps<typeof ProgressPrimitive>>) {
   const { index, total } = useQuestionnaire("QuestionnaireProgress");
+
   const step = (current: number | null) =>
     `Question ${current ?? index + 1} of ${total}`;
+
   return (
     <ProgressPrimitive
       aria-label="Questionnaire progress"
@@ -537,24 +575,31 @@ function QuestionnaireItem(props: QuestionnaireItemProps) {
     sx,
     ...rest
   } = props;
+
   const onMany = props.multiple === true ? props.onValueChange : undefined;
   const onOne = props.multiple === true ? undefined : props.onValueChange;
   const defaults = useMemo(() => [defaultValue ?? []].flat(), [defaultValue]);
+
   const { attempted, current, definitions, handles, skipped } =
     useQuestionnaire("QuestionnaireItem");
+
   const id = useId();
+
   // oxlint-disable-next-line react/hook-use-state -- created once and never set, as ui-sdk's controller docs do
   const [controllers] = useState<ItemControllers>(() => ({
     many: createCheckboxGroupController(),
     one: createRadioGroupController(),
     text: createInputController(),
   }));
+
   const [picked, setPicked] = useState(() => defaults.length > 0);
   const [typed, setTyped] = useState(false);
+
   const definition = useMemo(
     () => definitions.get(name) ?? { name },
     [definitions, name]
   );
+
   const status = statusOf(picked || typed, skipped.has(name));
   const valid = status === "skipped" || (status === "answered" && !invalid);
   const shownInvalid = !valid && (invalid || attempted.has(name));
@@ -569,6 +614,7 @@ function QuestionnaireItem(props: QuestionnaireItemProps) {
       },
       focus: () => {
         const group = multiple ? controllers.many : controllers.one;
+
         if (group.getValue() === undefined) {
           controllers.text.focus();
         } else {
@@ -577,6 +623,7 @@ function QuestionnaireItem(props: QuestionnaireItemProps) {
       },
       valid: () => valid,
     });
+
     return () => {
       handles.delete(name);
     };
@@ -595,22 +642,27 @@ function QuestionnaireItem(props: QuestionnaireItemProps) {
       chooseMany: (...[values, details]: MultipleChange) => {
         if (details.reason !== "reset") {
           onMany?.(values, details);
+
           if (details.canceled) {
             return;
           }
         }
+
         setPicked(values.length > 0);
       },
       chooseOne: (...[value, details]: SingleChange) => {
         if (details.reason !== "reset") {
           onOne?.(value, details);
+
           if (details.canceled) {
             return;
           }
+
           if (value !== null) {
             clearText(controllers);
           }
         }
+
         setPicked(value !== null);
       },
       controllers,
@@ -635,6 +687,7 @@ function QuestionnaireItem(props: QuestionnaireItemProps) {
       shownInvalid,
     ]
   );
+
   const { ids } = context;
 
   return (
@@ -671,6 +724,7 @@ function QuestionnaireTitle({
   ...props
 }: Omit<ComponentProps<typeof FieldLegend>, "id" | "variant">) {
   const { ids } = useQuestionnaireItem("QuestionnaireTitle");
+
   return <FieldLegend id={ids.title} sx={[styles.title, sx]} {...props} />;
 }
 
@@ -690,6 +744,7 @@ type QuestionnaireChoicesProps = Styled<
 function QuestionnaireChoices(props: QuestionnaireChoicesProps) {
   const { chooseMany, chooseOne, controllers, defaults, ids, multiple, name } =
     useQuestionnaireItem("QuestionnaireChoices");
+
   if (multiple) {
     return (
       <CheckboxGroup
@@ -702,6 +757,7 @@ function QuestionnaireChoices(props: QuestionnaireChoicesProps) {
       />
     );
   }
+
   return (
     <RadioGroup
       aria-labelledby={ids.title}
@@ -723,21 +779,27 @@ function QuestionnaireChoice({
   value: string;
 }) {
   const { form, scope, shortcuts } = useQuestionnaire("QuestionnaireChoice");
+
   const { active, definition, invalid, multiple } = useQuestionnaireItem(
     "QuestionnaireChoice"
   );
+
   const control = useRef<HTMLButtonElement>(null);
+
   const keyed =
     definition.choices?.filter((choice) => choice.disabled !== true) ?? [];
+
   const shortcut =
     shortcuts === undefined
       ? undefined
       : shortcutKeys[shortcuts].at(
           keyed.findIndex((choice) => choice.value === value)
         );
+
   const disabled = definition.choices?.some(
     (choice) => choice.value === value && choice.disabled === true
   );
+
   const activeShortcut = active ? shortcut : null;
   useShortcut(
     activeShortcut,
@@ -749,6 +811,7 @@ function QuestionnaireChoice({
   );
   const keys = shortcut === undefined ? undefined : ariaKeyshortcuts(shortcut);
   const Control = multiple ? Checkbox : RadioGroupItem;
+
   return (
     <Field disabled={disabled} invalid={invalid}>
       <FieldLabel {...props}>
@@ -783,11 +846,13 @@ function QuestionnaireInput({
 }) {
   const { controllers, invalid, multiple, name, setTyped } =
     useQuestionnaireItem("QuestionnaireInput");
+
   const [text, setText] = useState(defaultValue);
   const filled = text.trim() !== "";
 
   useLayoutEffect(() => {
     setTyped(filled);
+
     return () => {
       setTyped(false);
     };
@@ -801,15 +866,19 @@ function QuestionnaireInput({
       name={filled ? name : undefined}
       onValueChange={(...change: TextChange) => {
         const [next, details] = change;
+
         if (details.reason !== "reset") {
           onValueChange?.(...change);
+
           if (details.canceled) {
             return;
           }
+
           if (!multiple && next.trim() !== "") {
             clearChoices(controllers);
           }
         }
+
         setText(next);
       }}
       {...props}
@@ -823,9 +892,11 @@ function QuestionnaireError({
 }: Omit<ComponentProps<typeof FieldError>, "errors" | "id" | "match">) {
   const { definition, ids, invalid } =
     useQuestionnaireItem("QuestionnaireError");
+
   if (!invalid) {
     return null;
   }
+
   return (
     <FieldError id={ids.error} match role="alert" {...props}>
       {children ??
@@ -859,14 +930,17 @@ function QuestionnairePrevious({
   ...props
 }: NavigationProps) {
   const { goPrevious, index } = useQuestionnaire("QuestionnairePrevious");
+
   if (index === 0) {
     return null;
   }
+
   return (
     <Button
       data-slot="questionnaire-previous"
       onClick={(event, details) => {
         onClick?.(event, details);
+
         if (!event.defaultPrevented) {
           goPrevious();
         }
@@ -889,14 +963,17 @@ function QuestionnaireSkip({
   ...props
 }: NavigationProps) {
   const { current, skip } = useQuestionnaire("QuestionnaireSkip");
+
   if (current === undefined || current.required === true) {
     return null;
   }
+
   return (
     <Button
       data-slot="questionnaire-skip"
       onClick={(event, details) => {
         onClick?.(event, details);
+
         if (!event.defaultPrevented) {
           skip();
         }
@@ -918,9 +995,11 @@ function QuestionnaireNext({
   ...props
 }: NavigationProps) {
   const { index, total } = useQuestionnaire("QuestionnaireNext");
+
   if (index >= total - 1) {
     return null;
   }
+
   return (
     <Button
       data-slot="questionnaire-next"
@@ -941,9 +1020,11 @@ function QuestionnaireSubmit({
   ...props
 }: NavigationProps) {
   const { index, total } = useQuestionnaire("QuestionnaireSubmit");
+
   if (total === 0 || index !== total - 1) {
     return null;
   }
+
   return (
     <Button
       data-slot="questionnaire-submit"
@@ -974,6 +1055,7 @@ export {
   QuestionnaireSubmit,
   QuestionnaireTitle,
 };
+
 export type {
   QuestionnaireChoiceDefinition,
   QuestionnaireItemDefinition,

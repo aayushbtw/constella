@@ -26,6 +26,7 @@ const speeds = [
 
 function LabelDemo() {
   const id = useId();
+
   return (
     <DemoRow>
       <Checkbox id={id} />
@@ -47,6 +48,7 @@ function LabelWrapDemo() {
 
 function LabelRadioGroupDemo() {
   const id = useId();
+
   return (
     <DemoRow sx={styles.stack}>
       <Label htmlFor={id}>Shipping speed</Label>

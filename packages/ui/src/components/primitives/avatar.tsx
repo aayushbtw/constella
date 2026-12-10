@@ -27,6 +27,7 @@ const avatarSizes = ["sm", "default", "lg"] as const;
 const avatarCorners = ["pill", "rounded"] as const;
 
 type AvatarSize = (typeof avatarSizes)[number];
+
 type AvatarCorners = (typeof avatarCorners)[number];
 
 type Styled<T> = Omit<T, "className" | "style"> & {
@@ -48,6 +49,7 @@ type AvatarBadgeProps = Styled<ComponentProps<"span">> & {
 };
 
 const inGroup = ":is([data-slot='avatar-group'] > *)";
+
 const groupOf = (size: AvatarSize) =>
   `:is([data-slot='avatar-group']:has(> [data-size='${size}']) > *)`;
 
@@ -68,6 +70,7 @@ const hole = (size: string, x: string, y: string) =>
 // Each avatar but the last is cut where the next one overlaps it.
 const overlapped = `${inGroup}:not(:last-child)`;
 const hasBadge = ":has(> [data-slot='avatar-badge'])";
+
 // Not `:dir(rtl)`: Lightning CSS lowers it to a `:lang()` list that ignores `dir`.
 const rtl = ":is([dir='rtl'], [dir='rtl'] *)";
 
@@ -391,6 +394,7 @@ export {
   avatarSizes,
   avatarPresences,
 };
+
 export type {
   AvatarBadgeProps,
   AvatarProps,

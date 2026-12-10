@@ -107,6 +107,7 @@ type ComboboxChipProps<T = string> = Omit<
 // Read from the chips box, which carries the size as `data-size`.
 const inBox = (size: ComboboxSize) =>
   `:where([data-slot='input-group'][data-size='${size}'] *)`;
+
 const bySize = (values: Record<ComboboxSize, string>) => ({
   default: values.default,
   [inBox("sm")]: values.sm,
@@ -119,31 +120,39 @@ const chipHeight = {
   lg: sizes.controlSm,
   sm: sizes.controlXxs,
 };
+
 const chipInset = (box: string, chip: string) =>
   `calc((${box} - ${chip}) / 2 - ${strokes.border})`;
+
 const inset = {
   default: chipInset(sizes.controlMd, chipHeight.default),
   lg: chipInset(sizes.controlLg, chipHeight.lg),
   sm: chipInset(sizes.controlSm, chipHeight.sm),
 };
+
 // Concentric with the box's corner at that inset.
 const chipCorner = (gap: string) =>
   `calc(${radii.md} - ${strokes.border} - ${gap})`;
+
 const chipRadius = bySize({
   default: chipCorner(inset.default),
   lg: chipCorner(inset.lg),
   sm: chipCorner(inset.sm),
 });
+
 const chipSide = { default: space.xs, lg: space.popup, sm: space.row };
+
 // Empty, the box pads no side, so its text sits where a plain input's does. `:is`, not
 // `:where`, so a size outranks the default.
 const hasChip = ":has(> [data-slot='combobox-chip'])";
+
 const sideInset = {
   default: 0,
   [hasChip]: inset.default,
   [`:is([data-slot='input-group'][data-size='sm'] *)${hasChip}`]: inset.sm,
   [`:is([data-slot='input-group'][data-size='lg'] *)${hasChip}`]: inset.lg,
 };
+
 const unscaled = (length: string) => `calc(${length} / ${inputVars.scale})`;
 
 const styles = stylex.create({
@@ -389,6 +398,7 @@ function Combobox<T = string, Multiple extends boolean | undefined = false>(
 ) {
   const [anchor, setAnchor] = useState<HTMLDivElement | null>(null);
   const anchorContext = useMemo(() => ({ anchor, setAnchor }), [anchor]);
+
   return (
     <ComboboxSkipMotion
       onOpenChange={props.onOpenChange}
@@ -454,6 +464,7 @@ function ComboboxInput({
   ...props
 }: ComboboxInputProps) {
   const input = inputGroupInputStyles();
+
   return (
     <InputGroup ref={use(AnchorContext)?.setAnchor} size={size} sx={sx}>
       <span data-slot="input-group-input" {...stylex.props(input.slot)}>
@@ -494,6 +505,7 @@ function ComboboxContent({
   ...props
 }: ComboboxContentProps) {
   const groupBox = use(AnchorContext)?.anchor;
+
   return (
     <Size value={size}>
       <ComboboxContentPrimitive
@@ -540,6 +552,7 @@ function ComboboxItem<T = string>({
 }) {
   const size = use(Size);
   const sized = contentSizeStyles[size];
+
   return (
     <ComboboxItemPrimitive<T>
       {...withStyles(
@@ -568,9 +581,11 @@ function ComboboxItemText({
     >
       {({ segments }) => {
         let start = 0;
+
         return segments.map((segment) => {
           const key = start;
           start += segment.text.length;
+
           return segment.match ? (
             <mark key={key} {...stylex.props(styles.match)}>
               {segment.text}
@@ -590,6 +605,7 @@ function ComboboxCreate({
   ...props
 }: Styled<ComponentProps<typeof ComboboxCreatePrimitive>>) {
   const sized = contentSizeStyles[use(Size)];
+
   return (
     <ComboboxCreatePrimitive
       {...withStyles(
@@ -709,6 +725,7 @@ function ComboboxChip<T = string>({
 
 function ComboboxChipsInput({ sx, ...props }: InputPrimitiveProps) {
   const input = inputGroupInputStyles();
+
   return (
     <span data-slot="input-group-input" {...stylex.props(input.slot)}>
       <ComboboxInputPrimitive
@@ -738,7 +755,9 @@ export {
   comboboxSizes,
   ComboboxTrigger,
 };
+
 export { ComboboxValue } from "@ui-sdk/react/combobox";
+
 export type {
   ComboboxChipProps,
   ComboboxChipsProps,

@@ -309,6 +309,7 @@ function ContextMenuCheckboxesDemo() {
 function ContextMenuRadioGroupDemo() {
   const [person, setPerson] = useState("alex");
   const [theme, setTheme] = useState("light");
+
   return (
     <DemoRow sx={styles.row}>
       <ContextMenu>

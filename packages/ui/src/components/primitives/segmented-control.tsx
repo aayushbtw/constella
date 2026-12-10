@@ -139,4 +139,5 @@ function SegmentedControlItem({
 }
 
 export { SegmentedControl, SegmentedControlItem };
+
 export type { SegmentedControlProps };

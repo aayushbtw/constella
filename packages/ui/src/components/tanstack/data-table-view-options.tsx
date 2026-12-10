@@ -44,6 +44,7 @@ function DataTableViewOptions({
   const columns = table
     .getAllLeafColumns()
     .filter((column) => column.accessorFn !== undefined && column.getCanHide());
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button sx={sx} variant="outline" />}>

@@ -15,7 +15,9 @@ function qualities(accept: string) {
       const [type = "", ...params] = range
         .split(";")
         .map((part) => part.trim().toLowerCase());
+
       const quality = params.find((param) => /^q\s*=/u.test(param));
+
       const value =
         quality === undefined
           ? 1
@@ -30,6 +32,7 @@ function qualities(accept: string) {
 function prefersMarkdown(accept: string) {
   const ranges = qualities(accept);
   const markdown = ranges.get("text/markdown") ?? 0;
+
   const html =
     ranges.get("text/html") ?? ranges.get("text/*") ?? ranges.get("*/*") ?? 0;
 
@@ -68,12 +71,14 @@ async function negotiate(request: Request, { app, assets }: Origins) {
     );
 
     const markdown = await app.fetch(new Request(markdownUrl, request));
+
     const isMarkdown = (markdown.headers.get("Content-Type") ?? "")
       .toLowerCase()
       .startsWith("text/markdown");
 
     // The router answers a path no Markdown route matches with its HTML 404, an HTML page, or a 406 for a non-HTML Accept.
     const statusClass = Math.trunc(markdown.status / 100);
+
     const isUnmatchedRoute =
       !isMarkdown && (statusClass === 2 || statusClass === 4);
 
@@ -93,4 +98,5 @@ async function negotiate(request: Request, { app, assets }: Origins) {
 }
 
 export { negotiate };
+
 export type { Fetcher };

@@ -11,6 +11,7 @@ const noTimelineAround = "@supports not (timeline-scope: none)";
 const timelineName = "--scroll-fade";
 
 const depth = `min(12%, ${space.xl})`;
+
 // How far from an edge the content must be before that edge fades in full.
 const reveal = `calc(2 * ${space.xl})`;
 const ranges = `0 ${reveal}, calc(100% - ${reveal}) 100%`;
@@ -19,6 +20,7 @@ const fadeInStart = stylex.keyframes({
   from: { [fade.start]: "0px" },
   to: { [fade.start]: depth },
 });
+
 const fadeOutEnd = stylex.keyframes({
   from: { [fade.end]: depth },
   to: { [fade.end]: "0px" },

@@ -58,6 +58,7 @@ function Tooltip({
 }: TooltipProps) {
   const [skip, handleOpenChange] = useSkipMotion(onOpenChange);
   const context = useMemo(() => ({ skip }), [skip]);
+
   return (
     <TooltipContext value={context}>
       <TooltipPrimitive
@@ -82,6 +83,7 @@ function TooltipContent({
   ...props
 }: Styled<ComponentProps<typeof TooltipContentPrimitive>>) {
   const { skip } = use(TooltipContext);
+
   return (
     <TooltipContentPrimitive
       data-skip-motion={skip || undefined}

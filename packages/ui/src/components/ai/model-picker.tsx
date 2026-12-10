@@ -124,9 +124,11 @@ const PickerContext = createContext<Picker | null>(null);
 
 function usePicker() {
   const picker = use(PickerContext);
+
   if (picker === null) {
     throw new Error("Model picker parts must be inside a ModelPicker.");
   }
+
   return picker;
 }
 
@@ -148,6 +150,7 @@ function ModelPicker({
     },
     []
   );
+
   const picker = useMemo(
     () => ({
       cancelShow: () => {
@@ -171,6 +174,7 @@ function ModelPicker({
     }),
     [controller, detailsId, picked, shown]
   );
+
   return (
     <PickerContext value={picker}>
       <Popover
@@ -181,6 +185,7 @@ function ModelPicker({
             setPicked(false);
             setShown(false);
           }
+
           onOpenChangeComplete?.(open);
         }}
         {...props}
@@ -229,6 +234,7 @@ function ModelPickerContent({
 }) {
   const { picked } = usePicker();
   const skip = usePopoverSkipMotion();
+
   return (
     <PopoverContentPrimitive
       align={align}
@@ -255,14 +261,17 @@ function ModelPickerContent({
  */
 function ModelPickerCommand({ onValueChange, sx, ...props }: CommandProps) {
   const { setShown } = usePicker();
+
   return (
     <Command
       {...props}
       onValueChange={(value, details) => {
         onValueChange?.(value, details);
+
         if (details.canceled) {
           return;
         }
+
         if (value === null) {
           setShown(false);
         } else if (details.reason === "list-navigation") {
@@ -291,6 +300,7 @@ function ModelPickerItem({
 }) {
   const { cancelShow, controller, detailsId, setPicked, showAfterRest, shown } =
     usePicker();
+
   return (
     <CommandItem
       aria-checked={selected}
@@ -302,6 +312,7 @@ function ModelPickerItem({
           setPicked(true);
         });
         controller.close();
+
         return result;
       }}
       onPointerEnter={(event) => {
@@ -350,9 +361,11 @@ function ModelPickerLogo({
 /** The highlighted model's card, beside the command. Hidden until a row is reached by key or rested on. */
 function ModelPickerDetails({ sx, ...props }: Styled<ComponentProps<"div">>) {
   const { detailsId, shown } = usePicker();
+
   if (!shown) {
     return null;
   }
+
   return (
     <div
       data-slot="model-picker-details"

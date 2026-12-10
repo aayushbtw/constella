@@ -62,6 +62,7 @@ const trickle = [{ transform: "scaleX(0.1)" }, { transform: "scaleX(0.9)" }];
 const breathe = stylex.keyframes({
   "50%": { opacity: opacities.pulse },
 });
+
 const finishing = ":is([data-state='finishing'])";
 const rtl = ":is([dir='rtl'], [dir='rtl'] *)";
 
@@ -108,12 +109,14 @@ function LoadingBar({ loading, sx, ...props }: LoadingBarProps) {
 
   useEffect(() => {
     const next = steps[phase][loading ? "loading" : "idle"];
+
     const timer =
       next === null
         ? undefined
         : setTimeout(() => {
             setPhase(next.to);
           }, next.after);
+
     return () => {
       clearTimeout(timer);
     };
@@ -121,13 +124,17 @@ function LoadingBar({ loading, sx, ...props }: LoadingBarProps) {
 
   useLayoutEffect(() => {
     const element = indicator.current;
+
     if (element === null || matchMedia(reducedMotionQuery).matches) {
       return;
     }
+
     const reached = getComputedStyle(element).transform;
+
     for (const running of element.getAnimations()) {
       running.cancel();
     }
+
     if (phase === "shown") {
       element.animate(trickle, {
         duration: trickleFor,
@@ -146,6 +153,7 @@ function LoadingBar({ loading, sx, ...props }: LoadingBarProps) {
   if (phase === "hidden") {
     return null;
   }
+
   return (
     <ProgressPrimitive
       data-state={phase}
@@ -161,4 +169,5 @@ function LoadingBar({ loading, sx, ...props }: LoadingBarProps) {
 }
 
 export { LoadingBar };
+
 export type { LoadingBarProps };

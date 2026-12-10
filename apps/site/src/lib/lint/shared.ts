@@ -76,6 +76,7 @@ function componentFolder(title: string) {
 
 function parts(title: string, folder: Folder | undefined) {
   const slug = slugOf(title);
+
   // A page can document a lib file, like Scroll Fade, which has no parts.
   const source = readFileSync(
     folder
@@ -86,23 +87,26 @@ function parts(title: string, folder: Folder | undefined) {
         ),
     "utf-8"
   );
+
   const prefix = title.replaceAll(" ", "");
 
   return [...source.matchAll(/^export \{(?<names>[^}]+)\}/gmu)]
     .flatMap((match) => match.groups?.names.split(",") ?? [])
-    .map(
-      (name) =>
-        name
+    .flatMap((exported) => {
+      const name =
+        exported
           .trim()
           .split(/\s+as\s+/u)
-          .at(-1) ?? ""
-    )
-    .filter((name) => /^[A-Z]/u.test(name))
-    .map((name) =>
-      name
-        .slice(name.startsWith(prefix) ? prefix.length : 0)
-        .replaceAll(/(?<=.)(?=[A-Z])/gu, " ")
-    );
+          .at(-1) ?? "";
+
+      return /^[A-Z]/u.test(name)
+        ? [
+            name
+              .slice(name.startsWith(prefix) ? prefix.length : 0)
+              .replaceAll(/(?<=.)(?=[A-Z])/gu, " "),
+          ]
+        : [];
+    });
 }
 
 function startsWith(heading: string, name: string) {
@@ -118,4 +122,5 @@ export {
   parts,
   startsWith,
 };
+
 export type { Folder, Page, PageRule };

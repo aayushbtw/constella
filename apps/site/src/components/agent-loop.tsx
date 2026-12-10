@@ -94,6 +94,7 @@ function AgentConfirm() {
         <AlertDialogContent<AgentAction> size="sm">
           {(state) => {
             const step = state.payload;
+
             return (
               <>
                 <AlertDialogHeader>
@@ -120,6 +121,7 @@ function AgentFeed() {
   const [missed, setMissed] = useState<string[]>([]);
   const [log, setLog] = useState<Log>({ entries: [], position: 0 });
   const applied = appliedAgentChanges(log);
+
   const rows = log.entries
     .filter((entry) => entry.source === "agent")
     .toReversed();
@@ -128,10 +130,13 @@ function AgentFeed() {
     const history = createHistory(agent, {
       within: () => document.querySelector("main"),
     });
+
     historyRef.current = history;
+
     const stop = history.subscribe(() => {
       setLog({ entries: history.entries(), position: history.position() });
     });
+
     return () => {
       stop();
       history.destroy();

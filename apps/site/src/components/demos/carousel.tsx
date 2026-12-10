@@ -176,16 +176,19 @@ function CarouselOrientationDemo() {
 function CarouselControllerDemo() {
   // oxlint-disable-next-line react/hook-use-state -- created once and never set, as ui-sdk's controller docs do
   const [carousel] = useState(createCarouselController);
+
   const page = useSyncExternalStore(
     carousel.subscribe,
     () => carousel.getPage() ?? 1,
     () => 1
   );
+
   const count = useSyncExternalStore(
     carousel.subscribe,
     () => carousel.getPageCount() ?? slides.length,
     () => slides.length
   );
+
   return (
     <DemoRow sx={styles.stage}>
       <Carousel
@@ -213,6 +216,7 @@ function CarouselControllerDemo() {
 function CarouselAutoplayDemo() {
   // oxlint-disable-next-line react/hook-use-state -- created once and never set, as ui-sdk's controller docs do
   const [carousel] = useState(createCarouselController);
+
   return (
     <DemoRow sx={styles.stage}>
       <Carousel

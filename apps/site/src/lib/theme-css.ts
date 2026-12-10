@@ -32,6 +32,7 @@ const accents = [
 ] as const;
 
 type Gray = (typeof grays)[number];
+
 // `ink` is the monochrome accent: the gray scale's step 12.
 type Accent = (typeof accents)[number] | "ink";
 
@@ -101,6 +102,7 @@ const scalingPresets = {
 // fills; floating surfaces keep their shadows in both. A transparent drop, as `none` can't sit
 // in the lists parts build.
 const noDrop = "0 0 transparent";
+
 const depthPresets = {
   raised: {
     default: "0 1px 2px -1px var(--black-a1), 0 2px 4px 0 var(--black-a1)",
@@ -124,8 +126,11 @@ const depthPresets = {
 const rem = (px: number) => `${px / 16}rem`;
 
 type ThemeName = keyof typeof themes;
+
 type RadiusPreset = keyof typeof radiusPresets;
+
 type ScalingPreset = keyof typeof scalingPresets;
+
 type DepthPreset = keyof typeof depthPresets;
 
 interface ThemeOptions {
@@ -195,6 +200,7 @@ function themeEntries({ accent, depth, radius, scaling, theme }: ThemeOptions) {
   const { gray } = themes[theme];
   const ink = accent === "ink";
   const { controls, space } = scalingPresets[scaling];
+
   return [
     ...scaleEntries("neutral", gray),
     ...scaleEntries("accent", ink ? "neutral" : accent),
@@ -229,6 +235,7 @@ function themeScales({
   theme,
 }: Pick<ThemeOptions, "accent" | "theme">) {
   const { gray } = themes[theme];
+
   return [
     ...(gray === "gray" ? [] : [gray]),
     ...(accent === "ink" ? [] : [accent]),
@@ -238,6 +245,7 @@ function themeScales({
 /** A complete theme.stylex.ts for these choices, to replace the one Constella installs. */
 function generateThemeFile(options: ThemeOptions) {
   const { accent, depth, radius, scaling, theme } = options;
+
   return [
     `// ${themes[theme].label}: ${themes[theme].gray} grays, ${accent} accent, ${radius} radius, ${scaling} sizing, ${depth} depth.`,
     ...themeScales(options).flatMap((scale) =>
@@ -274,6 +282,7 @@ export {
   themeScales,
   themes,
 };
+
 export type {
   Accent,
   DepthPreset,

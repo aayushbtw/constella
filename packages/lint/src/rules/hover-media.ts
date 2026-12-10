@@ -4,6 +4,7 @@ import { defineRule } from "vite-plus/lint/plugins";
 import type { ESTree } from "vite-plus/lint/plugins";
 
 type Inits = Map<string, ESTree.Node>;
+
 interface Keyed {
   computed: boolean;
   key: ESTree.Node;
@@ -13,20 +14,24 @@ const hoverQuery = "@media (hover: hover)";
 
 function topLevelInits(program: ESTree.Program) {
   const inits: Inits = new Map();
+
   for (const statement of program.body) {
     const declaration =
       statement.type === "ExportNamedDeclaration"
         ? statement.declaration
         : statement;
+
     if (declaration?.type !== "VariableDeclaration") {
       continue;
     }
+
     for (const declarator of declaration.declarations) {
       if (declarator.id.type === "Identifier" && declarator.init) {
         inits.set(declarator.id.name, declarator.init);
       }
     }
   }
+
   return inits;
 }
 
@@ -38,6 +43,7 @@ function knownText(
   if (node.type === "Literal") {
     return String(node.value ?? "");
   }
+
   if (node.type === "TemplateLiteral") {
     return node.quasis
       .map(
@@ -49,11 +55,14 @@ function knownText(
       )
       .join("");
   }
+
   if (node.type === "Identifier" && !seen.has(node.name)) {
     const init = inits.get(node.name);
     seen.add(node.name);
+
     return init ? knownText(init, inits, seen) : "";
   }
+
   return "";
 }
 
@@ -62,11 +71,13 @@ function keyText(property: Keyed, inits: Inits) {
   if (property.computed || property.key.type === "Literal") {
     return knownText(property.key, inits);
   }
+
   return "";
 }
 
 function isHoverQuery(property: Keyed, inits: Inits) {
   const { key } = property;
+
   if (
     key.type === "MemberExpression" &&
     key.object.type === "Identifier" &&
@@ -76,6 +87,7 @@ function isHoverQuery(property: Keyed, inits: Inits) {
   ) {
     return true;
   }
+
   return keyText(property, inits) === hoverQuery;
 }
 
@@ -85,6 +97,7 @@ function insideHoverQuery(node: ESTree.Node, inits: Inits) {
       return true;
     }
   }
+
   return false;
 }
 
@@ -99,6 +112,7 @@ export const hoverMedia = defineRule({
   create: (context) => {
     let inits: Inits = new Map();
     let usesStylex = false;
+
     return {
       Program(node) {
         inits = topLevelInits(node);
@@ -117,6 +131,7 @@ export const hoverMedia = defineRule({
         ) {
           return;
         }
+
         context.report({ messageId: "hover", node: node.key });
       },
     };

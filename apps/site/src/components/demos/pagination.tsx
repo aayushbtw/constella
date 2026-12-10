@@ -91,6 +91,7 @@ function PaginationSimpleDemo() {
 function PaginationIconOnlyDemo() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState("25");
+
   return (
     <DemoRow>
       <div {...stylex.props(styles.bar)}>

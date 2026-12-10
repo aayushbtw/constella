@@ -42,4 +42,5 @@ function Link({ render, sx, ...props }: LinkProps) {
 }
 
 export { Link };
+
 export type { LinkProps };

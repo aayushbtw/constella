@@ -218,6 +218,7 @@ type CitationSourceProps = Omit<
 function CitationSource({ source, sx, ...props }: CitationSourceProps) {
   const current =
     props["aria-current"] === true || props["aria-current"] === "true";
+
   return (
     <ButtonPrimitive
       aria-label={[source.name, source.title, source.date]
@@ -281,6 +282,7 @@ function Citations({
   sx?: Sx;
 }) {
   const controller = useMemo(() => createHoverCardController<Sources>(), []);
+
   return (
     <CitationsContext value={controller}>
       {children}
@@ -320,10 +322,13 @@ type CitationProps = Omit<
 /** A Badge linking to the first source, counting the rest; it opens the `Citations` card. */
 function Citation({ sources, sx, ...props }: CitationProps) {
   const controller = use(CitationsContext);
+
   if (controller === null) {
     throw new Error("Citation must be inside Citations.");
   }
+
   const [first] = sources;
+
   return (
     <Badge
       render={
@@ -386,4 +391,5 @@ export {
   Citations,
   CitationSource,
 };
+
 export type { Source };

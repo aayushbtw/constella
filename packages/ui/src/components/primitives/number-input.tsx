@@ -171,6 +171,7 @@ function NumberInputGroup({
 
 function NumberInputControl({ sx, ...props }: NumberInputControlProps) {
   const input = inputGroupInputStyles();
+
   return (
     <span data-slot="input-group-input" {...stylex.props(input.slot)}>
       <NumberInputControlPrimitive
@@ -231,8 +232,11 @@ export {
   NumberInputScrubAreaCursor,
   numberInputSizes,
 };
+
 export { createNumberInputController } from "@ui-sdk/react/number-input";
+
 export type { NumberInputController } from "@ui-sdk/react/number-input";
+
 export type {
   NumberInputControlProps,
   NumberInputDecrementProps,

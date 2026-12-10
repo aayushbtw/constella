@@ -61,6 +61,7 @@ const inMonths = ":is([data-slot='calendar-months'] > *)";
 
 const solid =
   ":is([data-range-start], [data-range-end], [data-selected]:not([data-range-middle]))";
+
 const band = ":is([data-range-middle])";
 const startOnly = ":is([data-range-start]):not([data-range-end])";
 const endOnly = ":is([data-range-end]):not([data-range-start])";
@@ -220,6 +221,7 @@ function CalendarMonths({
   ...props
 }: Styled<ComponentProps<"div">> & { months?: number }) {
   const offsets = Array.from({ length: months }, (_, offset) => offset);
+
   return (
     <div
       data-slot="calendar-months"
@@ -337,6 +339,7 @@ function CalendarCaption({
   ...props
 }: Styled<ComponentProps<"caption">>) {
   const label = use(GridLabel);
+
   return (
     <caption
       aria-hidden={children === undefined || undefined}
@@ -357,6 +360,7 @@ function CalendarSelect({
   ...props
 }: SelectProps & { primitive: typeof CalendarMonthSelectPrimitive }) {
   const face = selectTriggerStyles({ size: "sm" });
+
   return (
     <Part
       {...withStyles(props, stylex.props(styles.nativeOverlay))}
@@ -453,11 +457,13 @@ function CalendarDay({
 }
 
 export { createCalendarController } from "@ui-sdk/react/calendar";
+
 export type {
   CalendarController,
   CalendarValue,
   DateMatchers,
 } from "@ui-sdk/react/calendar";
+
 export {
   Calendar,
   CalendarCaption,

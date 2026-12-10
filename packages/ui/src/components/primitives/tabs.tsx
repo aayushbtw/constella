@@ -33,6 +33,7 @@ const tabsListVariants = ["default", "line"] as const;
 const tabsListSizes = ["sm", "default", "lg"] as const;
 
 type TabsListVariant = (typeof tabsListVariants)[number];
+
 type TabsListSize = (typeof tabsListSizes)[number];
 
 type Styled<T> = Omit<T, "className" | "style"> & {
@@ -227,9 +228,11 @@ const TabsOrientationContext = createContext<TabsOrientation>("horizontal");
 // Not scrollIntoView: it scrolls the page as well as the list.
 const reveal = (list: HTMLElement, tab: HTMLElement) => {
   const style = getComputedStyle(list);
+
   const [left, right] = [style.scrollPaddingLeft, style.scrollPaddingRight].map(
     (padding) => Number.parseFloat(padding)
   );
+
   list.scrollLeft = Math.min(
     Math.max(
       list.scrollLeft,
@@ -268,6 +271,7 @@ function TabsList({
 
   useLayoutEffect(() => {
     const element = list.current;
+
     const picks = new MutationObserver((records) => {
       for (const { target } of records) {
         if (
@@ -282,7 +286,9 @@ function TabsList({
         }
       }
     });
+
     let unrelay: (() => void) | undefined;
+
     if (element !== null && orientation === "horizontal") {
       picks.observe(element, {
         attributeFilter: ["aria-selected"],
@@ -290,6 +296,7 @@ function TabsList({
       });
       unrelay = relayWheel(element);
     }
+
     return () => {
       picks.disconnect();
       unrelay?.();
@@ -321,6 +328,7 @@ function TabsList({
 
 function TabsTrigger({ sx, ...props }: Styled<ComponentProps<typeof TabsTab>>) {
   const { size, variant } = use(TabsListContext);
+
   return (
     <TabsTab
       {...withStyles(
@@ -363,4 +371,5 @@ export {
   tabsListVariants,
   TabsTrigger,
 };
+
 export type { TabsListProps, TabsListSize, TabsListVariant };

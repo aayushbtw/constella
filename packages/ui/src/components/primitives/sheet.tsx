@@ -41,12 +41,14 @@ type SheetContentProps = Omit<
 
 const sideways = ":is([data-side='left'], [data-side='right'])";
 const vertical = ":is([data-side='top'], [data-side='bottom'])";
+
 const onSide = {
   bottom: ":is([data-side='bottom'])",
   left: ":is([data-side='left'])",
   right: ":is([data-side='right'])",
   top: ":is([data-side='top'])",
 } as const;
+
 const withClose = ":is(:has(> [data-slot='dialog-close-button']) > *)";
 
 const styles = stylex.create({
@@ -243,4 +245,5 @@ export {
   SheetTitle,
   SheetTrigger,
 };
+
 export type { SheetContentProps };

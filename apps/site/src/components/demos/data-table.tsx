@@ -271,6 +271,7 @@ const getRowId = (row: Payment) => row.id;
 
 function DataTableDemo() {
   const table = useTable({ columns, data: payments, features, getRowId });
+
   return (
     <DemoRow sx={styles.stage}>
       <DataTable
@@ -311,6 +312,7 @@ const names = [
   "cy",
   "jo",
 ];
+
 const statuses = ["success", "processing", "failed", "pending"] as const;
 
 const ledger: Payment[] = Array.from({ length: 36 }, (_, index) => ({
@@ -432,10 +434,12 @@ function DataTableFilterDemo() {
   const [status, setStatus] = useState("all");
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const globalFilter = useDeferredValue(search);
+
   const columnFilters = useMemo(
     () => (status === "all" ? [] : [{ id: "status", value: status }]),
     [status]
   );
+
   const table = useTable({
     columns: fullColumns,
     data: ledger,
@@ -445,7 +449,9 @@ function DataTableFilterDemo() {
     onRowSelectionChange: setRowSelection,
     state: { columnFilters, globalFilter, rowSelection },
   });
+
   const selected = Object.keys(rowSelection).length;
+
   return (
     <DemoRow sx={styles.stage}>
       <div {...stylex.props(styles.page)}>
@@ -546,23 +552,27 @@ async function fetchPayments(search: string) {
     wait.resolve(true);
   }, 800);
   await wait.promise;
+
   return ledger.filter((payment) => payment.email.includes(search));
 }
 
 function PaymentsQuery() {
   const client = useQueryClient();
   const [search, setSearch] = useState("");
+
   const query = useQuery({
     placeholderData: keepPreviousData,
     queryFn: async () => await fetchPayments(search),
     queryKey: ["payments", search],
   });
+
   const table = useTable({
     columns: queryColumns,
     data: query.data ?? noPayments,
     features: queryFeatures,
     getRowId,
   });
+
   return (
     <div {...stylex.props(styles.page)}>
       <div {...stylex.props(styles.toolbar)}>
@@ -643,15 +653,19 @@ async function fetchPage(pagination: PaginationState, sorting: SortingState) {
   }, 500);
   await wait.promise;
   const sort = sorting.at(0);
+
   const by =
     sort?.id === "amount" || sort?.id === "email"
       ? compare[sort.id]
       : undefined;
+
   const sorted =
     by === undefined
       ? ledger
       : ledger.toSorted((a, b) => (sort?.desc === true ? by(b, a) : by(a, b)));
+
   const start = pagination.pageIndex * pagination.pageSize;
+
   return {
     rows: sorted.slice(start, start + pagination.pageSize),
     total: ledger.length,
@@ -663,12 +677,15 @@ function PaymentPages() {
     pageIndex: 0,
     pageSize: 10,
   });
+
   const [sorting, setSorting] = useState<SortingState>([]);
+
   const query = useQuery({
     placeholderData: keepPreviousData,
     queryFn: async () => await fetchPage(pagination, sorting),
     queryKey: ["payment-pages", pagination, sorting],
   });
+
   const table = useTable({
     columns: pagedColumns,
     data: query.data?.rows ?? noPayments,
@@ -685,6 +702,7 @@ function PaymentPages() {
     rowCount: query.data?.total ?? 0,
     state: { pagination, sorting },
   });
+
   return (
     <div {...stylex.props(styles.page)}>
       <DataTable
@@ -728,6 +746,7 @@ const OpenPayment = createContext<(id: string) => void>(() => {
 
 function PaymentLink({ payment }: { payment: Payment }) {
   const open = use(OpenPayment);
+
   return (
     <Button
       aria-label={`Open ${payment.email}`}
@@ -776,13 +795,16 @@ const clickColumns = column.columns([
 function DataTableRowClickDemo() {
   const main = useRef<HTMLDivElement>(null);
   const [openId, setOpenId] = useState<string | undefined>();
+
   const table = useTable({
     columns: clickColumns,
     data: ledger,
     features,
     getRowId,
   });
+
   const payment = ledger.find(({ id }) => id === openId);
+
   return (
     <DemoRow sx={styles.stage}>
       <div {...stylex.props(styles.frame)}>
@@ -843,6 +865,7 @@ function DataTableActionBarDemo() {
   const [rows, setRows] = useState(payments);
   const table = useTable({ columns, data: rows, features, getRowId });
   const selected = table.getSelectedRowIds().length;
+
   return (
     <DemoRow sx={styles.stage}>
       <div {...stylex.props(styles.frame, styles.contained)}>

@@ -70,20 +70,25 @@ const Live = createContext(false);
 
 const step = "[data-slot='trace-step']";
 const triggerOpen = ":is([data-slot='collapsible-trigger'][data-open] *)";
+
 // Only the trigger's: the run's panel carries the flag too and holds every step's chevron.
 const instant =
   ":is([data-slot='collapsible-trigger'][data-collapsible-instant] *)";
+
 const rtl = ":is([dir='rtl'] *)";
 const inAction = ":is(a > *, button > *)";
 const hovered = ":is(a:hover > *, button:hover > *)";
+
 const pressed =
   ":is(a:active > *, button:active > *, :where([aria-haspopup], [data-slot='hover-card-trigger'])[data-open] > *)";
+
 const triggerHovered = ":is([data-slot='collapsible-trigger']:hover *)";
 const triggerFocused = ":is([data-slot='collapsible-trigger']:focus-visible *)";
 
 // The rail stops at each marker's box, measured from its center, half a row down; the box's room
 // around its 14px icon is the gap.
 const hole = `calc(${sizes.controlXs} / 2)`;
+
 const rail = {
   backgroundColor: colors.border,
   content: "''",
@@ -389,14 +394,17 @@ function useArrival<T extends HTMLElement>(carried = false) {
   const [arrived, setArrived] = useState(() => carried || !live);
   useEffect(() => {
     const animations = ref.current?.getAnimations() ?? [];
+
     const settle = async () => {
       await Promise.allSettled(
         animations.map(async (entrance) => await entrance.finished)
       );
       setArrived(true);
     };
+
     void settle();
   }, []);
+
   return [!arrived, ref] as const;
 }
 
@@ -407,6 +415,7 @@ function spoken(node: Node): string {
       ? ""
       : Array.from(node.childNodes, spoken).join("");
   }
+
   return node.textContent ?? "";
 }
 
@@ -419,16 +428,22 @@ function useAnnounceStateChange(
     if (previous.current === state) {
       return;
     }
+
     previous.current = state;
+
     if (state !== undefined && state !== "error") {
       return;
     }
+
     const line =
       stepRef.current?.querySelector("[data-slot='trace-line']") ?? null;
+
     if (line === null) {
       return;
     }
+
     const label = spoken(line).replaceAll(/\s+/gu, " ").trim();
+
     if (state === "error") {
       announce(label, { priority: "assertive" });
     } else {
@@ -463,6 +478,7 @@ function Trace({ sx, ...props }: Styled<ComponentProps<"div">>) {
     setLive(true);
     prepareAnnouncements(document);
   }, []);
+
   return (
     <Live value={live}>
       <div
@@ -492,10 +508,12 @@ function TraceStep({
   const [growing, stepRef] = useArrival<HTMLDivElement>();
   const [arriving, innerRef] = useArrival<HTMLDivElement>();
   useAnnounceStateChange(stepRef, state);
+
   const context = useMemo(
     () => ({ arriving: growing || arriving, state }),
     [arriving, growing, state]
   );
+
   return (
     <Step value={context}>
       <div
@@ -529,6 +547,7 @@ function TraceStep({
 /** A step's row. Wrap it in a trigger or a link to make it do something. */
 function TraceLine({ sx, ...props }: Styled<ComponentProps<"span">>) {
   const { state } = use(Step);
+
   return (
     <span
       data-slot="trace-line"
@@ -565,6 +584,7 @@ function TraceStepTrigger({ children, sx, ...props }: TraceTriggerProps) {
 function TraceMarker({ children, sx }: { children: ReactNode; sx?: Sx }) {
   const { state } = use(Step);
   const inStepTrigger = use(InTrigger) === "step";
+
   return (
     <span
       aria-hidden
@@ -605,6 +625,7 @@ function TraceIcon({ sx, ...props }: Styled<ComponentProps<"span">>) {
 /** What the step does, as a verb: "Reading", "Read". It shimmers while the step runs. */
 function TraceTitle({ children, sx }: { children: ReactNode; sx?: Sx }) {
   const { state } = use(Step);
+
   return (
     <span data-slot="trace-title" {...stylex.props(styles.title, sx)}>
       <Shimmer sx={state === "running" ? undefined : styles.still}>
@@ -632,6 +653,7 @@ function TraceSubject({ sx, ...props }: Styled<ComponentProps<"span">>) {
 function TraceDescription({ sx, ...props }: Styled<ComponentProps<"span">>) {
   const { state } = use(Step);
   const inRun = use(InTrigger) === "run";
+
   return (
     <>
       {" "}
@@ -713,18 +735,23 @@ let measurer: CanvasRenderingContext2D | null = null;
 // Torph sets each letter in its own box, so pairs don't kern, and never breaks a line itself.
 const linesOf = (text: string, width: number, style: CSSStyleDeclaration) => {
   measurer ??= document.createElement("canvas").getContext("2d");
+
   if (measurer === null) {
     return [text];
   }
+
   measurer.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
   measurer.fontKerning = "none";
   measurer.letterSpacing = style.letterSpacing;
   const lines: string[] = [];
+
   // A break in the text is a line of its own, so each paragraph wraps apart.
   for (const paragraph of text.split("\n")) {
     let line = "";
+
     for (const word of paragraph.split(" ")) {
       const next = line === "" ? word : `${line} ${word}`;
+
       if (line !== "" && measurer.measureText(next).width > width) {
         lines.push(line);
         line = word;
@@ -732,8 +759,10 @@ const linesOf = (text: string, width: number, style: CSSStyleDeclaration) => {
         line = next;
       }
     }
+
     lines.push(line);
   }
+
   return lines;
 };
 
@@ -743,39 +772,49 @@ const linesOf = (text: string, width: number, style: CSSStyleDeclaration) => {
  */
 function TraceReasoning({ children, sx }: { children: string; sx?: Sx }) {
   const ref = useRef<HTMLDivElement>(null);
+
   const [box, setBox] = useState<{
     style: CSSStyleDeclaration;
     width: number;
   }>();
+
   useEffect(() => {
     const measure = (element: Element, width: number) => {
       setBox({ style: getComputedStyle(element), width });
     };
+
     const observer = new ResizeObserver(([entry]) => {
       if (entry !== undefined) {
         measure(entry.target, entry.contentRect.width);
       }
     });
+
     if (ref.current !== null) {
       observer.observe(ref.current);
     }
+
     // A web font landing changes the widths but not the box, so measure once more.
     const remeasure = async () => {
       await document.fonts.ready;
+
       if (ref.current !== null) {
         measure(ref.current, ref.current.getBoundingClientRect().width);
       }
     };
+
     void remeasure();
+
     return () => {
       observer.disconnect();
     };
   }, []);
+
   const lines = useMemo(
     () =>
       box === undefined ? [children] : linesOf(children, box.width, box.style),
     [box, children]
   );
+
   return (
     <div
       data-slot="trace-reasoning"
@@ -817,6 +856,7 @@ function TraceSubstep({
   const parent = use(Step);
   const [arriving, ref] = useArrival<HTMLDivElement>(parent.arriving);
   const context = useMemo(() => ({ arriving, state }), [arriving, state]);
+
   return (
     <Step value={context}>
       <div
@@ -851,4 +891,5 @@ export {
   TraceSubsteps,
   TraceTitle,
 };
+
 export type { TraceState };

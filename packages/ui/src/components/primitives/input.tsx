@@ -31,4 +31,5 @@ function Input({ size = "default", sx, ...props }: InputProps) {
 }
 
 export { Input, inputSizes };
+
 export type { InputProps, InputSize };

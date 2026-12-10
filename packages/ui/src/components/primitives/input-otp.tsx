@@ -40,12 +40,16 @@ type InputOTPProps = Styled<ComponentProps<typeof OTPInput>> & {
 };
 
 type InputOTPGroupProps = Styled<ComponentProps<typeof OTPInputGroup>>;
+
 type InputOTPSlotProps = Styled<ComponentProps<typeof OTPInputSlot>>;
+
 type InputOTPSeparatorProps = Styled<ComponentProps<typeof OTPInputSeparator>>;
 
 const disabled = ":is([data-disabled])";
+
 const invalid =
   ":is([data-slot='otp-input']:has(> input:is([aria-invalid='true'], [data-invalid])) *)";
+
 const sm = ":is([data-slot='otp-input'][data-size='sm'] *)";
 const lg = ":is([data-slot='otp-input'][data-size='lg'] *)";
 const fakeCaret = ":is([data-fake-caret])";
@@ -55,9 +59,11 @@ const square = {
   [sm]: sizes.controlSm,
   [lg]: sizes.controlLg,
 };
+
 const edgeColor = { default: colors.border, [invalid]: colors.dangerBorder };
 const startRadius = { default: 0, ":first-child": radii.md };
 const endRadius = { default: 0, ":last-child": radii.md };
+
 const sharedEdge = {
   default: null,
   ":not(:first-child)": `calc(-1 * ${strokes.border})`,
@@ -178,6 +184,7 @@ export {
   inputOTPSizes,
   InputOTPSlot,
 };
+
 export type {
   InputOTPGroupProps,
   InputOTPProps,

@@ -76,14 +76,19 @@ type Styled<T> = Omit<T, "className" | "style"> & {
 // `sm` attachments match them at the default radius.
 const inset =
   `max(${space.xxs}, calc(${radii.xl} - ${sizes.controlSm} / 2))` as const;
+
 // A bar button's leading icon (6px padding past a 1px border) lines up with the composer's text (10px in).
 const barInset = `calc(${space.xxs} - ${strokes.border})` as const;
+
 const invalid =
   ":has(> :is([data-slot='textarea'], [data-slot='input-group-control']):is([aria-invalid='true'], [data-invalid]))";
+
 const wellCorner = `calc(${radii.xl} + ${space.xxs})`;
+
 // styles.ts's `popupOpen`; keep in step.
 const popupOpen =
   ":where([aria-haspopup], [data-slot='hover-card-trigger'], [data-slot='combobox-trigger'], [data-slot='navigation-menu-trigger'])[data-open]";
+
 // The well frames the prompt, so its own ring would double the edge.
 const inWell = ":is([data-slot='prompt-input-well'] *)";
 
@@ -222,9 +227,11 @@ function PromptInput({
   const [field] = useState(createInputController);
   const [prompts, setPrompts] = useState<readonly string[]>([]);
   const canSend = useRef(true);
+
   const allowSend = useCallback((sendable: boolean) => {
     canSend.current = sendable;
   }, []);
+
   const context = useMemo(
     () => ({
       allowSend,
@@ -238,6 +245,7 @@ function PromptInput({
     }),
     [allowSend, field, prompts]
   );
+
   return (
     <form
       data-slot="prompt-input"
@@ -245,15 +253,19 @@ function PromptInput({
       onSubmit={(event) => {
         if (!canSend.current) {
           event.preventDefault();
+
           return;
         }
+
         const prompt = field.getValue();
+
         if (prompt.trim() !== "") {
           context.recall.reset();
           setPrompts((sent) =>
             prompt === sent.at(-1) ? sent : [...sent, prompt]
           );
         }
+
         onSubmit?.(event);
       }}
     >
@@ -276,6 +288,7 @@ function PromptInputTextarea({
   ...props
 }: PromptInputTextareaProps) {
   const context = use(PromptInputContext);
+
   return (
     <InputGroupTextarea
       controller={context?.field}
@@ -418,19 +431,24 @@ function PromptInputSubmit({
 }) {
   const shown: SubmitIcon = state === "streaming" ? "stop" : "send";
   const allowSend = use(PromptInputContext)?.allowSend;
+
   const sendable =
     shown === "send" && state !== "submitted" && disabled !== true;
+
   useEffect(() => {
     allowSend?.(sendable);
+
     return () => allowSend?.(true);
   }, [allowSend, sendable]);
   const [held, setHeld] = useState(shown);
   const [from, setFrom] = useState<SubmitIcon>();
   const [swapsInstantly, setSwapsInstantly] = useState(false);
+
   if (shown !== held) {
     setHeld(shown);
     setFrom(swapsInstantly ? undefined : held);
   }
+
   const trackFocus = {
     onBlur: (event: FocusEvent<HTMLButtonElement>) => {
       onBlur?.(event);
@@ -441,22 +459,27 @@ function PromptInputSubmit({
       setSwapsInstantly(event.currentTarget.matches(":focus-visible"));
     },
   };
+
   const focusFollows = useRef(false);
+
   // A ref's cleanup runs before React removes the element, while it can still hold focus.
   const followFocus = useCallback((element: HTMLButtonElement | null) => {
     if (element !== null && focusFollows.current) {
       focusFollows.current = false;
       element.focus();
+
       if (document.activeElement !== element) {
         element.form
           ?.querySelector<HTMLElement>("[data-prompt-input-textarea]")
           ?.focus();
       }
     }
+
     return () => {
       focusFollows.current = document.activeElement === element;
     };
   }, []);
+
   return shown === "stop" ? (
     <InputGroupButton
       aria-label={stopLabel}
@@ -502,6 +525,7 @@ function PromptInputCommand<T = string>({
 }: PromptInputCommandProps<T>) {
   const [anchor, setAnchor] = useState<HTMLDivElement | null>(null);
   const anchorContext = useMemo(() => ({ anchor, setAnchor }), [anchor]);
+
   return (
     <AnchorContext value={anchorContext}>
       <TriggerMenu<T> {...props}>
@@ -612,4 +636,5 @@ export {
   PromptInputTools,
   PromptInputWell,
 };
+
 export type { PromptInputCommandProps, PromptInputState };

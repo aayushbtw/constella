@@ -7,6 +7,7 @@ function upload(fails: boolean) {
   const done = new Promise((resolve, reject) => {
     setTimeout(fails ? reject : resolve, 1500);
   });
+
   toast.promise(done, {
     error: { description: "The connection dropped.", title: "Upload failed" },
     loading: { title: "Uploading…" },

@@ -172,6 +172,7 @@ function DropdownMenuCheckboxesDemo() {
   const [statusBar, setStatusBar] = useState(true);
   const [activityBar, setActivityBar] = useState(false);
   const [panel, setPanel] = useState(false);
+
   return (
     <DemoRow>
       <DropdownMenu>
@@ -210,6 +211,7 @@ function DropdownMenuCheckboxesDemo() {
 
 function DropdownMenuRadioGroupDemo() {
   const [position, setPosition] = useState("bottom");
+
   return (
     <DemoRow>
       <DropdownMenu>
@@ -308,6 +310,7 @@ const docs: Doc[] = [
 function DropdownMenuControllerDemo() {
   // oxlint-disable-next-line react/hook-use-state -- created once and never set, as ui-sdk's controller docs do
   const [rowMenu] = useState(() => createDropdownMenuController<Doc>());
+
   return (
     <DemoRow>
       <ItemGroup render={<ul />} sx={styles.list}>

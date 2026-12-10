@@ -15,6 +15,7 @@ export const noFocusStyle = defineRule({
   create: (context) => ({
     Property(node) {
       const name = keyName(node);
+
       if (name?.startsWith("outline") === true && styleKeys(node).length > 0) {
         context.report({ data: { name }, messageId: "focus", node: node.key });
       }

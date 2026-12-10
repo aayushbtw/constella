@@ -76,6 +76,7 @@ function ToggleGroup<Value extends string = string>({
   ...props
 }: ToggleGroupProps<Value>) {
   const context = useMemo(() => ({ size, variant }), [size, variant]);
+
   return (
     <ToggleGroupContext value={context}>
       <ToggleGroupPrimitive<Value>
@@ -93,8 +94,10 @@ function ToggleGroup<Value extends string = string>({
 
 function ToggleGroupItem(props: ToggleGroupItemProps) {
   const { size, variant } = use(ToggleGroupContext);
+
   return <Toggle {...props} size={size} variant={variant} />;
 }
 
 export { ToggleGroup, ToggleGroupItem, toggleGroupSpacings };
+
 export type { ToggleGroupProps, ToggleGroupSpacing };

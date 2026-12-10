@@ -5,7 +5,7 @@ import {
   beforeEach,
   describe,
   expect,
-  test,
+  it,
   vi,
 } from "vite-plus/test";
 
@@ -33,94 +33,96 @@ function display(element: HTMLElement) {
   return getComputedStyle(element).display;
 }
 
-test("an Item rendered through a trigger keeps the Item's look on the button", () => {
-  render(
-    <SidePanel controller={panel}>
-      <Item render={<SidePanelTrigger controller={panel} payload="x" />}>
-        Row
-      </Item>
-    </SidePanel>
-  );
+describe("render-styles.css", () => {
+  it("an Item rendered through a trigger keeps the Item's look on the button", () => {
+    render(
+      <SidePanel controller={panel}>
+        <Item render={<SidePanelTrigger controller={panel} payload="x" />}>
+          Row
+        </Item>
+      </SidePanel>
+    );
 
-  expect(display(screen.getByRole("button", { name: "Row" }))).toBe("flex");
-});
+    expect(display(screen.getByRole("button", { name: "Row" }))).toBe("flex");
+  });
 
-test("sx on the part that draws wins over that part's own styles", () => {
-  render(
-    <SidePanel controller={panel}>
-      <Item
-        render={<SidePanelTrigger controller={panel} payload="x" />}
-        sx={s.grid}
+  it("sx on the part that draws wins over that part's own styles", () => {
+    render(
+      <SidePanel controller={panel}>
+        <Item
+          render={<SidePanelTrigger controller={panel} payload="x" />}
+          sx={s.grid}
+        >
+          Row
+        </Item>
+      </SidePanel>
+    );
+
+    expect(display(screen.getByRole("button", { name: "Row" }))).toBe("grid");
+  });
+
+  it("a Badge rendered as a DOM link keeps the Badge's look", () => {
+    render(
+      <Badge
+        // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- the badge renders its children into the link
+        render={<a href="#top" />}
       >
-        Row
-      </Item>
-    </SidePanel>
-  );
+        New
+      </Badge>
+    );
 
-  expect(display(screen.getByRole("button", { name: "Row" }))).toBe("grid");
-});
-
-test("a Badge rendered as a DOM link keeps the Badge's look", () => {
-  render(
-    <Badge
-      // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- the badge renders its children into the link
-      render={<a href="#top" />}
-    >
-      New
-    </Badge>
-  );
-
-  expect(display(screen.getByRole("link", { name: "New" }))).toBe(
-    "inline-flex"
-  );
-});
-
-describe("two parts styling one element throw", () => {
-  beforeEach(() => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(display(screen.getByRole("link", { name: "New" }))).toBe(
+      "inline-flex"
+    );
   });
 
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
+  describe("two parts styling one element throw", () => {
+    beforeEach(() => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+    });
 
-  test("an Item over a trigger with its own sx", () => {
-    expect(() =>
-      render(
-        <SidePanel controller={panel}>
-          <Item
-            render={
-              <SidePanelTrigger controller={panel} payload="x" sx={s.grid} />
-            }
-          >
-            Row
-          </Item>
-        </SidePanel>
-      )
-    ).toThrow();
-  });
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
 
-  test("a trigger with sx over a Button", () => {
-    expect(() =>
-      render(
-        <Popover>
-          <PopoverTrigger render={<Button />} sx={s.grid}>
-            Open
-          </PopoverTrigger>
-        </Popover>
-      )
-    ).toThrow();
-  });
+    it("an Item over a trigger with its own sx", () => {
+      expect(() =>
+        render(
+          <SidePanel controller={panel}>
+            <Item
+              render={
+                <SidePanelTrigger controller={panel} payload="x" sx={s.grid} />
+              }
+            >
+              Row
+            </Item>
+          </SidePanel>
+        )
+      ).toThrow("Two parts style one element");
+    });
 
-  test("a Badge over a Hover Card trigger with its own sx", () => {
-    expect(() =>
-      render(
-        <HoverCard>
-          <Badge render={<HoverCardTrigger href="#top" sx={s.grid} />}>
-            @acme
-          </Badge>
-        </HoverCard>
-      )
-    ).toThrow();
+    it("a trigger with sx over a Button", () => {
+      expect(() =>
+        render(
+          <Popover>
+            <PopoverTrigger render={<Button />} sx={s.grid}>
+              Open
+            </PopoverTrigger>
+          </Popover>
+        )
+      ).toThrow("Two parts style one element");
+    });
+
+    it("a Badge over a Hover Card trigger with its own sx", () => {
+      expect(() =>
+        render(
+          <HoverCard>
+            <Badge render={<HoverCardTrigger href="#top" sx={s.grid} />}>
+              @acme
+            </Badge>
+          </HoverCard>
+        )
+      ).toThrow("Two parts style one element");
+    });
   });
 });

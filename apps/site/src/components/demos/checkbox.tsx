@@ -156,6 +156,7 @@ function CheckboxIndeterminateDemo() {
 function CheckboxGroupDemo() {
   const legend = useId();
   const description = useId();
+
   return (
     <DemoRow sx={styles.narrow}>
       <FieldSet>

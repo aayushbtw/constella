@@ -80,11 +80,13 @@ function optionsFor(data: Dataset): Option[] {
     one: options.demo.slice(0, 1),
     worst: options.worst,
   }[data];
+
   return labels.map((label) => ({ label, value: label }));
 }
 
 function SelectBreak({ data, open }: { data: Dataset; open: boolean }) {
   const items = optionsFor(data);
+
   return (
     <div {...stylex.props(styles.row)}>
       <Select
@@ -184,6 +186,7 @@ function groupsFor(data: Dataset): Group[] {
       },
     ],
   }[data];
+
   return entries.length === 0
     ? []
     : [
@@ -232,6 +235,7 @@ function CommandBreak({ data }: { data: Dataset }) {
 
 function DropdownMenuBreak({ data, open }: { data: Dataset; open: boolean }) {
   const groups = groupsFor(data);
+
   return (
     <DropdownMenu defaultOpen={open}>
       <DropdownMenuTrigger render={<Button variant="outline" />}>
@@ -274,10 +278,13 @@ const toasts = {
 
 function showToasts(data: Dataset) {
   toast.dismiss();
+
   if (data === "empty") {
     return;
   }
+
   const rows = data === "worst" ? toasts.worst : toasts.demo;
+
   for (const row of rows) {
     toast.warning({
       action: { label: data === "worst" ? text.french : "Undo" },
@@ -292,6 +299,7 @@ function ToastBreak({ data }: { data: Dataset }) {
   useEffect(() => {
     showToasts(data);
   }, [data]);
+
   return (
     <Button
       onClick={() => {

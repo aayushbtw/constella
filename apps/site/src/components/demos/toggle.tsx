@@ -37,6 +37,7 @@ function Glyph({
 }
 
 const textSizes = ["sm", "default", "lg"] satisfies ToggleSize[];
+
 const iconSizes = [
   "icon-xs",
   "icon-sm",

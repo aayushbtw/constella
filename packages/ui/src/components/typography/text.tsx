@@ -14,6 +14,7 @@ const textSizes = ["sm", "base", "lg"] as const;
 const textTruncates = [1, 2, 3] as const;
 
 type TextSize = (typeof textSizes)[number];
+
 type TextTruncate = (typeof textTruncates)[number];
 
 type TextProps = Omit<PartProps<"p">, "className" | "style"> & {
@@ -112,4 +113,5 @@ function Text({
 }
 
 export { Text, textSizes, textTruncates };
+
 export type { TextProps, TextSize, TextTruncate };

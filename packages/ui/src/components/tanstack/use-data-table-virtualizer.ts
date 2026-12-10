@@ -16,9 +16,11 @@ const serverRect = { height: 900, width: 1280 };
 const trackMargin = (measure: () => void, targets: readonly Element[]) => {
   measure();
   const observer = new ResizeObserver(measure);
+
   for (const target of targets) {
     observer.observe(target);
   }
+
   return () => {
     observer.disconnect();
   };
@@ -55,6 +57,7 @@ function useDataTableVirtualizer({
     if (scrollRef !== undefined) {
       return keepMargin;
     }
+
     return trackMargin(() => {
       const top = body.current?.getBoundingClientRect().top ?? 0;
       setScrollMargin(top + window.scrollY);
@@ -64,9 +67,11 @@ function useDataTableVirtualizer({
   // Passive, as a parent's ref attaches only after its children's layout effects run.
   useEffect(() => {
     const scroller = scrollRef?.current;
+
     if (scroller === undefined || scroller === null) {
       return keepMargin;
     }
+
     return trackMargin(() => {
       const top = body.current?.getBoundingClientRect().top ?? 0;
       setScrollMargin(
@@ -87,27 +92,32 @@ function useDataTableVirtualizer({
     // New each render, as the virtualizer recomputes its rows only when this changes.
     rangeExtractor: (range: Range) => {
       const indexes = defaultRangeExtractor(range);
+
       return keep === undefined || indexes.includes(keep)
         ? indexes
         : [...indexes, keep].toSorted((a, b) => a - b);
     },
     scrollMargin,
   };
+
   // oxlint-disable-next-line react/incompatible-library -- the virtualizer re-renders on scroll by design
   const onWindow = useWindowVirtualizer({
     ...options,
     enabled: scrollRef === undefined,
     initialRect: serverRect,
   });
+
   // oxlint-disable-next-line react/incompatible-library -- the virtualizer re-renders on scroll by design
   const inElement = useVirtualizer({
     ...options,
     enabled: scrollRef !== undefined,
     getScrollElement: () => scrollRef?.current ?? null,
   });
+
   const virtualizer = scrollRef === undefined ? onWindow : inElement;
   const items = virtualizer.getVirtualItems();
   const last = items.at(-1);
+
   return {
     items,
     padAfter:

@@ -21,16 +21,19 @@ function shellTokens(code: string) {
 
 function codeLines(code: string, lang: string) {
   const lines: HighlightToken[][] = [[]];
+
   for (const token of highlighter.tokenize(code.trimEnd(), { lang }).tokens) {
     for (const [index, value] of token.value.split("\n").entries()) {
       if (index > 0) {
         lines.push([]);
       }
+
       if (value !== "") {
         lines.at(-1)?.push({ className: token.className, value });
       }
     }
   }
+
   return lines;
 }
 

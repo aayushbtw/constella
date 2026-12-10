@@ -23,9 +23,11 @@ type Styled<T> = Omit<T, "className" | "style"> & {
 };
 
 type ResizablePanelGroupProps = Styled<ComponentProps<typeof Resizable>>;
+
 type ResizablePanelProps = Styled<
   ComponentProps<typeof ResizablePanelPrimitive>
 >;
+
 type ResizableHandleProps = Styled<
   Omit<ComponentProps<typeof ResizableHandlePrimitive>, "children">
 > & {
@@ -115,6 +117,7 @@ function ResizableGrip({ sx, ...props }: Styled<ComponentProps<"div">>) {
 }
 
 export { ResizableGrip, ResizableHandle, ResizablePanel, ResizablePanelGroup };
+
 export type {
   ResizableHandleProps,
   ResizablePanelGroupProps,

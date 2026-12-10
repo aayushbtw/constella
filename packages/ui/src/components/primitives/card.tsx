@@ -20,6 +20,7 @@ const cardSizes = ["sm", "default", "flush"] as const;
 const cardVariants = ["default", "well", "filled"] as const;
 
 type CardSize = (typeof cardSizes)[number];
+
 type CardVariant = (typeof cardVariants)[number];
 
 type Styled<T> = Omit<T, "className" | "style"> & {
@@ -33,6 +34,7 @@ type CardProps = Styled<ComponentProps<"div">> & {
 
 const inWell = ":is([data-slot='card'][data-variant='well'] > *)";
 const hasFooter = ":has(> [data-slot='card-footer'])";
+
 // In a well, a header's text lines up with the text of the card under it.
 const wellInset = `calc(${space.md} + ${strokes.border})`;
 const corner = { default: radii.lg, [inWell]: radii.md };
@@ -248,4 +250,5 @@ export {
   CardTitle,
   cardVariants,
 };
+
 export type { CardProps, CardSize, CardVariant };

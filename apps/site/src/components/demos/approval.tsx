@@ -112,6 +112,7 @@ function ApprovalDemo() {
           setAnswer("sent");
         }, sendFor)
       : undefined;
+
     return () => {
       clearTimeout(timer);
     };

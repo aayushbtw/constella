@@ -71,6 +71,7 @@ function Approval(
   props: Omit<ComponentProps<typeof Card>, "size" | "variant">
 ) {
   const titleId = useId();
+
   return (
     <TitleId value={titleId}>
       <Card
@@ -89,6 +90,7 @@ const ApprovalHeader = CardHeader;
 /** What the tool will do ("Send mail"), after its media. */
 function ApprovalTitle({ sx, ...props }: ComponentProps<typeof CardTitle>) {
   const titleId = use(TitleId);
+
   return <CardTitle {...props} id={titleId} sx={[styles.title, sx]} />;
 }
 

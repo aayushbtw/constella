@@ -16,22 +16,27 @@ export function keyName(property: Pick<ESTree.ObjectProperty, "key">) {
   if (property.key.type === "Identifier") {
     return property.key.name;
   }
+
   if (property.key.type === "Literal") {
     return property.key.raw?.slice(1, -1) ?? null;
   }
+
   return null;
 }
 
 // The style keys from `node` up to its `stylex.create`, innermost first; empty outside one.
 export function styleKeys(node: ESTree.Node) {
   const keys: string[] = [];
+
   for (let current = node.parent; current; current = current.parent) {
     if (isStylexCreate(current)) {
       return keys;
     }
+
     if (current.type === "Property") {
       keys.push(keyName(current) ?? "");
     }
   }
+
   return [];
 }

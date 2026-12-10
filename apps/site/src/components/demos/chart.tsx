@@ -238,6 +238,7 @@ const pieDefinition = (rows: typeof browsers) =>
 function useLegend(config: ChartConfig) {
   const [shown, setShown] = useState<string[]>(() => Object.keys(config));
   const [animate, setAnimate] = useState(false);
+
   const legend = (
     <ChartLegendContent
       aria-label="Series"
@@ -251,6 +252,7 @@ function useLegend(config: ChartConfig) {
       value={shown}
     />
   );
+
   return { animate, legend, shown };
 }
 
@@ -272,12 +274,16 @@ function useEasedRows<T extends { visitors: number }>(
       ),
     [keyOf, rows, seriesOf, shown]
   );
+
   const values = useChartTween(target, animate);
+
   return useMemo(
     () =>
-      rows
-        .map((row) => ({ ...row, visitors: values[keyOf(row)] ?? 0 }))
-        .filter((row) => row.visitors > 0),
+      rows.flatMap((row) => {
+        const eased = values[keyOf(row)] ?? 0;
+
+        return eased > 0 ? [{ ...row, visitors: eased }] : [];
+      }),
     [keyOf, rows, values]
   );
 }
@@ -301,6 +307,7 @@ const axisDomain = (from: number, to: number) => {
     .domain([from, to])
     .nice(visitorsY.axis.ticks.count)
     .domain();
+
   return [min, max] as const;
 };
 
@@ -317,9 +324,9 @@ const stackTop = (shown: readonly string[]) =>
 
 const barTop = (shown: readonly string[]) =>
   axisMax(
-    visitors
-      .filter((row) => shown.includes(row.device))
-      .map((row) => row.visitors)
+    visitors.flatMap((row) =>
+      shown.includes(row.device) ? [row.visitors] : []
+    )
   );
 
 function ChartCard({
@@ -352,11 +359,14 @@ function ChartCard({
 function ChartDemo() {
   const { animate, legend, shown } = useLegend(deviceConfig);
   const rows = useEasedRows(visitors, deviceOf, visitKey, shown, animate);
+
   const target = useMemo(
     () => ({ ...deviceWeights(shown), max: barTop(shown) }),
     [shown]
   );
+
   const eased = useChartTween(target, animate);
+
   // On the final axis, scaled by the eased one, so bars move from where they were. A closing
   // slot's bars go first, so they paint under the bars that widen over them.
   const definition = useMemo(
@@ -373,6 +383,7 @@ function ChartDemo() {
       ),
     [eased, rows, target]
   );
+
   return (
     <ChartCard description="January to June" legend={legend} title="Visitors">
       <Chart
@@ -389,14 +400,19 @@ function ChartDemo() {
 
 function ChartLineDemo() {
   const { animate, legend, shown } = useLegend(deviceConfig);
+
   const target = useMemo(() => {
-    const values = visitors
-      .filter((row) => shown.includes(row.device))
-      .map((row) => row.visitors);
+    const values = visitors.flatMap((row) =>
+      shown.includes(row.device) ? [row.visitors] : []
+    );
+
     const [min, max] = axisDomain(Math.min(...values), Math.max(...values));
+
     return { ...deviceWeights(shown), max, min };
   }, [shown]);
+
   const eased = useChartTween(target, animate);
+
   // Lines keep their values, mapped from the eased axis onto the final one, so they move from
   // where they were. A series leaving or arriving fades.
   const definition = useMemo(
@@ -414,6 +430,7 @@ function ChartLineDemo() {
       ),
     [eased, target]
   );
+
   return (
     <ChartCard description="January to June" legend={legend} title="Visitors">
       <Chart
@@ -458,6 +475,7 @@ function ChartAreaDemo() {
   const rows = useEasedRows(visitors, deviceOf, visitKey, shown, animate);
   const target = useMemo(() => ({ max: stackTop(shown) }), [shown]);
   const { max } = useChartTween(target, animate);
+
   // On the final axis, scaled by the eased one, so the stack moves from where it was.
   const definition = useMemo(
     () =>
@@ -470,6 +488,7 @@ function ChartAreaDemo() {
       ),
     [max, rows, target]
   );
+
   return (
     <ChartCard
       description="January to June, stacked"
@@ -492,6 +511,7 @@ function ChartPieDemo() {
   const { animate, legend, shown } = useLegend(browserConfig);
   const rows = useEasedRows(browsers, browserOf, browserOf, shown, animate);
   const definition = useMemo(() => pieDefinition(rows), [rows]);
+
   return (
     <ChartCard
       description="January to June"

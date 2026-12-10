@@ -15,6 +15,7 @@ import { Stage } from "~/components/demos/frame";
 const headingSizes: HeadingSize[] = [1, 2, 3, 4, 5, 6];
 const textSizes: TextSize[] = ["lg", "base", "sm"];
 const captionSizes: CaptionSize[] = ["lg", "base", "sm", "xs"];
+
 const textColors: TextColor[] = [
   "primary",
   "secondary",
@@ -24,6 +25,7 @@ const textColors: TextColor[] = [
   "warning",
   "info",
 ];
+
 const prices = ["$1,111.11", "$8,048.90", "$406.17"];
 
 const styles = stylex.create({

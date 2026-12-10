@@ -26,6 +26,7 @@ export const noShorthand = defineRule({
   create: (context) => ({
     Property(node) {
       const name = keyName(node);
+
       if (
         name !== null &&
         !node.computed &&

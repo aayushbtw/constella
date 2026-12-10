@@ -56,4 +56,5 @@ function Shimmer({ render, sx, ...props }: ShimmerProps) {
 }
 
 export { Shimmer };
+
 export type { ShimmerProps };

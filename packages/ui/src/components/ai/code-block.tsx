@@ -25,6 +25,7 @@ import {
 
 const codeBlockColors = ["danger"] as const;
 const codeBlockSizes = ["sm", "default"] as const;
+
 const codeBlockLineVariants = [
   "default",
   "added",
@@ -33,7 +34,9 @@ const codeBlockLineVariants = [
 ] as const;
 
 type CodeBlockColor = (typeof codeBlockColors)[number];
+
 type CodeBlockSize = (typeof codeBlockSizes)[number];
+
 type CodeBlockLineVariant = (typeof codeBlockLineVariants)[number];
 
 type Styled<T> = Omit<T, "className" | "style"> & {
@@ -43,23 +46,30 @@ type Styled<T> = Omit<T, "className" | "style"> & {
 const danger = ":is([data-slot='code-block'][data-color='danger'] *)";
 const numbered = ":is([data-numbered] *)";
 const numberedSelf = ":is([data-numbered])";
+
 const marks =
   "pre:not([data-numbered]):has([data-variant='added'], [data-variant='removed'])";
+
 const marked = `:is(${marks} *)`;
 const markedSelf = `:is(${marks})`;
 const wrapped = ":is([data-wrap] *)";
 const onBlock = ":is([data-slot='code-block'] > *)";
+
 const besideFloating =
   ":is([data-slot='code-block']:has(> [data-slot='code-block-actions']) pre)";
+
 const underHeader =
   ":is([data-slot='code-block']:has(> [data-slot='code-block-header']) > *)";
+
 const overFooter =
   ":is([data-slot='code-block']:has(> [data-slot='code-block-footer']) > *)";
 
 const pad = codeBlockVars.padInline;
+
 // The header icon's column: line numbers and diff marks sit in it, so code starts under the title.
 const gutter = `calc(${pad} + ${sizes.icon} + ${space.xs})`;
 const clearActions = `calc(${space.xs} + ${sizes.controlSm} + ${space.xs})`;
+
 const floating =
   ":is([data-slot='code-block']:has(> [data-slot='code-block-actions']) > *)";
 
@@ -389,6 +399,7 @@ function CodeBlockLine({
     children === "" ||
     children === false ||
     (Array.isArray(children) && children.length === 0);
+
   return (
     <span
       data-slot="code-block-line"
@@ -424,4 +435,5 @@ export {
   CodeBlockTitle,
   codeBlockColors,
 };
+
 export type { CodeBlockLineVariant, CodeBlockSize, CodeBlockColor };

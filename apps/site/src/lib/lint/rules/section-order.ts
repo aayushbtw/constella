@@ -20,9 +20,11 @@ export const sectionOrder = definePageRule({
 
     for (const heading of sections) {
       let group = 0;
+
       const [owner] = components
         .filter((name) => startsWith(heading, name))
         .toSorted((a, b) => b.length - a.length);
+
       if (owner !== title && !parts.some((part) => startsWith(heading, part))) {
         if (states.has(heading)) {
           group = 1;
@@ -36,6 +38,7 @@ export const sectionOrder = definePageRule({
           `"${heading}": ${groups[group]} go before ${groups[last]}.`
         );
       }
+
       last = Math.max(last, group);
     }
 

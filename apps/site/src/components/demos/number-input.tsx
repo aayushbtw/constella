@@ -71,6 +71,7 @@ function Stepper({
   size?: NumberInputSize;
 }) {
   const suffix = name === undefined ? "" : ` ${name}`;
+
   return (
     <NumberInput {...props}>
       <NumberInputGroup size={size}>

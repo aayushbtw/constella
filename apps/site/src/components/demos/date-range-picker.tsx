@@ -32,6 +32,7 @@ function DateRangePickerDemo() {
     addDays(today, -6),
     today,
   ]);
+
   return (
     <DemoRow>
       <DateRangePicker
@@ -52,6 +53,7 @@ function DateRangePickerDemo() {
 
 function DateRangePickerPresetsDemo() {
   const [value, setValue] = useState<DateRange | null>(presets[0].range);
+
   return (
     <DemoRow>
       <DateRangePicker

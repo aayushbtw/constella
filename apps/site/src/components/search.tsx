@@ -35,8 +35,10 @@ import { layout, media as siteMedia } from "~/lib/tokens.stylex";
 // styles.ts's `interactive`; keep in step.
 const popupOpen =
   ":where([aria-haspopup], [data-slot='hover-card-trigger'], [data-slot='combobox-trigger'])[data-open]";
+
 const hoverIdle = ":hover:not(:disabled, [data-disabled], [data-pending])";
 const activeIdle = ":active:not(:disabled, [data-disabled], [data-pending])";
+
 const interactive = <const R, const A>(rest: R, active: A) => ({
   default: rest,
   [popupOpen]: active,
@@ -115,20 +117,25 @@ function Search() {
   const [search] = useState(() => createDialogController());
   const navigate = useNavigate();
   const { blocks, components, docs } = useLoaderData({ from: "__root__" });
+
   const groups: Group[] = [
     ...docsGroups({ components, docs }),
     ...blocksGroups(blocks),
-  ]
-    .map(({ items, label, to }) => ({
-      items: items.map(({ slug, title }) => ({
-        label: title,
-        params: { slug },
-        to,
-        value: `${to}:${slug}`,
-      })),
-      label,
-    }))
-    .filter(({ items }) => items.length > 0);
+  ].flatMap(({ items, label, to }) =>
+    items.length > 0
+      ? [
+          {
+            items: items.map(({ slug, title }) => ({
+              label: title,
+              params: { slug },
+              to,
+              value: `${to}:${slug}`,
+            })),
+            label,
+          },
+        ]
+      : []
+  );
 
   useShortcut(
     "/",
@@ -183,8 +190,10 @@ function Search() {
                         if (leftToBrowser(event)) {
                           return;
                         }
+
                         const linkNavigates = event.type === "click";
                         search.close();
+
                         if (!linkNavigates) {
                           void navigate({ params: entry.params, to: entry.to });
                         }

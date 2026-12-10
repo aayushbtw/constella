@@ -9,6 +9,7 @@ import type { Sx } from "@/lib/constella/styles";
 import { stateStyles, withStyles } from "@/lib/constella/styles";
 
 const toggleVariants = ["default", "outline"] as const;
+
 const toggleSizes = [
   "sm",
   "default",
@@ -20,6 +21,7 @@ const toggleSizes = [
 ] as const;
 
 type ToggleVariant = (typeof toggleVariants)[number];
+
 type ToggleSize = (typeof toggleSizes)[number];
 
 type ToggleProps = Omit<
@@ -66,4 +68,5 @@ function Toggle({
 }
 
 export { Toggle, toggleSizes, toggleStyles, toggleVariants };
+
 export type { ToggleProps, ToggleSize, ToggleVariant };

@@ -14,6 +14,7 @@ type Styled<T> = Omit<T, "className" | "style"> & {
 };
 
 const fromUser = ":is([data-slot='message'][data-from='user'] > *)";
+
 const emptyReply =
   ":is([data-slot='message']:has(> [data-slot='message-content']:empty) > *)";
 
@@ -95,4 +96,5 @@ function MessageActions({ sx, ...props }: Styled<ComponentProps<"div">>) {
 }
 
 export { Message, MessageActions, MessageContent, messageRoles };
+
 export type { MessageRole };

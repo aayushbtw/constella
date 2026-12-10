@@ -203,6 +203,7 @@ function SliderStepsDemo() {
           <div aria-hidden {...stylex.props(styles.scale)}>
             {months.map((month) => {
               const major = month % 2 === 0;
+
               return (
                 <span
                   key={month}

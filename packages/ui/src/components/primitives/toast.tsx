@@ -63,11 +63,13 @@ const offsetY = `calc(var(--toast-offset) * -1 - var(--toast-index) * ${gap} + $
 const textIn = stylex.keyframes({
   from: { filter: `blur(${motion.crossfadeTextBlur})`, opacity: 0 },
 });
+
 const textOut = stylex.keyframes({
   to: { filter: `blur(${motion.crossfadeTextBlur})`, opacity: 0 },
 });
 
 const statuses = ["error", "info", "success", "warning"] as const;
+
 const toastTypes = [
   "default",
   ...statuses,
@@ -582,5 +584,7 @@ export {
   ToastTitle,
   toastTypes,
 };
+
 export { createToaster, toast } from "@ui-sdk/react/toast";
+
 export type { ToastType };

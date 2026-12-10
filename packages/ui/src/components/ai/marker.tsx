@@ -119,4 +119,5 @@ function MarkerContent({ sx, ...props }: Styled<ComponentProps<"span">>) {
 }
 
 export { Marker, MarkerContent, MarkerIcon, markerVariants };
+
 export type { MarkerProps, MarkerVariant };

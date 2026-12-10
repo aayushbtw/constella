@@ -36,10 +36,12 @@ const marked = ":is([data-state='selected'], [aria-current='true'])";
 const open = "[aria-current='true']";
 const checked = "[data-state='selected']";
 const idle = ":not([data-state='selected'], [aria-current='true'])";
+
 // As in the sidebar: an inset shadow, not a second fill, so hover stacks on a marked row's fill and still fades.
 const lit = `inset 0 0 0 100vmax ${colors.fillSubtle}`;
 const unlit = "inset 0 0 0 100vmax transparent";
 const lastRow = ":is(tbody > :last-child > *, tfoot > :last-child > *)";
+
 // A cell holding a checkbox hugs it, so the column stays as narrow as the box.
 const checkbox = ":has([data-slot='checkbox'])";
 
@@ -203,6 +205,7 @@ function TableFooter({ sx, ...props }: Styled<ComponentProps<"tfoot">>) {
 
 function TableRow({ sx, ...props }: Styled<ComponentProps<"tr">>) {
   const interactive = use(TableInteractiveContext);
+
   return (
     <tr
       data-slot="table-row"
@@ -216,6 +219,7 @@ function TableRow({ sx, ...props }: Styled<ComponentProps<"tr">>) {
 
 function TableHead({ sx, ...props }: Styled<ComponentProps<"th">>) {
   const size = use(TableSizeContext);
+
   return (
     <th
       data-slot="table-head"
@@ -234,6 +238,7 @@ function TableHead({ sx, ...props }: Styled<ComponentProps<"th">>) {
 
 function TableCell({ sx, ...props }: Styled<ComponentProps<"td">>) {
   const size = use(TableSizeContext);
+
   return (
     <td
       data-slot="table-cell"
@@ -273,4 +278,5 @@ export {
   TableRow,
   tableSizes,
 };
+
 export type { TableProps, TableSize };

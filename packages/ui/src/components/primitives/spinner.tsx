@@ -90,4 +90,5 @@ function Spinner({ sx, ...props }: SpinnerProps) {
 }
 
 export { Spinner };
+
 export type { SpinnerProps };

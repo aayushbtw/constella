@@ -126,6 +126,7 @@ function Mention({
   id: keyof typeof profiles;
 }) {
   const profile = profiles[id];
+
   return (
     <HoverCardTrigger
       controller={controller}
@@ -141,6 +142,7 @@ function Mention({
 function HoverCardTriggersDemo() {
   // oxlint-disable-next-line react/hook-use-state -- created once and never set, as ui-sdk's controller docs do
   const [mentions] = useState(() => createHoverCardController<Profile>());
+
   return (
     <DemoRow>
       <Text color="primary" size="lg" sx={styles.sentence}>

@@ -286,6 +286,7 @@ function switchesMenu(
   if (details.reason === "submenu-switch" && details.event) {
     switchEvents.add(details.event);
   }
+
   return (
     skipsMotion(open, details) ||
     details.reason === "trigger-hover" ||
@@ -293,6 +294,7 @@ function switchesMenu(
     (details.event !== undefined && switchEvents.has(details.event))
   );
 }
+
 const Size = createContext<DropdownMenuSize>("default");
 
 function useSizeStyles() {
@@ -332,6 +334,7 @@ function Popup<Payload>({
   // A submenu takes its parent's size unless it sets its own.
   const size = ownSize ?? use(Size);
   const Part = nested ? MenuSubContent : MenuContent;
+
   return (
     <Size value={size}>
       <Part<Payload>
@@ -398,6 +401,7 @@ function DropdownMenuItem({
   ...props
 }: Styled<ComponentProps<typeof MenuItem>> & Inset) {
   const size = useSizeStyles();
+
   return (
     <MenuItem
       data-inset={isInset || undefined}
@@ -432,6 +436,7 @@ function DropdownMenuSubTrigger({
   ...props
 }: Styled<WithChildren<ComponentProps<typeof MenuSubTrigger>>> & Inset) {
   const size = useSizeStyles();
+
   return (
     <MenuSubTrigger
       data-inset={isInset || undefined}
@@ -457,6 +462,7 @@ function DropdownMenuSubContent({
 
 function Indicator() {
   const size = useSizeStyles();
+
   return (
     <MenuItemIndicator
       keepMounted
@@ -474,6 +480,7 @@ function DropdownMenuCheckboxItem({
   ...props
 }: Styled<WithChildren<ComponentProps<typeof MenuCheckboxItem>>> & Inset) {
   const size = useSizeStyles();
+
   return (
     <MenuCheckboxItem
       data-inset={isInset || undefined}
@@ -508,6 +515,7 @@ function DropdownMenuRadioItem({
   ...props
 }: Styled<WithChildren<ComponentProps<typeof MenuRadioItem>>> & Inset) {
   const size = useSizeStyles();
+
   return (
     <MenuRadioItem
       data-inset={isInset || undefined}
@@ -558,8 +566,11 @@ export {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 };
+
 export { createMenuController as createDropdownMenuController } from "@ui-sdk/react/menu";
+
 export type { MenuController as DropdownMenuController } from "@ui-sdk/react/menu";
+
 export type {
   DropdownMenuContentProps,
   DropdownMenuSize,

@@ -43,25 +43,31 @@ type DrawerContentProps = Omit<
 };
 
 const vertical = ":is([data-side='top'], [data-side='bottom'])";
+
 const onSide = {
   bottom: ":is([data-side='bottom'])",
   left: ":is([data-side='left'])",
   right: ":is([data-side='right'])",
   top: ":is([data-side='top'])",
 } as const;
+
 const inSideways = ":is([data-side='left'] > *, [data-side='right'] > *)";
+
 const inSide = {
   left: ":is([data-side='left'] > *)",
   right: ":is([data-side='right'] > *)",
   top: ":is([data-side='top'] > *)",
 } as const;
+
 const atBottomEdge = {
   left: inSide.left,
   right: inSide.right,
   top: ":is([data-side='top']:not(:has(> [data-slot='drawer-handle'])) > *)",
 } as const;
+
 const snapped = ":is([data-snap-point]):not([data-snap-point='content'])";
 const dragging = ":is([data-dragging])";
+
 const afterHandle =
   ":is([data-side='bottom'] > [data-slot='drawer-handle'] + *)";
 
@@ -172,10 +178,12 @@ function Drawer({ physics, side = "bottom", ...props }: DrawerProps) {
   // ui-sdk marks no backdrop of a drawer that leaves the page usable, so it isn't rendered.
   const backdrop = (props.modal ?? true) === true;
   const handleMoves = (props.snapPoints?.length ?? 0) > 1;
+
   const context = useMemo(
     () => ({ backdrop, handleMoves }),
     [backdrop, handleMoves]
   );
+
   return (
     <DrawerContext value={context}>
       <DrawerPrimitive
@@ -244,6 +252,7 @@ function DrawerHandle({
       />
     );
   }
+
   return (
     <DrawerHandlePrimitive
       aria-label={label}
@@ -323,4 +332,5 @@ export {
   DrawerTitle,
   DrawerTrigger,
 };
+
 export type { DrawerContentProps };

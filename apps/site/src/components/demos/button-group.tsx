@@ -143,6 +143,7 @@ function ButtonGroupDemo() {
 
 function MoreMenu() {
   const [label, setLabel] = useState("personal");
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -404,6 +405,7 @@ function ButtonGroupInputDemo() {
 
 function ButtonGroupInputGroupDemo() {
   const [voice, setVoice] = useState(false);
+
   return (
     <DemoRow sx={styles.narrow}>
       <ButtonGroup sx={[styles.narrow, styles.fill]}>
@@ -451,6 +453,7 @@ const currencies = [
 
 function ButtonGroupSelectDemo() {
   const [currency, setCurrency] = useState("$");
+
   return (
     <DemoRow>
       <ButtonGroup>

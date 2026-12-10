@@ -77,6 +77,7 @@ function MarkdownStreamingDemo() {
           setShown((value) => Math.min(value + chunk, answer.length));
         }, chunkEvery)
       : undefined;
+
     return () => {
       clearInterval(timer);
     };

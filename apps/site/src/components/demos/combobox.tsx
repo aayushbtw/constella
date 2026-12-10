@@ -68,6 +68,7 @@ function FruitList() {
 
 function FruitChips({ label, size }: { label: string; size?: ComboboxSize }) {
   const [value, setValue] = useState(["Apple", "Banana"]);
+
   return (
     <Combobox multiple onValueChange={setValue} value={value}>
       <ComboboxChips aria-label={label} size={size} sx={styles.field}>
@@ -116,11 +117,14 @@ function ComboboxCreatableDemo() {
 
   function add(text: string) {
     const typed = text.trim();
+
     if (typed === "") {
       return;
     }
+
     const tag =
       known.find((name) => name.toLowerCase() === typed.toLowerCase()) ?? typed;
+
     setKnown((current) =>
       current.includes(tag) ? current : [...current, tag]
     );
@@ -150,6 +154,7 @@ function ComboboxCreatableDemo() {
               if (event.key !== "," || event.nativeEvent.isComposing) {
                 return;
               }
+
               event.preventDefault();
               add(query);
             }}

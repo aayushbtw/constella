@@ -32,9 +32,11 @@ const sweep = stylex.keyframes({
   from: { transform: "translateX(-100%)" },
   to: { transform: "translateX(300%)" },
 });
+
 const breathe = stylex.keyframes({
   "50%": { opacity: opacities.pulse },
 });
+
 const unknown = ":is([data-indeterminate])";
 
 const styles = stylex.create({

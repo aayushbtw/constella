@@ -88,6 +88,7 @@ const releases = {
 function ItemBreak({ data }: { data: Dataset }) {
   const people = peopleFor(data).slice(0, data === "huge" ? undefined : 8);
   const notes = data === "worst" ? releases.worst : releases.demo;
+
   return (
     <div {...stylex.props(styles.column)}>
       <ItemGroup>
@@ -141,6 +142,7 @@ function AvatarBreak({ data }: { data: Dataset }) {
   const people = peopleFor(data);
   const shown = people.slice(0, 3);
   const rest = people.length - shown.length;
+
   return (
     <div {...stylex.props(styles.row)}>
       {people.slice(0, 8).map((person) => (

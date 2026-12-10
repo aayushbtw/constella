@@ -31,19 +31,24 @@ const gatedSections = new Set(["AI", "TanStack"]);
 
 async function gatedSlugs() {
   const files = await readdir(componentsDir);
+
   const gated = await Promise.all(
     files
       .filter((file) => file.endsWith(".md"))
       .map(async (file) => {
         const text = await readFile(path.join(componentsDir, file), "utf-8");
+
         const section = /^section:\s*(?<section>.+?)\s*$/mu.exec(text)?.groups
           ?.section;
+
         const draft = /^draft:\s*true\s*$/mu.test(text);
+
         return !draft && section !== undefined && gatedSections.has(section)
           ? [path.basename(file, ".md")]
           : [];
       })
   );
+
   return gated.flat().toSorted();
 }
 
@@ -57,12 +62,16 @@ async function serve(
       assetsDir,
       decodeURIComponent(new URL(req.url ?? "/", "http://localhost").pathname)
     );
+
     const file =
       path.extname(target) === "" ? path.join(target, "index.html") : target;
+
     const type = contentTypes.get(path.extname(file));
+
     if (type === undefined || !file.startsWith(`${assetsDir}${path.sep}`)) {
       throw new Error("not served");
     }
+
     const body = await readFile(file);
     res.writeHead(200, { "content-type": type }).end(body);
   } catch {
@@ -74,9 +83,11 @@ async function serveSite(assetsDir: string) {
   const server = createServer((req, res) => {
     void serve(assetsDir, req, res);
   });
+
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   const { port } = z.object({ port: z.number() }).parse(server.address());
+
   return {
     origin: `http://127.0.0.1:${port}`,
     close: () => {
@@ -107,7 +118,9 @@ async function settle(page: Page, state = unsettled): Promise<void> {
   ) {
     return;
   }
+
   await page.waitForTimeout(pollMs);
+
   const key = await page.evaluate(() =>
     JSON.stringify(
       (globalThis.agentBridge?.agent.snapshot() ?? []).map((entry) => [
@@ -118,6 +131,7 @@ async function settle(page: Page, state = unsettled): Promise<void> {
       ])
     )
   );
+
   await settle(page, {
     key,
     reads: state.reads + 1,
@@ -131,6 +145,7 @@ class NoBridgeError extends Error {
 
 async function openBridgePage(page: Page, url: string) {
   await page.goto(url, { waitUntil: "load" });
+
   try {
     await page.waitForFunction(
       () => globalThis.agentBridge !== undefined,
@@ -142,6 +157,7 @@ async function openBridgePage(page: Page, url: string) {
       ? new NoBridgeError(`No agent bridge on ${url}`, { cause: error })
       : error;
   }
+
   await settle(page);
 }
 

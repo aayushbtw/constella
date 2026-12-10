@@ -85,6 +85,7 @@ function rangeOf({
 }) {
   const first = pageIndex * pageSize + 1;
   const last = Math.min(first + pageSize - 1, count);
+
   return `${first}–${last} of ${count}`;
 }
 
@@ -116,9 +117,11 @@ function DataTablePagination({
 }) {
   const { pageIndex, pageSize } = table.state.pagination;
   const count = table.getRowCount();
+
   if (count === 0) {
     return null;
   }
+
   return (
     <div
       data-slot="data-table-pagination"
@@ -139,6 +142,7 @@ function DataTablePagination({
               if (value === null) {
                 return;
               }
+
               table.setPageSize(value);
               announce(
                 rangeOf({

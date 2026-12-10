@@ -42,15 +42,19 @@ const indexAfter = (key: string, index: number, last: number) => {
     case "ArrowDown": {
       return Math.min(index + 1, last);
     }
+
     case "ArrowUp": {
       return Math.max(index - 1, 0);
     }
+
     case "End": {
       return last;
     }
+
     case "Home": {
       return 0;
     }
+
     default: {
       return null;
     }
@@ -75,6 +79,7 @@ const dataTable = definePrimitive({
   api: (context) => {
     const canSelect = (id: string) =>
       context.options().selectable?.(id) ?? false;
+
     const roving = createRovingFocus<DataTableState, DataTableRowProps>(
       context,
       {
@@ -83,25 +88,30 @@ const dataTable = definePrimitive({
         move: (event, { from }) => {
           const { ids } = context.options();
           const to = indexAfter(event.key, from.props.index, ids.length - 1);
+
           return to === null ? undefined : (ids[to] ?? from.key);
         },
         slot: "row",
       }
     );
+
     const recovery = createFocusRecovery<DataTableRowProps>({
       fallback: ({ props }) => {
         const { ids } = context.options();
         const id = ids[Math.min(props.index, ids.length - 1)];
+
         return (
           (id === undefined ? undefined : context.element("row", id)) ??
           context.element("root")
         );
       },
     });
+
     const canMultiSelect = (id: string) => context.options().multiple(id);
     const change = createChange(context);
     // TanStack's ranges skip a row it won't select alongside others.
     const rangeSelectable = (id: string) => canSelect(id) && canMultiSelect(id);
+
     const list = createSelection(context, {
       key: "selected",
       multiple: () => true,
@@ -109,11 +119,13 @@ const dataTable = definePrimitive({
       selectable: rangeSelectable,
       set: (value, details) => change("selected", value, details),
     });
+
     // Matches TanStack's `enableMultiRowSelection`, where such a row replaces the selection and a range from or to it toggles it alone.
     const selection = {
       anchor: list.anchor,
       extend(id: string, why: Parameters<typeof list.extend>[1]) {
         const start = list.anchor() ?? why.from ?? null;
+
         if (canMultiSelect(id) && (start === null || canMultiSelect(start))) {
           list.extend(id, why);
         } else {
@@ -124,11 +136,14 @@ const dataTable = definePrimitive({
       toggle(id: string, why: Parameters<typeof list.toggle>[1]) {
         if (canMultiSelect(id)) {
           list.toggle(id, why);
+
           return;
         }
+
         if (!canSelect(id)) {
           return;
         }
+
         const { selected } = context.store.get();
         change(
           "selected",
@@ -138,23 +153,30 @@ const dataTable = definePrimitive({
       },
       unselectRange(id: string, why: Parameters<typeof list.extend>[1]) {
         const start = list.anchor() ?? why.from ?? null;
+
         if (start === null || !canMultiSelect(id) || !canMultiSelect(start)) {
           selection.toggle(id, why);
+
           return;
         }
+
         const { ids } = context.options();
         const ends = [ids.indexOf(start), ids.indexOf(id)];
+
         const range = new Set(
           ids
             .slice(Math.min(...ends), Math.max(...ends) + 1)
             .filter(rangeSelectable)
         );
+
         const next = context.store
           .get()
           .selected.filter((key) => !range.has(key));
+
         change("selected", next, why);
       },
     };
+
     return {
       canSelect,
       interactive: () =>
@@ -168,6 +190,7 @@ const dataTable = definePrimitive({
       rowClick(event: MouseEvent, el: HTMLElement, id: string) {
         const { onRowOpen } = context.options();
         const { target } = event;
+
         if (
           onRowOpen === undefined ||
           !(target instanceof Element) ||
@@ -177,27 +200,33 @@ const dataTable = definePrimitive({
         ) {
           return;
         }
+
         if (
           (event.metaKey || event.ctrlKey || event.shiftKey) &&
           canSelect(id)
         ) {
           // Shift-click also extends the page's text selection.
           getSelection()?.removeAllRanges();
+
           if (event.shiftKey) {
             selection.extend(id, { event, from: null, reason: "item-press" });
           } else {
             selection.toggle(id, { event, reason: "item-press" });
           }
+
           return;
         }
+
         if (getSelection()?.isCollapsed === false) {
           return;
         }
+
         onRowOpen(id);
       },
       // Runs before the press moves focus, so a Shift-click ranges from a row Tab reached, which never set the anchor.
       rowPointerdown(event: PointerEvent) {
         const { focused } = context.store.get();
+
         if (
           !event.shiftKey ||
           focused === null ||
@@ -209,27 +238,36 @@ const dataTable = definePrimitive({
         ) {
           return;
         }
+
         selection.setAnchor(focused);
       },
       rowKeydown(event: KeyboardEvent, el: HTMLElement, id: string) {
         if (event.target !== el) {
           return;
         }
+
         const { onRowOpen } = context.options();
+
         if ((event.key === "x" || event.key === " ") && canSelect(id)) {
           event.preventDefault();
           selection.toggle(id, { event, reason: "item-press" });
+
           return;
         }
+
         if (event.key === "Enter" && onRowOpen !== undefined) {
           event.preventDefault();
           onRowOpen(id);
+
           return;
         }
+
         const moved = roving.keydown(event, el);
+
         if (moved === undefined) {
           return;
         }
+
         if (!moved.shift) {
           selection.setAnchor(moved.key);
         } else if (moved.key !== moved.from) {
@@ -255,6 +293,7 @@ const dataTable = definePrimitive({
     row: slot<DataTableRowProps>({
       attrs: (state, part) => {
         const selected = state.selected.includes(part.key);
+
         return {
           "aria-selected": part.api.canSelect(part.key)
             ? String(selected)
@@ -268,6 +307,7 @@ const dataTable = definePrimitive({
       bind: (el, part) => {
         const unbindFocus = part.api.roving.bind(el, part);
         const unbindRecovery = part.api.recovery.bind(el, part);
+
         return () => {
           unbindFocus();
           unbindRecovery();

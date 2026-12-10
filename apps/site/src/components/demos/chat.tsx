@@ -143,6 +143,7 @@ const replies = [
   "Themes are one file of tokens: color, type, space and motion. Swap the file and every component follows, with no props to thread through.",
   "Under the hood, ui-sdk handles focus, keyboard and ARIA, and StyleX compiles the styles to atomic CSS at build time.",
 ];
+
 const [reply] = replies;
 
 const threadId = "chat-demo";
@@ -167,11 +168,13 @@ const connection = stream((messages, _data, signal) => {
   const answered = messages.filter(
     (message) => message.role === "assistant"
   ).length;
+
   adapter.setResponses([{ text: replies[answered % replies.length] }]);
   const abortController = new AbortController();
   signal?.addEventListener("abort", () => {
     abortController.abort();
   });
+
   return chat({ abortController, adapter, messages, threadId });
 });
 
@@ -221,6 +224,7 @@ function Composer({
   status: PromptInputState;
 }) {
   const [text, setText] = useState("");
+
   return (
     <PromptInput
       onSubmit={(event) => {
@@ -319,7 +323,9 @@ function PromptInputHeaderDemo() {
     "q3-report.xlsx",
     "brand-guidelines.pdf",
   ]);
+
   const [text, setText] = useState("");
+
   return (
     <DemoRow sx={styles.stage}>
       <div {...stylex.props(styles.column)}>
@@ -438,6 +444,7 @@ const commandTriggers: PromptInputCommandProps["triggers"] = [
 
 function PromptInputCommandDemo() {
   const [text, setText] = useState("");
+
   return (
     <DemoRow sx={styles.stage}>
       <div {...stylex.props(styles.column)}>

@@ -34,7 +34,9 @@ const buttonVariants = [
   "ghost",
   "link",
 ] as const;
+
 const buttonColors = ["danger"] as const;
+
 const buttonSizes = [
   "xs",
   "sm",
@@ -45,11 +47,15 @@ const buttonSizes = [
   "icon",
   "icon-lg",
 ] as const;
+
 const buttonCorners = ["rounded", "pill"] as const;
 
 type ButtonVariant = (typeof buttonVariants)[number];
+
 type ButtonColor = (typeof buttonColors)[number];
+
 type ButtonSize = (typeof buttonSizes)[number];
+
 type ButtonCorners = (typeof buttonCorners)[number];
 
 interface ButtonStyleOptions {
@@ -67,12 +73,15 @@ type ButtonProps = Omit<
 
 // `:disabled` covers `buttonStyles` on elements that aren't Buttons; ui-sdk marks a disabled link or `focusableWhenDisabled` with `data-disabled` only.
 const disabled = ":is(:disabled, [data-disabled])";
+
 // A caller marks its own work with `aria-busy`.
 const busy = "[aria-busy='true']";
+
 // Working and can't be pressed: a lighter fade than disabled.
 const loading = `:is(${busy}${disabled}, [data-pending])`;
 const hoverIdle = `:hover:not(${disabled}, [data-pending])`;
 const activeIdle = `:active:not(${disabled}, [data-pending])`;
+
 // A trigger opens something on press, so it doesn't give.
 const press = `:active:not([aria-haspopup], [data-slot='combobox-trigger'], [data-slot='navigation-menu-trigger'], ${disabled}, [data-pending])`;
 
@@ -369,6 +378,7 @@ export {
   buttonStyles,
   buttonVariants,
 };
+
 export type {
   ButtonCorners,
   ButtonProps,

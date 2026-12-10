@@ -126,9 +126,11 @@ const nav = [
 
 function BreakPage() {
   const { c, data = "demo", dir = "ltr" } = Route.useSearch();
+
   const shown = Object.entries(sections).filter(
     ([slug]) => c === undefined || c === slug
   );
+
   return (
     <main {...stylex.props(styles.main)}>
       <nav {...stylex.props([typeStyles.textSm, styles.nav])}>

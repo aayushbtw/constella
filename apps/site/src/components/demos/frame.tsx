@@ -120,6 +120,7 @@ function Stage({
 }) {
   const compact = use(CompactStage);
   const shown = compact ? undefined : controls;
+
   return (
     <div {...stylex.props(styles.stage, shown !== undefined && styles.bare)}>
       <div {...stylex.props(styles.view, compact && styles.compact)}>

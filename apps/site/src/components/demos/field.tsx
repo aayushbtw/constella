@@ -70,11 +70,13 @@ interface Option {
 
 const months: Option[] = Array.from({ length: 12 }, (_, i) => {
   const month = String(i + 1).padStart(2, "0");
+
   return { label: month, value: month };
 });
 
 const years: Option[] = Array.from({ length: 6 }, (_, i) => {
   const year = String(2024 + i);
+
   return { label: year, value: year };
 });
 
@@ -256,6 +258,7 @@ function FieldSelectDemo() {
 
 function FieldSliderDemo() {
   const [range, setRange] = useState([200, 800]);
+
   return (
     <DemoRow sx={styles.narrow}>
       <Field>
@@ -288,6 +291,7 @@ function FieldSliderDemo() {
 function FieldRadioDemo() {
   const legend = useId();
   const description = useId();
+
   return (
     <DemoRow sx={styles.narrow}>
       <FieldSet>

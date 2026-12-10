@@ -150,10 +150,12 @@ function useClock(end: number) {
           setTick((value) => Math.min(value + 1, end * 10));
         }, 100)
       : undefined;
+
     return () => {
       clearInterval(timer);
     };
   }, [end, ticking]);
+
   return {
     t: tick / 10,
     replay: () => {
@@ -166,6 +168,7 @@ function useClock(end: number) {
 
 function useStepOpen(running: boolean) {
   const [open, setOpen] = useState<boolean>();
+
   return { onOpenChange: setOpen, open: open ?? running };
 }
 
@@ -193,6 +196,7 @@ const stateAt = (
   if (t < start) {
     return null;
   }
+
   return t < end ? "running" : "done";
 };
 
@@ -212,10 +216,13 @@ function Thinking({
   done: string;
 }) {
   const state = stateAt(t, span);
+
   if (state === null) {
     return null;
   }
+
   const running = state === "running";
+
   return (
     <TraceStep open={running} state={live(state)}>
       <TraceLine>
@@ -269,9 +276,11 @@ function ReadOrders({
 }) {
   const state = stateAt(t, span);
   const open = useStepOpen(state === "running");
+
   if (state === null) {
     return null;
   }
+
   return (
     <TraceStep state={live(state)} {...open}>
       <TraceStepTrigger>
@@ -309,6 +318,7 @@ function ReadOrders({
 // Once the search is done, the count of sources left out rides with the last chip.
 function LastSource({ done, source }: { done: boolean; source: Source }) {
   const chip = <Citation sources={[source]} />;
+
   return done ? <CitationGroupMore count={42}>{chip}</CitationGroupMore> : chip;
 }
 
@@ -322,10 +332,13 @@ function SearchSources({
   found: readonly number[];
 }) {
   const state = stateAt(t, span);
+
   if (state === null) {
     return null;
   }
+
   const shown = found.filter((at) => t >= at).length;
+
   return (
     <TraceStep open={shown > 0} state={live(state)}>
       <TraceLine>
@@ -368,9 +381,11 @@ function Delegate({
 }) {
   const state = stateAt(t, span);
   const open = useStepOpen(state === "running");
+
   if (state === null) {
     return null;
   }
+
   return (
     <TraceStep state={live(state)} {...open}>
       <TraceStepTrigger>
@@ -465,6 +480,7 @@ function TraceDemo() {
   const reporting = stateAt(t, run.reporting);
   const finished = t >= run.end;
   const seconds = Math.floor(Math.min(t, run.end));
+
   return (
     <DemoRow
       controls={<Replay disabled={!finished} onClick={replay} />}
@@ -634,6 +650,7 @@ const thinkFor = 3.2;
 
 function TraceReasoningDemo() {
   const { t, replay, run: take } = useClock(thinkFor);
+
   return (
     <DemoRow
       controls={<Replay disabled={t < thinkFor} onClick={replay} />}
@@ -650,6 +667,7 @@ const tool = { span: [0, 2.6], tasks: [1.2, 2.4] } as const;
 
 function TraceToolDemo() {
   const { t, replay, run: take } = useClock(tool.span[1]);
+
   return (
     <DemoRow
       controls={<Replay disabled={t < tool.span[1]} onClick={replay} />}
@@ -666,6 +684,7 @@ const search = { span: [0, 2], found: [0.3, 0.7, 1.1, 1.5] } as const;
 
 function TraceSourcesDemo() {
   const { t, replay } = useClock(search.span[1]);
+
   return (
     <DemoRow
       controls={<Replay disabled={t < search.span[1]} onClick={replay} />}

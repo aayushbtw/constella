@@ -24,6 +24,7 @@ function LoadingBarDemo() {
     },
     []
   );
+
   return (
     <DemoRow>
       <LoadingBar aria-label="Loading page" loading={loading} sx={styles.bar} />

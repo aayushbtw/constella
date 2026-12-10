@@ -47,4 +47,5 @@ function Label({ sx, ...props }: LabelProps) {
 }
 
 export { Label, labelStyles };
+
 export type { LabelProps };

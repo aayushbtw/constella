@@ -3,6 +3,7 @@ import antiSlop from "ultracite/oxlint/anti-slop";
 import core from "ultracite/oxlint/core";
 import react from "ultracite/oxlint/react";
 import tanstack from "ultracite/oxlint/tanstack";
+import vitest from "ultracite/oxlint/vitest";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
@@ -18,7 +19,7 @@ export default defineConfig({
     ],
   },
   lint: {
-    extends: [core, react, tanstack, antiSlop],
+    extends: [core, react, tanstack, vitest, antiSlop],
     // Oracle files follow @tanstack/oracles' style, which ultracite's presets reject. AGENTS.md "Oracle tests" has why.
     ignorePatterns: [...(core.ignorePatterns ?? []), "**/*.oracle.ts"],
     jsPlugins: [
@@ -94,6 +95,34 @@ export default defineConfig({
       {
         files: ["packages/ui/test/setup.ts"],
         rules: { "class-methods-use-this": "off", "no-empty-function": "off" },
+      },
+      {
+        files: ["**/*.{test,spec}.{ts,tsx}"],
+        plugins: ["vitest"],
+        rules: {
+          // toBeTruthy/toBeFalsy accept any truthy/falsy value; assert the boolean.
+          "vitest/prefer-to-be-truthy": "off",
+          "vitest/prefer-to-be-falsy": "off",
+          "vitest/prefer-strict-boolean-matchers": "error",
+          // Vitest's expect(value, message).
+          "vitest/valid-expect": ["error", { maxArgs: 2 }],
+          // One behaviour may need many assertions (table-driven, end-state).
+          "vitest/max-expects": "off",
+          // ui-sdk's checkPattern and our expect* helpers throw on failure.
+          "vitest/expect-expect": [
+            "error",
+            { assertFunctionNames: ["expect", "expect*", "checkPattern"] },
+          ],
+          "vitest/consistent-test-it": [
+            "error",
+            { fn: "it", withinDescribe: "it" },
+          ],
+        },
+      },
+      {
+        // oxc#30960: this rule crashes oxlint 1.97 on `declare module`. Drop once vite-plus ships the fix.
+        files: ["apps/site/src/lib/agent.ts", "packages/ui/test/setup.ts"],
+        rules: { "anti-slop/require-readable-spacing": "off" },
       },
     ],
     options: { typeAware: true, typeCheck: true },

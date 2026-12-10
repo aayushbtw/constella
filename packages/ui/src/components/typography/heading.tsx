@@ -73,4 +73,5 @@ function Heading({
 }
 
 export { Heading, headingSizes };
+
 export type { HeadingProps, HeadingSize };
