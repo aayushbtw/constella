@@ -109,6 +109,12 @@ function parts(title: string, folder: Folder | undefined) {
     });
 }
 
+function skeletonStart([first, second]: string[]) {
+  return first === "Installation" && second === "Usage"
+    ? []
+    : ["Start with Installation, then Usage."];
+}
+
 function startsWith(heading: string, name: string) {
   return name !== "" && (heading === name || heading.startsWith(`${name} `));
 }
@@ -120,6 +126,7 @@ export {
   folderSections,
   headings,
   parts,
+  skeletonStart,
   startsWith,
 };
 
