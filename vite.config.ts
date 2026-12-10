@@ -35,7 +35,7 @@ export default defineConfig({
       "constella/no-shorthand-mix": "error",
       "constella/sx-last": "error",
       "constella/type-scale": "error",
-      // Hoisting lets a route's `component:` sit above the component it names.
+      // Hoisting lets a route's `component:` sit above the component it names, and a component read `Route` declared below it.
       "func-style": ["error", "declaration", { allowArrowFunctions: true }],
       "jsx-a11y/label-has-associated-control": [
         "error",
@@ -50,7 +50,7 @@ export default defineConfig({
           depth: 3,
         },
       ],
-      "no-use-before-define": ["error", { functions: false }],
+      "no-use-before-define": ["error", { functions: false, variables: false }],
       "react/function-component-definition": [
         "error",
         { namedComponents: "function-declaration" },
