@@ -255,6 +255,11 @@
     outline-offset: -1px;
   }
 
+  /* A row of tabs scrolls, which would clip the ring, so a horizontal tab draws it inside too. */
+  :where([data-slot="tabs-tab"][data-orientation="horizontal"]):focus-visible {
+    outline-offset: -1px;
+  }
+
   /* StyleX can't style a child it didn't render, so an outline badge's icon takes its color here. */
   :where([data-badge][data-variant="outline"]) {
     &[data-color="success"] > [data-icon] {
