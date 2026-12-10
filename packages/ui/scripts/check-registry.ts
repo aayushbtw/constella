@@ -235,6 +235,32 @@ for (const item of registry.items) {
   );
 }
 
+const pageFiles = await readdir(
+  path.join(repo, "apps/site/content/components")
+);
+
+const pages = new Set(pageFiles.map((file) => path.basename(file, ".md")));
+
+for (const { name, type, docs = "" } of registry.items) {
+  const linked = new Set(
+    docs
+      .matchAll(/\/docs\/components\/(?<page>[^/\s]*)/gu)
+      .map((match) => match.groups?.page ?? "")
+  );
+
+  for (const page of linked) {
+    if (!pages.has(page)) {
+      errors.push(
+        `${name}'s docs link /docs/components/${page}, which has no page`
+      );
+    }
+  }
+
+  if (type === "registry:ui" && pages.has(name) && !linked.has(name)) {
+    errors.push(`${name}'s docs don't link its page /docs/components/${name}`);
+  }
+}
+
 if (errors.length) {
   console.error(errors.join("\n"));
   process.exit(1);

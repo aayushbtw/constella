@@ -117,7 +117,8 @@
           "path": "src/components/ai/approval.tsx",
           "type": "registry:component"
         }
-      ]
+      ],
+      "docs": "Usage: https://constella.aayush.cv/docs/components/approval/index.md"
     },
     {
       "name": "badge",
