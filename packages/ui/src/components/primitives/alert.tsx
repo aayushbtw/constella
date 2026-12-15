@@ -26,10 +26,11 @@ type AlertProps = Styled<ComponentProps<"div">> & { color?: AlertColor };
 const hasIcon = ":has(> svg)";
 const hasAction = ":has(> [data-slot='alert-action'])";
 
-const untitled =
-  ":has(> [data-slot='alert-description']):not(:has(> [data-slot='alert-title']))";
+// A title or a description, not both.
+const oneText =
+  ":has(> :is([data-slot='alert-title'], [data-slot='alert-description'])):not(:has(> [data-slot='alert-title']):has(> [data-slot='alert-description']))";
 
-const inUntitled = `:is([data-slot='alert']${untitled} > *)`;
+const inOneText = `:is([data-slot='alert']${oneText} > *)`;
 
 // The title and description sit in the column after the icon, when there is one.
 const text = {
@@ -69,24 +70,25 @@ const styles = stylex.create({
       [hasAction]: "minmax(0, 1fr) auto",
       [`${hasIcon}${hasAction}`]: "auto minmax(0, 1fr) auto",
     },
-    gridTemplateRows: { default: null, [untitled]: "1fr auto 1fr" },
+    gridTemplateRows: { default: null, [oneText]: "1fr auto 1fr" },
     paddingBlockEnd: space.xs,
     paddingBlockStart: space.xs,
     paddingInlineEnd: space.popup,
     paddingInlineStart: space.popup,
-    rowGap: { default: space.xxxs, [untitled]: 0 },
+    rowGap: { default: space.xxxs, [oneText]: 0 },
     textAlign: "start",
     width: "100%",
   },
   title: {
     fontWeight: fontWeights.medium,
     gridColumnStart: text,
+    gridRowStart: { default: null, [inOneText]: 2 },
     overflowWrap: "anywhere",
   },
   description: {
     color: colors.textSecondary,
     gridColumnStart: text,
-    gridRowStart: { default: null, [inUntitled]: 2 },
+    gridRowStart: { default: null, [inOneText]: 2 },
     overflowWrap: "anywhere",
     textWrap: "pretty",
   },
@@ -96,19 +98,19 @@ const styles = stylex.create({
     gridColumnStart: { default: null, [narrow]: text },
     gridRowEnd: {
       default: "span 2",
-      [inUntitled]: "span 3",
-      [narrow]: { default: "auto", [inUntitled]: "auto" },
+      [inOneText]: "span 3",
+      [narrow]: { default: "auto", [inOneText]: "auto" },
     },
     gridRowStart: {
       default: 1,
-      [narrow]: { default: "auto", [inUntitled]: 4 },
+      [narrow]: { default: "auto", [inOneText]: 4 },
     },
     justifySelf: { default: null, [narrow]: "start" },
     marginBlockStart: {
       default: null,
       [narrow]: {
         default: space.xxs,
-        [inUntitled]: `calc(${space.xxs} + ${space.xxxs})`,
+        [inOneText]: `calc(${space.xxs} + ${space.xxxs})`,
       },
     },
   },

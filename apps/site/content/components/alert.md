@@ -85,7 +85,7 @@ An alert can be a title alone, a description alone, or skip the icon; the text t
 
 ## Alert Action
 
-Use `AlertAction` for a button at the alert's end. Beside a one-line description with no title, the icon, the text and the button share one row.
+Use `AlertAction` for a button at the alert's end. Beside a title or description alone, on one line, the icon, the text and the button share one row.
 
 <!-- ::demo name="alert-action" -->
 

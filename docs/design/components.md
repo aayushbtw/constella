@@ -14,7 +14,7 @@ Rows split by `borderSubtle` hairlines, none after the last, with no box of its 
 
 ## Alert
 
-A box like a card, a control's radius and padding: `border` border, `raised` fill. Its `color` colors only the icon, so the title and description stay neutral; the icon sits on the title's first line, and an action takes its own column at the end, centered on the text. Without a title the description is the alert's one row: the action centers on it, and the icon sits on its first line. In an alert under 24rem the action drops under the text instead.
+A box like a card, a control's radius and padding: `border` border, `raised` fill. Its `color` colors only the icon, so the title and description stay neutral; the icon sits on the title's first line, and an action takes its own column at the end, centered on the text. A title or description alone is the alert's one row: the action centers on it, and the icon sits on its first line. In an alert under 24rem the action drops under the text instead.
 
 ## Alert dialog
 
