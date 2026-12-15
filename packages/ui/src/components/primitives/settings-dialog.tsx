@@ -62,19 +62,25 @@ const styles = stylex.create({
   navContent: {
     paddingBlockStart: space.md,
   },
-  // The one pane that scrolls on its own: the page behind a dialog can't.
   page: {
+    display: "flex",
+    flexDirection: "column",
     flexGrow: 1,
     minHeight: 0,
     minWidth: 0,
+  },
+  // Its top padding keeps the first row's focus ring unclipped.
+  body: {
+    flexGrow: 1,
+    minHeight: 0,
     overflowY: "auto",
     paddingBlockEnd: space.lg,
-    paddingBlockStart: space.lg,
+    paddingBlockStart: space.xxs,
     paddingInlineEnd: space.lg,
     paddingInlineStart: space.lg,
   },
   // Not merged into the scroller, where a tall Card would shrink to fit and clip its rows.
-  pageContent: {
+  bodyContent: {
     display: "flex",
     flexDirection: "column",
     gap: space.md,
@@ -87,10 +93,13 @@ const styles = stylex.create({
   },
   // Ends its controls clear of the close button on the same line.
   header: {
+    paddingBlockEnd: `calc(${space.md} - ${space.xxs})`,
+    paddingBlockStart: space.lg,
     paddingInlineEnd: {
-      default: `calc(${sizes.controlSm} + ${space.xs} * 2 - ${space.lg})`,
-      [media.sm]: `calc(${sizes.controlSm} + ${space.lg})`,
+      default: `calc(${sizes.controlSm} + ${space.xs} * 2)`,
+      [media.sm]: `calc(${sizes.controlSm} + ${space.lg} * 2)`,
     },
+    paddingInlineStart: space.lg,
   },
   titleLine: {
     alignItems: "center",
@@ -175,22 +184,22 @@ function SettingsDialogPage({
       data-slot="settings-dialog-page"
       {...withStyles(props, stylex.props(styles.page, sx))}
     >
-      <div {...stylex.props(styles.pageContent)}>
-        <DialogHeader sx={styles.header}>
-          <div {...stylex.props(styles.titleLine)}>
-            {leading}
-            <DialogTitle sx={[typeStyles.textLg, styles.title]}>
-              {title}
-            </DialogTitle>
-            {action}
-          </div>
-          {description === undefined ? null : (
-            <DialogDescription sx={styles.description}>
-              {description}
-            </DialogDescription>
-          )}
-        </DialogHeader>
-        {children}
+      <DialogHeader sx={styles.header}>
+        <div {...stylex.props(styles.titleLine)}>
+          {leading}
+          <DialogTitle sx={[typeStyles.textLg, styles.title]}>
+            {title}
+          </DialogTitle>
+          {action}
+        </div>
+        {description === undefined ? null : (
+          <DialogDescription sx={styles.description}>
+            {description}
+          </DialogDescription>
+        )}
+      </DialogHeader>
+      <div {...stylex.props(styles.body)}>
+        <div {...stylex.props(styles.bodyContent)}>{children}</div>
       </div>
     </div>
   );

@@ -98,7 +98,7 @@ Give `SettingsDialogNav` a `label` for screen readers and an optional `title` ab
 
 ## Settings Dialog Page
 
-`SettingsDialogPage` names the page with `title` and an optional `description`, then scrolls its children on its own. Give it a `key` per page, so switching pages starts at the top.
+`SettingsDialogPage` names the page with `title` and an optional `description`, which stay put while its children scroll below them. Give it a `key` per page, so switching pages starts at the top.
 
 ```tsx
 <SettingsDialogPage
