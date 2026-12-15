@@ -22,7 +22,8 @@ function scrollerOf(element: HTMLElement) {
 }
 
 describe("settings-dialog.css", () => {
-  it("only the page's content scrolls, so nothing passes under its header or the close button", () => {
+  // jsdom's window is always 1024px wide, so this sees only the wide layout.
+  it("beside the nav, only the page's content scrolls, so nothing passes under its header or the close button", () => {
     render(
       <SettingsDialog defaultOpen>
         <SettingsDialogContent>

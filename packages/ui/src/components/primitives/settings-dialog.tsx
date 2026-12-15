@@ -62,18 +62,21 @@ const styles = stylex.create({
   navContent: {
     paddingBlockStart: space.md,
   },
+  // Stacked, the header scrolls too, since pinning it can leave the rows no height.
   page: {
     display: "flex",
     flexDirection: "column",
     flexGrow: 1,
     minHeight: 0,
     minWidth: 0,
+    overflowY: { default: "auto", [media.sm]: "visible" },
+    scrollPaddingBlock: space.xxs,
   },
+  // Beside the nav, only the body scrolls, so no row passes under the close button.
   // Its top and scroll padding keep a focused row's ring unclipped, at rest and scrolled to.
   body: {
     flexGrow: 1,
-    minHeight: 0,
-    overflowY: "auto",
+    overflowY: { default: "visible", [media.sm]: "auto" },
     paddingBlockEnd: space.lg,
     paddingBlockStart: space.xxs,
     paddingInlineEnd: space.lg,
