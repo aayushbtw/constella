@@ -255,6 +255,23 @@ const styles = stylex.create({
   },
   separatorSm: { marginInline: space.row },
   separatorLg: { marginInline: space.md },
+  footer: {
+    alignItems: "center",
+    backgroundColor: colors.fillSubtle,
+    borderEndEndRadius: radii.lg,
+    borderEndStartRadius: radii.lg,
+    borderTopColor: colors.borderSubtle,
+    borderTopStyle: "solid",
+    borderTopWidth: strokes.border,
+    color: colors.textMuted,
+    display: "flex",
+    flexShrink: 0,
+    gap: space.md,
+    paddingBlockEnd: space.xs,
+    paddingBlockStart: space.xs,
+    paddingInlineEnd: space.sm,
+    paddingInlineStart: space.sm,
+  },
   // Hidden while the clear button stands in its place.
   trigger: {
     display: {
@@ -317,6 +334,11 @@ const styles = stylex.create({
     },
     paddingInlineStart: bySize(chipSide),
     whiteSpace: "nowrap",
+  },
+  chipLabel: {
+    minWidth: 0,
+    overflow: "hidden",
+    textOverflow: "ellipsis",
   },
   // A square the chip's height, flush with its end, so its corners are the chip's.
   chipRemove: {
@@ -673,6 +695,19 @@ function ComboboxSeparator({
   );
 }
 
+/** A bar under the list, for a note or key hints. It stays put while the list scrolls. */
+function ComboboxFooter({ sx, ...props }: Styled<ComponentProps<"div">>) {
+  return (
+    <div
+      data-slot="combobox-footer"
+      {...withStyles(
+        props,
+        stylex.props([typeStyles.captionLg, styles.footer], sx)
+      )}
+    />
+  );
+}
+
 /** An input group's box that wraps its chips and input onto new lines. `size` and `sx` go to the box. */
 function ComboboxChips({ size = "default", sx, ...props }: ComboboxChipsProps) {
   return (
@@ -701,7 +736,7 @@ function ComboboxChip<T = string>({
     >
       {({ label }) => (
         <>
-          {children ?? label}
+          {children ?? <span {...stylex.props(styles.chipLabel)}>{label}</span>}
           {showRemove && (
             <ComboboxChipRemovePrimitive
               aria-label={`Remove ${label}`}
@@ -744,6 +779,7 @@ export {
   ComboboxContent,
   ComboboxCreate,
   ComboboxEmpty,
+  ComboboxFooter,
   ComboboxGroup,
   ComboboxGroupLabel,
   ComboboxInput,

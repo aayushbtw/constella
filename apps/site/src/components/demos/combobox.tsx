@@ -9,6 +9,7 @@ import {
   ComboboxContent,
   ComboboxCreate,
   ComboboxEmpty,
+  ComboboxFooter,
   ComboboxGroup,
   ComboboxGroupLabel,
   ComboboxInput,
@@ -230,6 +231,25 @@ function ComboboxGroupsDemo() {
   );
 }
 
+function ComboboxFooterDemo() {
+  return (
+    <DemoRow>
+      <Combobox>
+        <ComboboxInput
+          aria-label="Fruit"
+          placeholder="Select a fruit"
+          sx={styles.field}
+          triggerLabel="Show fruits"
+        />
+        <ComboboxContent>
+          <FruitList />
+          <ComboboxFooter>Showing 5 of 24. Type to narrow.</ComboboxFooter>
+        </ComboboxContent>
+      </Combobox>
+    </DemoRow>
+  );
+}
+
 function ComboboxSizeDemo() {
   return (
     <DemoRow sx={styles.stack}>
@@ -282,6 +302,7 @@ export {
   ComboboxCreatableDemo,
   ComboboxDemo,
   ComboboxDisabledDemo,
+  ComboboxFooterDemo,
   ComboboxGroupsDemo,
   ComboboxInvalidDemo,
   ComboboxMultipleDemo,

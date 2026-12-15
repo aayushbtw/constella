@@ -78,14 +78,15 @@ Combobox
 │   └── ComboboxChipsInput
 └── ComboboxContent
     ├── ComboboxEmpty
-    └── ComboboxList
-        ├── ComboboxItem
-        │   └── ComboboxItemText
-        ├── ComboboxGroup
-        │   ├── ComboboxGroupLabel
-        │   └── ComboboxItem
-        ├── ComboboxSeparator
-        └── ComboboxCreate
+    ├── ComboboxList
+    │   ├── ComboboxItem
+    │   │   └── ComboboxItemText
+    │   ├── ComboboxGroup
+    │   │   ├── ComboboxGroupLabel
+    │   │   └── ComboboxItem
+    │   ├── ComboboxSeparator
+    │   └── ComboboxCreate
+    └── ComboboxFooter
 ```
 
 `ComboboxLabel` names the input. Inside a `Field`, use `FieldLabel` instead. With no visible label, put `aria-label` on `ComboboxInput`, or on both `ComboboxChips` and `ComboboxChipsInput`. `ComboboxGroupLabel` is the heading of a `ComboboxGroup`. Name the trigger with `triggerLabel`, like "Show fruits", so each combobox's trigger has a name of its own; pass `showTrigger={false}` to leave it out.
@@ -235,6 +236,20 @@ const produce = [
 </ComboboxList>;
 ```
 
+## Combobox Footer
+
+Use `ComboboxFooter` for a note or key hints in a bar under the list. It stays in view while the list scrolls.
+
+<!-- ::demo name="combobox-footer" -->
+
+```tsx
+<ComboboxContent>
+  <ComboboxEmpty>No fruits found.</ComboboxEmpty>
+  <ComboboxList>…</ComboboxList>
+  <ComboboxFooter>Showing 5 of 24. Type to narrow.</ComboboxFooter>
+</ComboboxContent>
+```
+
 ## Size
 
 Use the `size` prop on `ComboboxInput` or `ComboboxChips` to match the controls beside it, and on `ComboboxContent` to size its rows.
@@ -289,10 +304,11 @@ Add `invalid` to the `Field`, so the input takes the red edge.
 | `ComboboxLabel` | Names the input or the chips; inside a `Field`, use `FieldLabel` |
 | `ComboboxInput` | An input group with a trigger and a clear button at its end, named by the required `triggerLabel` (unless `showTrigger={false}`) and `clearLabel` (with `showClear`); `size`: `"sm"`, `"default"` or `"lg"`; `sx` goes to the group |
 | `ComboboxChips` | An input group's box that wraps its chips and input onto new lines; `size`: `"sm"`, `"default"` or `"lg"`; `sx` goes to the box, and the other props, `ref` included, to ui-sdk's chips toolbar. Give it an `aria-label` when no `ComboboxLabel` names it |
-| `ComboboxChip` | `value` (required); without children it shows the value's label; `showRemove` (default `true`): a button that removes the chip, named after it ("Remove Apple") |
+| `ComboboxChip` | `value` (required); without children it shows the value's label, cut with an ellipsis when it's wider than the box; `showRemove` (default `true`): a button that removes the chip, named after it ("Remove Apple") |
 | `ComboboxContent` | Anchors to the input group's box, so it's as wide as the box; takes `side`, `align`, `anchor` and their offsets; `size`: `"sm"`, `"default"` or `"lg"` rows |
 | `ComboboxItemText` | Shows the item's `label`, or its `value`, with the typed text marked; takes no children |
 | `ComboboxCreate` | Styled and sized as an item row |
+| `ComboboxFooter` | A tinted bar under the list, for a note or key hints |
 | `ComboboxGroupLabel` | The heading of a `ComboboxGroup`, sized with the rows |
 
 Every part takes `sx`, applied last. For the rest, see [UI SDK Combobox](https://ui-sdk.dev/docs/react/components/combobox).
