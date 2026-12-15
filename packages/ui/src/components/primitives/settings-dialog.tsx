@@ -69,7 +69,7 @@ const styles = stylex.create({
     minHeight: 0,
     minWidth: 0,
   },
-  // Its top padding keeps the first row's focus ring unclipped.
+  // Its top and scroll padding keep a focused row's ring unclipped, at rest and scrolled to.
   body: {
     flexGrow: 1,
     minHeight: 0,
@@ -78,6 +78,7 @@ const styles = stylex.create({
     paddingBlockStart: space.xxs,
     paddingInlineEnd: space.lg,
     paddingInlineStart: space.lg,
+    scrollPaddingBlock: space.xxs,
   },
   // Not merged into the scroller, where a tall Card would shrink to fit and clip its rows.
   bodyContent: {
