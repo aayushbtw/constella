@@ -282,6 +282,15 @@
     grid-row: span 2;
     translate: 0 2px;
   }
+  /* alert.tsx's `untitled`, whose description sits in the second row; keep in step. */
+  :where(
+      [data-slot="alert"]:has(> [data-slot="alert-description"]):not(
+          :has(> [data-slot="alert-title"])
+        )
+    )
+    > :where(svg) {
+    grid-row: 2;
+  }
   :where([data-slot="alert"][data-color="success"]) > :where(svg) {
     color: var(--success-text);
   }

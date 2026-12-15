@@ -130,6 +130,15 @@ function AlertActionDemo() {
             </Button>
           </AlertAction>
         </Alert>
+        <Alert color="danger">
+          <Glyph icon={AlertCircleIcon} />
+          <AlertDescription>The export didn&apos;t finish.</AlertDescription>
+          <AlertAction>
+            <Button size="sm" variant="outline">
+              Retry
+            </Button>
+          </AlertAction>
+        </Alert>
       </div>
     </DemoRow>
   );

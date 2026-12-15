@@ -26,6 +26,11 @@ type AlertProps = Styled<ComponentProps<"div">> & { color?: AlertColor };
 const hasIcon = ":has(> svg)";
 const hasAction = ":has(> [data-slot='alert-action'])";
 
+const untitled =
+  ":has(> [data-slot='alert-description']):not(:has(> [data-slot='alert-title']))";
+
+const inUntitled = `:is([data-slot='alert']${untitled} > *)`;
+
 // The title and description sit in the column after the icon, when there is one.
 const text = {
   default: 1,
@@ -64,11 +69,12 @@ const styles = stylex.create({
       [hasAction]: "minmax(0, 1fr) auto",
       [`${hasIcon}${hasAction}`]: "auto minmax(0, 1fr) auto",
     },
+    gridTemplateRows: { default: null, [untitled]: "1fr auto 1fr" },
     paddingBlockEnd: space.xs,
     paddingBlockStart: space.xs,
     paddingInlineEnd: space.popup,
     paddingInlineStart: space.popup,
-    rowGap: space.xxxs,
+    rowGap: { default: space.xxxs, [untitled]: 0 },
     textAlign: "start",
     width: "100%",
   },
@@ -80,6 +86,7 @@ const styles = stylex.create({
   description: {
     color: colors.textSecondary,
     gridColumnStart: text,
+    gridRowStart: { default: null, [inUntitled]: 2 },
     overflowWrap: "anywhere",
     textWrap: "pretty",
   },
@@ -87,10 +94,23 @@ const styles = stylex.create({
     alignSelf: "center",
     gridColumnEnd: -1,
     gridColumnStart: { default: null, [narrow]: text },
-    gridRowEnd: { default: "span 2", [narrow]: "auto" },
-    gridRowStart: { default: 1, [narrow]: "auto" },
+    gridRowEnd: {
+      default: "span 2",
+      [inUntitled]: "span 3",
+      [narrow]: { default: "auto", [inUntitled]: "auto" },
+    },
+    gridRowStart: {
+      default: 1,
+      [narrow]: { default: "auto", [inUntitled]: 4 },
+    },
     justifySelf: { default: null, [narrow]: "start" },
-    marginBlockStart: { default: null, [narrow]: space.xxs },
+    marginBlockStart: {
+      default: null,
+      [narrow]: {
+        default: space.xxs,
+        [inUntitled]: `calc(${space.xxs} + ${space.xxxs})`,
+      },
+    },
   },
 });
 
