@@ -64,10 +64,7 @@ const styles = stylex.create({
   },
   // The one pane that scrolls on its own: the page behind a dialog can't.
   page: {
-    display: "flex",
-    flexDirection: "column",
     flexGrow: 1,
-    gap: space.md,
     minHeight: 0,
     minWidth: 0,
     overflowY: "auto",
@@ -75,6 +72,13 @@ const styles = stylex.create({
     paddingBlockStart: space.lg,
     paddingInlineEnd: space.lg,
     paddingInlineStart: space.lg,
+  },
+  // Not merged into the scroller, where a tall Card would shrink to fit and clip its rows.
+  pageContent: {
+    display: "flex",
+    flexDirection: "column",
+    gap: space.md,
+    minHeight: "100%",
   },
   // Beside the nav, the close button drops to the page's padding, onto its title line.
   close: {
@@ -171,21 +175,23 @@ function SettingsDialogPage({
       data-slot="settings-dialog-page"
       {...withStyles(props, stylex.props(styles.page, sx))}
     >
-      <DialogHeader sx={styles.header}>
-        <div {...stylex.props(styles.titleLine)}>
-          {leading}
-          <DialogTitle sx={[typeStyles.textLg, styles.title]}>
-            {title}
-          </DialogTitle>
-          {action}
-        </div>
-        {description === undefined ? null : (
-          <DialogDescription sx={styles.description}>
-            {description}
-          </DialogDescription>
-        )}
-      </DialogHeader>
-      {children}
+      <div {...stylex.props(styles.pageContent)}>
+        <DialogHeader sx={styles.header}>
+          <div {...stylex.props(styles.titleLine)}>
+            {leading}
+            <DialogTitle sx={[typeStyles.textLg, styles.title]}>
+              {title}
+            </DialogTitle>
+            {action}
+          </div>
+          {description === undefined ? null : (
+            <DialogDescription sx={styles.description}>
+              {description}
+            </DialogDescription>
+          )}
+        </DialogHeader>
+        {children}
+      </div>
     </div>
   );
 }
