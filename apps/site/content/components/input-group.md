@@ -202,6 +202,26 @@ Use the `size` prop to match the group to the buttons beside it, and size icons 
 <InputGroup size="lg">…</InputGroup>
 ```
 
+## Corners
+
+Use `corners="pill"` for a one-line field beside pill buttons, like a search. The buttons and toggles inside become pills too. Keep the default, `"rounded"`, around a textarea or a block addon.
+
+<!-- ::demo name="input-group-corners" -->
+
+```tsx
+<InputGroup corners="pill">
+  <InputGroupInput aria-label="Search" placeholder="Search..." />
+  <InputGroupAddon>
+    <HugeiconsIcon icon={Search01Icon} />
+  </InputGroupAddon>
+  <InputGroupAddon align="inline-end">
+    <InputGroupButton aria-label="Clear" size="icon-xs">
+      <HugeiconsIcon icon={Cancel01Icon} />
+    </InputGroupButton>
+  </InputGroupAddon>
+</InputGroup>
+```
+
 ## With Icon
 
 Put an icon in an `InputGroupAddon`. An addon can hold more than one.
@@ -401,7 +421,7 @@ Put a [Spinner](/docs/components/spinner) in an addon while something loads.
 
 ## API Reference
 
-`InputGroup` is a `<div role="group">` that takes `size`: `"sm"` (12px text), `"default"` or `"lg"` (13px). It draws the box, focus ring, invalid edge and disabled fade for the control inside, so `InputGroupInput` and `InputGroupTextarea` drop their own. A control of your own gets the ring, invalid edge and disabled fade with `data-slot="input-group-control"`; its look is yours to style.
+`InputGroup` is a `<div role="group">` that takes `size`: `"sm"` (12px text), `"default"` or `"lg"` (13px), and `corners`: `"rounded"` (default) or `"pill"`. It draws the box, focus ring, invalid edge and disabled fade for the control inside, so `InputGroupInput` and `InputGroupTextarea` drop their own. A control of your own gets the ring, invalid edge and disabled fade with `data-slot="input-group-control"`; its look is yours to style.
 
 `InputGroupAddon` takes `align`: `"inline-start"` (default), `"inline-end"`, `"block-start"` or `"block-end"`. Use the inline ones with an input and the block ones with a textarea. In a block addon, buttons sit at the end, after any text; `separated` draws an edge between it and the control. Clicking an addon focuses the control, unless the click lands on a button.
 

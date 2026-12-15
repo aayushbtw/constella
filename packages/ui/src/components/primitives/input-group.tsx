@@ -4,10 +4,14 @@ import * as stylex from "@stylexjs/stylex";
 import { Input as InputPrimitive } from "@ui-sdk/react/input";
 import { mergeProps, renderElement } from "@ui-sdk/react/primitive";
 import type { PartProps } from "@ui-sdk/react/primitive";
+import { createContext, use } from "react";
 import type { ComponentProps } from "react";
 
-import { Button } from "@/components/primitives/button";
-import type { ButtonProps } from "@/components/primitives/button";
+import { Button, buttonCorners } from "@/components/primitives/button";
+import type {
+  ButtonCorners,
+  ButtonProps,
+} from "@/components/primitives/button";
 import { CopyButton } from "@/components/primitives/copy-button";
 import type { CopyButtonProps } from "@/components/primitives/copy-button";
 import { Textarea } from "@/components/primitives/textarea";
@@ -42,6 +46,7 @@ const inputGroupAddonAligns = [
   "block-end",
 ] as const;
 
+const inputGroupCorners = buttonCorners;
 const inputGroupButtonSizes = ["xs", "sm", "icon-xs", "icon-sm"] as const;
 const inputGroupSizes = ["sm", "default", "lg"] as const;
 const inputGroupToggleSizes = ["sm", "icon-xs", "icon-sm"] as const;
@@ -49,6 +54,8 @@ const inputGroupToggleSizes = ["sm", "icon-xs", "icon-sm"] as const;
 type InputGroupAddonAlign = (typeof inputGroupAddonAligns)[number];
 
 type InputGroupButtonSize = (typeof inputGroupButtonSizes)[number];
+
+type InputGroupCorners = ButtonCorners;
 
 type InputGroupSize = (typeof inputGroupSizes)[number];
 
@@ -59,6 +66,7 @@ type Styled<T> = Omit<T, "className" | "style"> & {
 };
 
 type InputGroupProps = Styled<ComponentProps<"div">> & {
+  corners?: InputGroupCorners;
   size?: InputGroupSize;
 };
 
@@ -394,6 +402,14 @@ const styles = stylex.create({
     paddingBlockStart: chipInset,
     paddingInlineStart: chipInset,
   },
+  filePill: {
+    "::file-selector-button": {
+      borderStartStartRadius: radii.full,
+      borderStartEndRadius: radii.full,
+      borderEndStartRadius: radii.full,
+      borderEndEndRadius: radii.full,
+    },
+  },
   textarea: {
     resize: "none",
   },
@@ -404,7 +420,6 @@ const styles = stylex.create({
   button: {
     boxShadow: "none",
   },
-  // Concentric with the group's corner at the even inset.
   buttonXs: {
     gap: space.xxs,
     paddingInlineEnd: space.row,
@@ -429,23 +444,57 @@ const separatedStyles = {
 
 const buttonSizeStyles = {
   "icon-sm": null,
-  "icon-xs": joinStyles.xs,
+  "icon-xs": null,
   sm: null,
-  xs: [[typeStyles.textSm, styles.buttonXs], joinStyles.xs],
+  xs: [typeStyles.textSm, styles.buttonXs],
 } satisfies Record<InputGroupButtonSize, stylex.StyleXStyles | null>;
 
-function InputGroup({ size = "default", sx, ...props }: InputGroupProps) {
+const cornerStyles = {
+  pill: joinStyles.full,
+  rounded: joinStyles.md,
+} satisfies Record<InputGroupCorners, stylex.StyleXStyles>;
+
+const xsCornerStyles = {
+  pill: null,
+  rounded: joinStyles.xs,
+} satisfies Record<InputGroupCorners, stylex.StyleXStyles | null>;
+
+const Corners = createContext<InputGroupCorners>("rounded");
+
+function useButtonStyles(size: InputGroupButtonSize) {
+  const corners = use(Corners);
+
+  return [
+    buttonSizeStyles[size],
+    size.endsWith("xs") && xsCornerStyles[corners],
+  ];
+}
+
+function InputGroup({
+  corners = "rounded",
+  size = "default",
+  sx,
+  ...props
+}: InputGroupProps) {
   return (
-    <div
-      data-size={size}
-      data-slot="input-group"
-      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a fieldset brings its own border and padding into a flex row
-      role="group"
-      {...withStyles(
-        props,
-        stylex.props(styles.group, joinStyles.md, joinStyles.edges, sx)
-      )}
-    />
+    <Corners value={corners}>
+      <div
+        data-corners={corners}
+        data-size={size}
+        data-slot="input-group"
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a fieldset brings its own border and padding into a flex row
+        role="group"
+        {...withStyles(
+          props,
+          stylex.props(
+            styles.group,
+            cornerStyles[corners],
+            joinStyles.edges,
+            sx
+          )
+        )}
+      />
+    </Corners>
   );
 }
 
@@ -505,7 +554,7 @@ function InputGroupButton({
       type={type}
       variant={variant}
       {...props}
-      sx={[styles.action, styles.button, buttonSizeStyles[size], sx]}
+      sx={[styles.action, styles.button, useButtonStyles(size), sx]}
     />
   );
 }
@@ -523,7 +572,7 @@ function InputGroupCopyButton({
       iconSize={iconSize ?? (size.startsWith("icon") ? sizes.icon : undefined)}
       size={size}
       {...props}
-      sx={[styles.action, styles.button, buttonSizeStyles[size], sx]}
+      sx={[styles.action, styles.button, useButtonStyles(size), sx]}
     />
   );
 }
@@ -538,7 +587,7 @@ function InputGroupToggle({
       data-input-group-button=""
       size={size}
       {...props}
-      sx={[styles.action, buttonSizeStyles[size], sx]}
+      sx={[styles.action, useButtonStyles(size), sx]}
     />
   );
 }
@@ -560,6 +609,7 @@ function inputGroupInputStyles() {
 }
 
 function InputGroupInput({ sx, type, ...props }: InputGroupInputProps) {
+  const corners = use(Corners);
   const input = inputGroupInputStyles();
 
   return (
@@ -568,7 +618,12 @@ function InputGroupInput({ sx, type, ...props }: InputGroupInputProps) {
         type={type}
         {...withStyles(
           props,
-          stylex.props(input.input, type === "file" && styles.file, sx)
+          stylex.props(
+            input.input,
+            type === "file" && styles.file,
+            type === "file" && corners === "pill" && styles.filePill,
+            sx
+          )
         )}
       />
     </span>
@@ -586,6 +641,7 @@ export {
   InputGroupButton,
   inputGroupButtonSizes,
   InputGroupCopyButton,
+  inputGroupCorners,
   InputGroupInput,
   inputGroupInputStyles,
   inputGroupSizes,
@@ -601,6 +657,7 @@ export type {
   InputGroupButtonProps,
   InputGroupButtonSize,
   InputGroupCopyButtonProps,
+  InputGroupCorners,
   InputGroupInputProps,
   InputGroupProps,
   InputGroupSize,

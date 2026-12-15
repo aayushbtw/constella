@@ -165,7 +165,7 @@ A popover opened by resting on a link or focusing it by keyboard, never by a tap
 
 ## Input group
 
-An input's surface, at `radii.md`, drawn once around a borderless control and its addons, so the group carries the edge, invalid halo, ring and disabled fade. Buttons in a header or footer gather at its end. An input stacked with a header or footer takes the addon's line height and a 4px step between them, so the two lines space as evenly as their outer edges.
+An input's surface, at `radii.md`, drawn once around a borderless control and its addons, so the group carries the edge, invalid halo, ring and disabled fade. A `pill` group, for one line only, suits a search field beside pill buttons; its xs buttons are pills too, where a `rounded` group's are `radii.xs`, so both nest in their box. Buttons in a header or footer gather at its end. An input stacked with a header or footer takes the addon's line height and a 4px step between them, so the two lines space as evenly as their outer edges.
 
 ## Input OTP
 

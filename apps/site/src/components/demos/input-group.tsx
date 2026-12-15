@@ -1,6 +1,7 @@
 import {
   ArrowDown01Icon,
   ArrowTurnBackwardIcon,
+  Cancel01Icon,
   Copy01Icon,
   CreditCardIcon,
   FileScriptIcon,
@@ -113,6 +114,24 @@ function InputGroupSizeDemo() {
           </InputGroup>
         ))}
       </div>
+    </DemoRow>
+  );
+}
+
+function InputGroupCornersDemo() {
+  return (
+    <DemoRow sx={styles.narrow}>
+      <InputGroup corners="pill">
+        <InputGroupInput aria-label="Search" placeholder="Search..." />
+        <InputGroupAddon>
+          <Glyph icon={Search01Icon} />
+        </InputGroupAddon>
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton aria-label="Clear" size="icon-xs">
+            <Glyph icon={Cancel01Icon} />
+          </InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
     </DemoRow>
   );
 }
@@ -531,6 +550,7 @@ export {
   InputGroupBlockEndDemo,
   InputGroupBlockStartDemo,
   InputGroupButtonDemo,
+  InputGroupCornersDemo,
   InputGroupDemo,
   InputGroupIconDemo,
   InputGroupInlineEndDemo,
