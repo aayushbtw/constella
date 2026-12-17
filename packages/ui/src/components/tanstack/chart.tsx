@@ -3,7 +3,10 @@
 import * as stylex from "@stylexjs/stylex";
 import type {
   ChartBuildContext,
+  ChartPoint,
   ChartPositionScaleOptions,
+  ChartRenderContext,
+  ChartScene,
   ChartTooltipContent as ChartTooltipModel,
   ConfiguredScaleLike,
   ChartValue,
@@ -15,7 +18,7 @@ import type {
   ChartTooltipBodyRenderContext,
 } from "@tanstack/charts/react/tooltip";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { ComponentProps } from "react";
+import type { ComponentProps, FocusEvent, KeyboardEvent } from "react";
 
 import { ChartIndicator } from "@/components/tanstack/chart-legend";
 import type {
@@ -345,6 +348,65 @@ const chartGroupScale = (
   return band;
 };
 
+/** Options to spread into TanStack's `cell`, for a heatmap. Pair it with the definition's `focusRing: false`, as the focused cell takes a stroke instead. */
+const chartCell = {
+  inset: 1,
+  radius: 4,
+  states: [
+    {
+      when: { focus: "primary" },
+      style: { stroke: colors.textPrimary, strokeWidth: 2 },
+    },
+  ],
+} as const;
+
+interface GridStep {
+  across: "x" | "y";
+  along: "x" | "y";
+  direction: -1 | 1;
+}
+
+const gridSteps = new Map<string, GridStep>([
+  ["ArrowDown", { across: "x", along: "y", direction: 1 }],
+  ["ArrowLeft", { across: "y", along: "x", direction: -1 }],
+  ["ArrowRight", { across: "y", along: "x", direction: 1 }],
+  ["ArrowUp", { across: "x", along: "y", direction: -1 }],
+]);
+
+/** The nearest point in `from`'s row or column, or `from` at the edge. */
+const gridNeighbor = <
+  TDatum,
+  TXValue extends ChartValue,
+  TYValue extends ChartValue,
+>(
+  { points, scales }: ChartScene<TDatum, TXValue, TYValue>,
+  from: ChartPoint<TDatum, TXValue, TYValue>,
+  { across, along, direction }: GridStep
+) => {
+  const ahead = (point: typeof from) =>
+    (point[along] - from[along]) * direction;
+
+  // Half a band, so marks stacked on one cell count as one, and the first drawn wins.
+  const near = scales[along].bandwidth / 2;
+
+  let nearest = from;
+
+  for (const point of points) {
+    const inLine =
+      Math.abs(point[across] - from[across]) < scales[across].bandwidth / 2;
+
+    if (
+      inLine &&
+      ahead(point) > near &&
+      (nearest === from || ahead(point) < ahead(nearest) - near)
+    ) {
+      nearest = point;
+    }
+  }
+
+  return nearest;
+};
+
 type ChartScales = Readonly<Record<string, ChartPositionScaleOptions | null>>;
 
 // captionLg's 12, set on the axes, not in CSS: TanStack measures labels by this number for margins and thinning.
@@ -401,6 +463,7 @@ function Chart<
 >({
   animate = false,
   config,
+  onFocusChange,
   onRender,
   renderTooltipBody,
   sx,
@@ -424,11 +487,78 @@ function Chart<
     [props.definition]
   );
 
+  const rendered = useRef<ChartRenderContext<TDatum, TXValue, TYValue>>(null);
+  const focused = useRef<ChartPoint<TDatum, TXValue, TYValue>>(null);
+  const keyedTo = useRef<string>(null);
+
+  const trackFocus: typeof onFocusChange = (point) => {
+    focused.current = point;
+    onFocusChange?.(point);
+  };
+
+  // TanStack walks x, then y, on every arrow, so on a grid Right would go down a column.
+  const moveInGrid = (event: KeyboardEvent) => {
+    const step = gridSteps.get(event.key);
+
+    if (
+      step === undefined ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      definition.keyboard === false ||
+      rendered.current === null ||
+      event.target !== rendered.current.surface.element
+    ) {
+      return;
+    }
+
+    const { interaction, scene } = rendered.current;
+
+    // The focused point may be from before a resize, so it's read again from this scene.
+    const from = scene.points.find(
+      (point) => point.key === focused.current?.key
+    );
+
+    if (
+      from === undefined ||
+      !(scene.scales.x?.bandwidth > 0 && scene.scales.y?.bandwidth > 0)
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+    const to = gridNeighbor(scene, from, step);
+
+    if (to !== from) {
+      interaction.setControlledFocus(to);
+      keyedTo.current = to.key;
+    }
+  };
+
+  // TanStack clears only the focus its own keys moved, and keeps a pinned tooltip's.
+  const clearInGrid = (event: FocusEvent) => {
+    if (event.currentTarget.contains(event.relatedTarget)) {
+      return;
+    }
+
+    if (
+      keyedTo.current !== null &&
+      keyedTo.current === focused.current?.key &&
+      event.currentTarget.querySelector("[data-sticky='true']") === null
+    ) {
+      rendered.current?.interaction.setControlledFocus(null);
+    }
+
+    keyedTo.current = null;
+  };
+
   const renderConfigTooltip = ({ content }: ChartTooltipBodyRenderContext) => (
     <ChartTooltipContent config={config} content={content} />
   );
 
   const fadeLabels: typeof onRender = (context) => {
+    rendered.current = context;
     const changed = painted.current !== props.definition;
     painted.current = props.definition;
 
@@ -464,9 +594,12 @@ function Chart<
   return (
     <div
       data-slot="chart"
+      onBlur={clearInGrid}
+      onKeyDownCapture={moveInGrid}
       {...stylex.props([typeStyles.captionLg, styles.root], sx)}
     >
       <ChartPrimitive
+        onFocusChange={trackFocus}
         onRender={fadeLabels}
         renderTooltipBody={renderTooltipBody ?? renderConfigTooltip}
         {...props}
@@ -484,7 +617,8 @@ export {
   ChartTooltipRow,
   ChartTooltipTitle,
   ChartTooltipValue,
-  chartTickFormat,
+  chartCell,
   chartGroupScale,
+  chartTickFormat,
   useChartTween,
 };

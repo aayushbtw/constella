@@ -20,6 +20,10 @@ Status is never a saturated solid behind text. A destructive action is red text 
 
 A chart's series take six hues of their own, step 9 of Radix plum, teal, violet, cyan, orange and pink, in that order (`chart1` to `chart6`). None is a status hue, so a series never reads as danger, success or info; plum, not indigo, since indigo sits beside info's blue. The order keeps each neighbor apart under red-green color blindness and for everyone else, checked in both themes; orange takes step 8 in dark, where 9 is too light for the page. Cyan and orange sit under 3:1 on the light page, so a series is always named beside its color, in a legend or the tooltip. Past six series, fold the rest into "Other" (`chartFold`), in `textMuted`, rather than reuse a hue.
 
+## Chart scale
+
+A heatmap bins values into equal-width levels (`chartLevels`) from one chart hue, or a pair of hues for a diverging scale whose middle step is neutral when `steps` is odd. Each step mixes its hue in `oklab` into `fillOpaque`, so the ramp follows light and dark themes with no new tokens. Empty and receded cells take `fillSubtle`. Text drawn inside a cell takes black or white (`levels.ink`), whichever reads on that cell's fill.
+
 ## Theme
 
 Light and dark get the same care. Every color is a role token, so a component looks right in both without knowing which one it's in.

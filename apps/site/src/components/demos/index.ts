@@ -110,6 +110,11 @@ import {
   ChartPieDemo,
 } from "~/components/demos/chart";
 import {
+  ChartHeatmapDemo,
+  ChartHeatmapDivergingDemo,
+  ChartHeatmapLabelsDemo,
+} from "~/components/demos/chart-heatmap";
+import {
   ChatDemo,
   MessageDemo,
   PromptInputCommandDemo,
@@ -633,6 +638,9 @@ const demos = {
   "carousel-spacing": CarouselSpacingDemo,
   chart: ChartDemo,
   "chart-area": ChartAreaDemo,
+  "chart-heatmap": ChartHeatmapDemo,
+  "chart-heatmap-diverging": ChartHeatmapDivergingDemo,
+  "chart-heatmap-labels": ChartHeatmapLabelsDemo,
   "chart-line": ChartLineDemo,
   "chart-pie": ChartPieDemo,
   chat: ChatDemo,
