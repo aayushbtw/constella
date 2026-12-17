@@ -11,7 +11,7 @@ import { z } from "zod";
 const siteDir = path.join(import.meta.dirname, "..");
 const deployOutputDir = path.join(siteDir, ".cloudflare/output");
 const agentBuildDir = path.join(siteDir, ".agent-build");
-const builtAssetsDir = path.join(agentBuildDir, "v0/workers/default/assets");
+const builtAssetsDir = path.join(agentBuildDir, "v1/workers/default/assets");
 
 const contentTypes = new Map([
   [".css", "text/css; charset=utf-8"],
