@@ -1605,11 +1605,16 @@
       "dependencies": ["@stylexjs/stylex", "@tanstack/charts@^1.5.0"],
       "registryDependencies": [
         "https://constella.aayush.cv/r/base.json",
+        "https://constella.aayush.cv/r/scroll-fade.json",
         "https://constella.aayush.cv/r/toggle-group.json"
       ],
       "files": [
         {
           "path": "src/components/tanstack/chart.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/tanstack/use-chart-scroll.ts",
           "type": "registry:component"
         },
         {

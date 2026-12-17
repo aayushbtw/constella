@@ -30,6 +30,17 @@ Pass it to the element that scrolls. An edge fades in as content scrolls past it
 | `scrollFade.y` | The top and bottom edges |
 | `scrollFade.x` | The start and end edges |
 | `scrollFade.source` + `scrollFade.xEndAround` | The right edge, drawn by an ancestor of a left-to-right scroller: `source` on the scroller, `xEndAround` on the ancestor, so what the ancestor places beside the scroller stays unmasked |
+| `scrollFade.atStart`, `scrollFade.atEnd` | Nothing at that edge where scroll-driven animations are missing. Pass after `x`, while a scroller that tracks its position is at that end |
+
+Set `scrollFadeVars.leftInset` to the width of what's pinned over a sideways scroller's left edge. The left fade starts after it, and the content under it is hidden.
+
+```tsx
+import { scrollFadeVars } from "@/lib/constella/scroll-fade.stylex";
+
+const styles = stylex.create({
+  beside: (width: number) => ({ [scrollFadeVars.leftInset]: `${width}px` }),
+});
+```
 
 ## Scroll Area
 
@@ -55,4 +66,5 @@ Pass it to a [Message Scroller](/docs/components/message-scroller)'s `MessageScr
 
 | Export | Is |
 | --- | --- |
-| `scrollFade` | StyleX styles, `x` and `y`, for the `sx` of the element that scrolls |
+| `scrollFade` | StyleX styles, `x` and `y`, for the `sx` of the element that scrolls; `atStart` and `atEnd` after `x` |
+| `scrollFadeVars` | `leftInset`, `0px` by default, where `x`'s left fade starts |

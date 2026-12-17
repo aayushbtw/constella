@@ -28,10 +28,19 @@ const fadeOutEnd = stylex.keyframes({
 
 const stops = `transparent, #000 ${fade.start}, #000 calc(100% - ${fade.end}), transparent`;
 
+const xStops = `transparent ${fade.leftInset}, #000 calc(${fade.leftInset} + ${fade.start}), #000 calc(100% - ${fade.end}), transparent`;
+
+// Under RTL the gradient runs to the left, so the left edge is its end.
+const xStopsRtl = `transparent, #000 ${fade.start}, #000 calc(100% - ${fade.leftInset} - ${fade.end}), transparent calc(100% - ${fade.leftInset})`;
+
 const endStops = `#000 calc(100% - ${fade.endInset} - ${fade.end}), transparent calc(100% - ${fade.endInset})`;
 
 /** Fades a scroller's edges while there's more content past them. Pass to the element that scrolls. */
 const scrollFade = stylex.create({
+  /** After `x`, while the scroller is at its end: no end fade where scroll timelines are missing. */
+  atEnd: { [fade.end]: { default: null, [noTimeline]: "0px" } },
+  /** After `x`, while the scroller is at its start: no start fade where scroll timelines are missing. */
+  atStart: { [fade.start]: { default: null, [noTimeline]: "0px" } },
   x: {
     [fade.start]: { default: null, [noTimeline]: depth },
     [fade.end]: { default: null, [noTimeline]: depth },
@@ -45,8 +54,8 @@ const scrollFade = stylex.create({
     animationTimeline: "scroll(self inline), scroll(self inline)",
     animationTimingFunction: "linear",
     maskImage: {
-      default: `linear-gradient(to right, ${stops})`,
-      [rtl]: `linear-gradient(to left, ${stops})`,
+      default: `linear-gradient(to right, ${xStops})`,
+      [rtl]: `linear-gradient(to left, ${xStopsRtl})`,
     },
   },
   /** Names the scroller's position, for `xEndAround` on an ancestor. */

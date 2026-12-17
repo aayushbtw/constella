@@ -419,6 +419,41 @@
     outline: none;
   }
 
+  /* A chart that scrolls clips its svg's ring and masks its scroller's, so the chart draws the ring for both. */
+  :where([data-slot="chart"]:has(> [data-slot="chart-scroll"])) {
+    border-radius: var(--radius-sm);
+  }
+  :where(
+    [data-slot="chart"]:has(
+      > [data-slot="chart-scroll"]:focus-visible,
+      > [data-slot="chart-scroll"] svg.ts-chart:focus-visible
+    )
+  ) {
+    outline: 1px solid var(--focus-ring);
+    outline-offset: 0;
+  }
+  :where(
+    [data-slot="chart-scroll"],
+    [data-slot="chart-scroll"] svg.ts-chart
+  ):focus-visible {
+    outline: none;
+  }
+
+  /* TanStack renders the tooltip in the scroller, where it would inherit the grab cursor. */
+  :where([data-slot="chart-scroll"] .ts-chart-tooltip) {
+    cursor: auto;
+  }
+
+  /* Chromium opens on the end before hydration; elsewhere Chart scrolls there on mount. Under RTL
+     a scroller already opens on its right. */
+  :where(
+    [data-slot="chart-scroll"][data-scroll-start="end"]:not([dir="rtl"] *)
+      > .ts-chart-host
+  ) {
+    scroll-initial-target: nearest;
+    scroll-snap-align: end;
+  }
+
   /* An input group rings its whole box, so the borderless control inside draws none. */
   :where(
     :is(

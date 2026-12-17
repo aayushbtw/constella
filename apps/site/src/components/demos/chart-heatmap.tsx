@@ -246,6 +246,8 @@ function ChartHeatmapDemo() {
         definition={definition}
         height={days.length * sessionsRow + 24}
         initialWidth={512}
+        minWidth={hours.length * 20}
+        scrollStart="start"
       />
       <ChartScaleContent
         aria-label="Sessions"

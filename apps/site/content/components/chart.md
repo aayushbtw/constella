@@ -262,6 +262,50 @@ layout: group({
 }),
 ```
 
+## Min Width
+
+Use `minWidth` to set the narrowest the chart draws, in px. In a narrower container it scrolls sideways instead of squeezing the marks, and the y labels on the left stay in view.
+
+<!-- ::demo name="chart-scroll" -->
+
+```tsx
+<Chart
+  ariaLabel="Weekly visitors, last 24 weeks"
+  definition={definition}
+  height={240}
+  minWidth={weeks.length * 56}
+/>
+```
+
+Multiply the number of x values by the room each one needs:
+
+| Chart        | px per x value |
+| ------------ | -------------- |
+| Grouped bars | 56             |
+| Single bars  | 48             |
+| Line or area | 32             |
+| Heatmap      | 20             |
+
+**Set `height`, not `aspectRatio`**, or the height follows the drawn width and the chart grows tall. **Leave `minWidth` off a pie**, which has no x values to scroll along.
+
+### Scroll Start
+
+The chart opens on its last x value, the latest on a timeline. Set `scrollStart="start"` to open on the first, as for a ranking.
+
+<!-- ::demo name="chart-scroll-start" -->
+
+```tsx
+<Chart
+  ariaLabel="Visitors by country, highest first"
+  definition={definition}
+  height={240}
+  minWidth={countries.length * 48}
+  scrollStart="start"
+/>
+```
+
+Tab focuses the first point and scrolls to it. End jumps to the last.
+
 ## Line
 
 <!-- ::demo name="chart-line" -->
@@ -487,7 +531,7 @@ Only the legend joins the agent bridge. The plot adds no entry. The legend is th
 
 | Part | Adds |
 | --- | --- |
-| `Chart` | `config`, naming series in the default tooltip; `renderTooltipBody`, `ChartTooltipContent` by default; `animate`, fading in tick labels a change adds or moves. Sets every axis's `tickLabels.fontSize` to 12 unless the definition sets its own |
+| `Chart` | `config`, naming series in the default tooltip; `renderTooltipBody`, `ChartTooltipContent` by default; `animate`, fading in tick labels a change adds or moves; `minWidth`, the narrowest it draws, in px, before it scrolls sideways; `scrollStart`, the x end it opens on, `end` by default or `start`. Sets every axis's `tickLabels.fontSize` to 12 unless the definition sets its own. With `minWidth`, gives the tooltip TanStack's `portal` unless the definition sets its own |
 | `ChartTooltipContent` | `content`, TanStack's title and rows, or its text; `config`; `indicator`, `line` by default; `hideLabel` |
 | `ChartTooltipRow` | `active`, the series under the pointer or keyboard |
 | `ChartIndicator` | `color`, the series' paint; `variant`, `dot` or `line`; hollow in a hidden legend item |

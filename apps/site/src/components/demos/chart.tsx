@@ -58,7 +58,7 @@ const browserConfig = {
 
 interface Visits {
   device: keyof typeof deviceConfig;
-  month: string;
+  period: string;
   visitors: number;
 }
 
@@ -72,8 +72,8 @@ const visitors: Visits[] = [
   [209, 130],
   [214, 140],
 ].flatMap(([desktop, mobile], index) => [
-  { device: "desktop", month: months[index], visitors: desktop },
-  { device: "mobile", month: months[index], visitors: mobile },
+  { device: "desktop", period: months[index], visitors: desktop },
+  { device: "mobile", period: months[index], visitors: mobile },
 ]);
 
 const browsers = [
@@ -116,7 +116,7 @@ const visitorsY = {
 };
 
 const barDefinition = (
-  rows: typeof visitors,
+  rows: readonly Visits[],
   max: number,
   weights: readonly (readonly [string, number])[]
 ) =>
@@ -128,7 +128,7 @@ const barDefinition = (
         y: false,
       }),
       barY(rows, {
-        x: "month",
+        x: "period",
         y: "visitors",
         z: "device",
         color: "device",
@@ -161,7 +161,7 @@ const lineDefinition = (
           rows.filter((row) => row.device === device),
           {
             id: `line-${device}`,
-            x: "month",
+            x: "period",
             y: "visitors",
             color: "device",
             strokeOpacity: opacity,
@@ -186,7 +186,7 @@ const areaDefinition = (rows: typeof visitors, max: number) =>
   defineChart({
     marks: [
       areaY(rows, {
-        x: "month",
+        x: "period",
         y: "visitors",
         z: "device",
         color: "device",
@@ -298,7 +298,7 @@ const visibleWeights = (weights: ReturnType<typeof deviceWeights>) =>
   Object.entries(weights).filter(([, weight]) => weight > 0);
 
 const deviceOf = (row: Visits) => row.device;
-const visitKey = (row: Visits) => `${row.month}-${row.device}`;
+const visitKey = (row: Visits) => `${row.period}-${row.device}`;
 const browserOf = (row: (typeof browsers)[number]) => row.browser;
 
 // A range rounded out as `nice` would round it.
@@ -317,16 +317,14 @@ const stackTop = (shown: readonly string[]) =>
   axisMax(
     months.map((month) =>
       visitors
-        .filter((row) => row.month === month && shown.includes(row.device))
+        .filter((row) => row.period === month && shown.includes(row.device))
         .reduce((sum, row) => sum + row.visitors, 0)
     )
   );
 
-const barTop = (shown: readonly string[]) =>
+const barTop = (rows: readonly Visits[], shown: readonly string[]) =>
   axisMax(
-    visitors.flatMap((row) =>
-      shown.includes(row.device) ? [row.visitors] : []
-    )
+    rows.flatMap((row) => (shown.includes(row.device) ? [row.visitors] : []))
   );
 
 function ChartCard({
@@ -337,7 +335,7 @@ function ChartCard({
 }: {
   children: React.ReactNode;
   description: string;
-  legend: React.ReactNode;
+  legend?: React.ReactNode;
   title: string;
 }) {
   return (
@@ -356,13 +354,14 @@ function ChartCard({
   );
 }
 
-function ChartDemo() {
+// Bars grouped by device in each period, with a legend that eases them.
+function useDeviceBars(data: readonly Visits[]) {
   const { animate, legend, shown } = useLegend(deviceConfig);
-  const rows = useEasedRows(visitors, deviceOf, visitKey, shown, animate);
+  const rows = useEasedRows(data, deviceOf, visitKey, shown, animate);
 
   const target = useMemo(
-    () => ({ ...deviceWeights(shown), max: barTop(shown) }),
-    [shown]
+    () => ({ ...deviceWeights(shown), max: barTop(data, shown) }),
+    [data, shown]
   );
 
   const eased = useChartTween(target, animate);
@@ -383,6 +382,12 @@ function ChartDemo() {
       ),
     [eased, rows, target]
   );
+
+  return { animate, definition, legend };
+}
+
+function ChartDemo() {
+  const { animate, definition, legend } = useDeviceBars(visitors);
 
   return (
     <ChartCard description="January to June" legend={legend} title="Visitors">
@@ -451,7 +456,7 @@ const renderTotalTooltip = ({
   primaryPoint,
 }: ChartTooltipBodyRenderContext<(typeof visitors)[number]>) => (
   <ChartTooltip>
-    <ChartTooltipTitle>{points[0]?.datum.month}</ChartTooltipTitle>
+    <ChartTooltipTitle>{points[0]?.datum.period}</ChartTooltipTitle>
     {points.map((point) => (
       <ChartTooltipRow active={point === primaryPoint} key={point.key}>
         <ChartIndicator color={point.color} variant="line" />
@@ -529,4 +534,18 @@ function ChartPieDemo() {
   );
 }
 
-export { ChartAreaDemo, ChartDemo, ChartLineDemo, ChartPieDemo };
+export {
+  ChartAreaDemo,
+  ChartCard,
+  ChartDemo,
+  ChartLineDemo,
+  ChartPieDemo,
+  axis,
+  axisMax,
+  besidePointer,
+  deviceConfig,
+  useDeviceBars,
+  visitorsY,
+};
+
+export type { Visits };

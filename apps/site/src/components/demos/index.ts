@@ -115,6 +115,10 @@ import {
   ChartHeatmapLabelsDemo,
 } from "~/components/demos/chart-heatmap";
 import {
+  ChartScrollDemo,
+  ChartScrollStartDemo,
+} from "~/components/demos/chart-scroll";
+import {
   ChatDemo,
   MessageDemo,
   PromptInputCommandDemo,
@@ -643,6 +647,8 @@ const demos = {
   "chart-heatmap-labels": ChartHeatmapLabelsDemo,
   "chart-line": ChartLineDemo,
   "chart-pie": ChartPieDemo,
+  "chart-scroll": ChartScrollDemo,
+  "chart-scroll-start": ChartScrollStartDemo,
   chat: ChatDemo,
   citation: CitationDemo,
   "citation-group": CitationGroupDemo,

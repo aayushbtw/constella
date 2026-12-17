@@ -80,6 +80,8 @@ The tooltip is a popover's surface, not the Tooltip's inverted one: it holds fig
 
 Under RTL the header, legend and tooltip flip; the plot doesn't. Time and figures read left to right in most RTL locales, as in shadcn's charts.
 
+A chart with more x values than its width holds scrolls sideways instead of squeezing them (`minWidth`), and looks the same as any other chart while they fit. It opens on the latest end; a ranking opens on its first (`scrollStart="start"`). There is no scrollbar and no buttons: `scrollFade.x` shows there's more, the cursor is `grab` over the plot and `grabbing` while a mouse drags it, and a vertical wheel scrolls the page, as over any block with height. The left y labels stay pinned once the plot moves under them, in the same 12px `textMuted` with no background or divider, and the left fade starts after them. The focused point scrolls clear of the fade, scrolling closes the tooltip, and the chart's box draws the ring, since the scroller would clip the plot's own. Nothing here eases: a drag is direct and a key press lands at once.
+
 The legend is a row of small ghost toggles that wraps, pulled back to line its first dot up with the text above. Labels are regular, so the legend never outranks the title. Every entry starts shown, so shown stays quiet (`textPrimary`, filled dot) and hidden reads: `textMuted` and a hollow dot, never color alone. The change fades on `ease` at `hover` speed, like a toggle's fill. The last shown entry can't be hidden in the examples; an empty chart answers nothing.
 
 A clicked legend entry moves the plot for `chart` on `out`; from the keyboard it snaps. Values ease; shapes don't morph. Each type moves as below:
@@ -249,7 +251,7 @@ Its scrollbar is an overlay: a 10px rail with a `border` thumb on full corners, 
 
 ## Scroll fade
 
-A mask over the scroller, not a gradient in the page's color, so it works on any surface. An edge fades only while content is past it, up to `min(12%, space.xl)` deep and in full once `2 × space.xl` is past, driven by the scroll itself, so a list at rest is never dimmed. Without scroll-driven animations both edges fade.
+A mask over the scroller, not a gradient in the page's color, so it works on any surface. An edge fades only while content is past it, up to `min(12%, space.xl)` deep and in full once `2 × space.xl` is past, driven by the scroll itself, so a list at rest is never dimmed. Without scroll-driven animations both edges fade, unless the component tracks its own scroll and turns off the edge with nothing past it (`atStart`, `atEnd`). A scroller with something pinned at its left, as a chart's y labels are, starts that fade after it (`leftInset`), so the pinned part stays clear.
 
 ## Segmented control
 

@@ -17,6 +17,7 @@ import type {
   ChartProps as ChartPrimitiveProps,
   ChartTooltipBodyRenderContext,
 } from "@tanstack/charts/react/tooltip";
+import { portal } from "@tanstack/charts/tooltip/portal";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ComponentProps, FocusEvent, KeyboardEvent } from "react";
 
@@ -25,6 +26,10 @@ import type {
   ChartConfig,
   ChartIndicatorVariant,
 } from "@/components/tanstack/chart-legend";
+import {
+  chartScroll,
+  useChartScroll,
+} from "@/components/tanstack/use-chart-scroll";
 import type { Sx } from "@/lib/constella/styles";
 import { typeStyles, withStyles } from "@/lib/constella/styles";
 import {
@@ -455,6 +460,46 @@ const withChartDefaults = <
       }
     : withTickLabelSize(definition);
 
+// In the top layer, so the scroller's clip and fade spare the tooltip.
+const withTooltipPortal = <
+  TDatum,
+  TXValue extends ChartValue,
+  TYValue extends ChartValue,
+>(
+  definition: DomChartDefinition<TDatum, TXValue, TYValue>
+): DomChartDefinition<TDatum, TXValue, TYValue> => {
+  const { tooltip } = definition;
+
+  if (tooltip === undefined || tooltip === false) {
+    return definition;
+  }
+
+  const options = "use" in tooltip ? tooltip : { use: tooltip };
+
+  return {
+    ...definition,
+    tooltip: { ...options, portal: options.portal ?? portal },
+  };
+};
+
+// TanStack's own rule for when its svg is a tab stop.
+const takesKeys = <
+  TDatum,
+  TXValue extends ChartValue,
+  TYValue extends ChartValue,
+>(
+  { cursor, focus, keyboard }: DomChartDefinition<TDatum, TXValue, TYValue>,
+  tabIndex = 0
+) =>
+  keyboard !== false &&
+  focus !== false &&
+  cursor?.mode !== "free" &&
+  tabIndex >= 0;
+
+const chartScrollStarts = ["start", "end"] as const;
+
+type ChartScrollStart = (typeof chartScrollStarts)[number];
+
 /** Renders a TanStack Charts definition in the theme's palette, with a `ChartTooltipContent` unless `renderTooltipBody` replaces it. Axis labels default to 12px. */
 function Chart<
   TDatum,
@@ -463,9 +508,11 @@ function Chart<
 >({
   animate = false,
   config,
+  minWidth = 0,
   onFocusChange,
   onRender,
   renderTooltipBody,
+  scrollStart = "end",
   sx,
   ...props
 }: Styled<ChartPrimitiveProps<TDatum, TXValue, TYValue>> & {
@@ -473,6 +520,10 @@ function Chart<
   animate?: boolean;
   /** Names the series in the default tooltip. */
   config?: ChartConfig;
+  /** The narrowest the chart draws, in px. A narrower container scrolls it sideways instead of squeezing it. */
+  minWidth?: number;
+  /** The x end a scrolling chart opens on. `end` is the last x value, the right in every locale. */
+  scrollStart?: ChartScrollStart;
 }) {
   // Where each axis label was painted, so only the ones a change adds or moves fade in; a resize
   // moves labels too, so only a new definition counts.
@@ -482,22 +533,36 @@ function Chart<
 
   const painted = useRef(props.definition);
 
-  const definition = useMemo(
-    () => withChartDefaults(props.definition),
-    [props.definition]
-  );
+  const scrolls =
+    props.width === undefined && Number.isFinite(minWidth) && minWidth > 0;
+
+  const definition = useMemo(() => {
+    const sized = withChartDefaults(props.definition);
+
+    return scrolls ? withTooltipPortal(sized) : sized;
+  }, [props.definition, scrolls]);
 
   const rendered = useRef<ChartRenderContext<TDatum, TXValue, TYValue>>(null);
   const focused = useRef<ChartPoint<TDatum, TXValue, TYValue>>(null);
   const keyedTo = useRef<string>(null);
 
+  const scroll = useChartScroll({
+    enabled: scrolls,
+    focused,
+    opensAtEnd: scrollStart === "end",
+    plotTakesKeys: takesKeys(definition, props.tabIndex),
+    rendered,
+  });
+
   const trackFocus: typeof onFocusChange = (point) => {
     focused.current = point;
+    scroll.follow(point);
     onFocusChange?.(point);
   };
 
   // TanStack walks x, then y, on every arrow, so on a grid Right would go down a column.
   const moveInGrid = (event: KeyboardEvent) => {
+    scroll.trackKeys();
     const step = gridSteps.get(event.key);
 
     if (
@@ -559,10 +624,13 @@ function Chart<
 
   const fadeLabels: typeof onRender = (context) => {
     rendered.current = context;
+    scroll.settle(context);
     const changed = painted.current !== props.definition;
     painted.current = props.definition;
 
-    for (const label of context.svg.querySelectorAll(".ts-chart__axes text")) {
+    for (const label of context.svg.querySelectorAll<SVGTextElement>(
+      ".ts-chart__axes text"
+    )) {
       const at = {
         text: label.textContent,
         x: Number(label.getAttribute("x")),
@@ -579,10 +647,12 @@ function Chart<
 
       if (animate && changed && moved) {
         // From partway, never from nothing: the old label is already gone.
-        label.animate([{ opacity: 0.4 }, { opacity: 1 }], {
-          duration: tweenFor,
-          easing: easings.crossfade,
-        });
+        for (const shown of [label, scroll.pinned(label)]) {
+          shown?.animate([{ opacity: 0.4 }, { opacity: 1 }], {
+            duration: tweenFor,
+            easing: easings.crossfade,
+          });
+        }
       }
 
       placed.current.set(label, at);
@@ -591,20 +661,43 @@ function Chart<
     onRender?.(context);
   };
 
+  const primitiveProps = {
+    onFocusChange: trackFocus,
+    onRender: fadeLabels,
+    renderTooltipBody: renderTooltipBody ?? renderConfigTooltip,
+    ...props,
+    definition,
+  };
+
   return (
     <div
       data-slot="chart"
       onBlur={clearInGrid}
       onKeyDownCapture={moveInGrid}
-      {...stylex.props([typeStyles.captionLg, styles.root], sx)}
+      {...scroll.root}
+      {...stylex.props(
+        [typeStyles.captionLg, styles.root, scrolls && chartScroll.root],
+        sx
+      )}
     >
-      <ChartPrimitive
-        onFocusChange={trackFocus}
-        onRender={fadeLabels}
-        renderTooltipBody={renderTooltipBody ?? renderConfigTooltip}
-        {...props}
-        definition={definition}
-      />
+      {scrolls ? (
+        <>
+          <div
+            data-scroll-start={scrollStart}
+            data-slot="chart-scroll"
+            {...scroll.scroller}
+          >
+            <ChartPrimitive
+              {...primitiveProps}
+              {...stylex.props(chartScroll.plot(minWidth))}
+              initialWidth={Math.max(props.initialWidth ?? 640, minWidth)}
+            />
+          </div>
+          <svg aria-hidden="true" data-slot="chart-axis" {...scroll.axis} />
+        </>
+      ) : (
+        <ChartPrimitive {...primitiveProps} />
+      )}
     </div>
   );
 }
@@ -619,6 +712,9 @@ export {
   ChartTooltipValue,
   chartCell,
   chartGroupScale,
+  chartScrollStarts,
   chartTickFormat,
   useChartTween,
 };
+
+export type { ChartScrollStart };
