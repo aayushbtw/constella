@@ -556,7 +556,7 @@ function Chart<
 
   const trackFocus: typeof onFocusChange = (point) => {
     focused.current = point;
-    scroll.follow(point);
+    scroll.follow();
     onFocusChange?.(point);
   };
 

@@ -190,9 +190,12 @@ const wideGrid = defineChart({
 
 type ChartProps = ComponentProps<typeof Chart<{ id: string }>>;
 
+const setBox = (width: number) =>
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(width);
+
 /** Draws a chart 1000px wide in a box `box` wide, as jsdom has no layout. */
 const drawScroll = (props: Partial<ChartProps> = {}, box = 400) => {
-  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(box);
+  setBox(box);
 
   vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(
     Math.max(box, 1000)
@@ -444,6 +447,33 @@ describe("Chart minWidth", () => {
     expect(at()).toBe("w1");
 
     scrollTo(200);
+    expect(onFocusChange).toHaveBeenLastCalledWith(null);
+  });
+
+  it("the keyboard keeps its point when the plot scrolls under a still mouse", () => {
+    const { plot, scroller } = drawScroll({ scrollStart: "start" });
+    const still = { clientX: 200, clientY: 100 };
+    fireEvent.pointerMove(plot, still);
+    plot.focus();
+    fireEvent.keyDown(plot, { key: "End" });
+    fireEvent.pointerMove(plot, still);
+    expect(at()).toBe("w24");
+
+    fireEvent.keyDown(plot, { key: "Home" });
+    expect(at()).toBe("w1");
+    expect(scroller.scrollLeft).toBe(0);
+  });
+
+  it("keeps the keyboard's point when a resize, not the reader, moves the plot", () => {
+    const { plot, scrollTo } = drawScroll({ scrollStart: "start" });
+    plot.focus();
+    fireEvent.keyDown(plot, { key: "End" });
+
+    setBox(900);
+    scrollTo(100);
+    expect(at()).toBe("w24");
+
+    scrollTo(50);
     expect(onFocusChange).toHaveBeenLastCalledWith(null);
   });
 

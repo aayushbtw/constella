@@ -62,12 +62,9 @@ const scrollRange = (el: HTMLElement) => el.scrollWidth - el.clientWidth;
 const fromLeft = (el: HTMLElement) =>
   isRtl(el) ? scrollRange(el) + el.scrollLeft : el.scrollLeft;
 
-/** Scrolls to a distance from the left end. Returns whether that moved it. */
+/** Scrolls to a distance from the left end. */
 const scrollFromLeft = (el: HTMLElement, left: number) => {
-  const was = el.scrollLeft;
   el.scrollLeft += left - fromLeft(el);
-
-  return el.scrollLeft !== was;
 };
 
 // The cleanup for an effect that tracks nothing.
@@ -100,8 +97,10 @@ function useChartScroll<
   const atEnd = useRef(true);
   // Whether the keyboard moved last: only its point is scrolled to.
   const keyed = useRef(false);
-  // A scroll set here, whose event is still to come, as opposed to the reader's.
-  const settling = useRef(false);
+  // Where the mouse was last, as WebKit reports a move when the plot scrolls under a still one.
+  const mouse = useRef<{ x: number; y: number }>(null);
+  // Where the scroller was last measured, so a scroll to elsewhere is the reader's.
+  const measured = useRef({ left: 0, range: 0 });
   const pan = useRef<{ left: number; moved: boolean; x: number }>(null);
 
   const [more, setMore] = useState({ left: false, right: false, rtl: false });
@@ -115,6 +114,7 @@ function useChartScroll<
     const right = scrollRange(el) - fromLeft(el) >= 1;
     const rtl = isRtl(el);
     atEnd.current = !right;
+    measured.current = { left: el.scrollLeft, range: scrollRange(el) };
 
     setMore((was) =>
       was.left === left && was.right === right && was.rtl === rtl
@@ -129,14 +129,21 @@ function useChartScroll<
     }
   }, [focused, rendered]);
 
-  const reveal = (point: ChartPoint<TDatum, TXValue, TYValue>) => {
+  /** Scrolls the keyboard's point into view. */
+  const reveal = useCallback(() => {
     const el = scroller.current;
 
     if (el === null || rendered.current === null || !keyed.current) {
       return;
     }
 
-    const { chart, scales } = rendered.current.scene;
+    const { chart, points, scales } = rendered.current.scene;
+    const point = points.find(({ key }) => key === focused.current?.key);
+
+    if (point === undefined) {
+      return;
+    }
+
     const half = (scales.x?.bandwidth ?? 0) / 2;
 
     // Clear of the fade, which is as deep.
@@ -144,9 +151,12 @@ function useChartScroll<
     const least = point.x + half + pad - el.clientWidth;
     const most = point.x - half - pad - chart.x;
 
-    const left = Math.max(0, Math.min(Math.max(fromLeft(el), least), most));
-    settling.current = scrollFromLeft(el, left) || settling.current;
-  };
+    scrollFromLeft(
+      el,
+      Math.max(0, Math.min(Math.max(fromLeft(el), least), most))
+    );
+    measure(el);
+  }, [focused, measure, rendered]);
 
   const pinAxis = useCallback(
     ({ scene, svg }: ChartRenderContext<TDatum, TXValue, TYValue>) => {
@@ -176,25 +186,16 @@ function useChartScroll<
 
   const settle = (context: ChartRenderContext<TDatum, TXValue, TYValue>) => {
     pinAxis(context);
-
-    const point = context.scene.points.find(
-      ({ key }) => key === focused.current?.key
-    );
-
-    if (point !== undefined) {
-      reveal(point);
-    }
+    reveal();
   };
 
-  const follow = (point: ChartPoint<TDatum, TXValue, TYValue> | null) => {
+  const follow = () => {
     // Focus repaints the labels without a render.
     if (rendered.current !== null) {
       pinAxis(rendered.current);
     }
 
-    if (point !== null) {
-      reveal(point);
-    }
+    reveal();
   };
 
   useLayoutEffect(() => {
@@ -209,16 +210,16 @@ function useChartScroll<
       pinAxis(rendered.current);
     }
 
-    settling.current = scrollFromLeft(el, opensAtEnd ? scrollRange(el) : 0);
+    scrollFromLeft(el, opensAtEnd ? scrollRange(el) : 0);
     measure(el);
 
     const sizes = new ResizeObserver(() => {
       if (opensAtEnd && atEnd.current) {
-        settling.current =
-          scrollFromLeft(el, scrollRange(el)) || settling.current;
+        scrollFromLeft(el, scrollRange(el));
       }
 
       measure(el);
+      reveal();
 
       // The tooltip would keep its place while its point moves away.
       if (scrollRange(el) > 0 && !keyed.current) {
@@ -233,7 +234,7 @@ function useChartScroll<
     return () => {
       sizes.disconnect();
     };
-  }, [clearFocus, enabled, measure, opensAtEnd, pinAxis, rendered]);
+  }, [clearFocus, enabled, measure, opensAtEnd, pinAxis, rendered, reveal]);
 
   const moreAtStart = more.rtl ? more.right : more.left;
   const moreAtEnd = more.rtl ? more.left : more.right;
@@ -258,7 +259,16 @@ function useChartScroll<
       onPointerDownCapture: () => {
         keyed.current = false;
       },
-      onPointerMoveCapture: () => {
+      onPointerMoveCapture: (event: PointerEvent) => {
+        const { clientX: x, clientY: y } = event;
+
+        if (enabled && mouse.current?.x === x && mouse.current.y === y) {
+          event.stopPropagation();
+
+          return;
+        }
+
+        mouse.current = { x, y };
         keyed.current = false;
       },
     },
@@ -323,13 +333,15 @@ function useChartScroll<
         setPanning(false);
       },
       onScroll: (event: UIEvent<HTMLElement>) => {
-        measure(event.currentTarget);
+        const el = event.currentTarget;
+        const { left, range } = measured.current;
 
-        if (settling.current) {
-          settling.current = false;
-        } else {
+        // A resize can clamp the position, and its event can come before the observer.
+        if (el.scrollLeft !== left && scrollRange(el) === range) {
           clearFocus();
         }
+
+        measure(el);
       },
       ref: scroller,
       tabIndex: scrollable && !plotTakesKeys ? 0 : -1,
