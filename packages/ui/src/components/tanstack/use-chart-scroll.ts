@@ -259,6 +259,9 @@ function useChartScroll<
       onPointerDownCapture: () => {
         keyed.current = false;
       },
+      onPointerLeave: () => {
+        mouse.current = null;
+      },
       onPointerMoveCapture: (event: PointerEvent) => {
         const { clientX: x, clientY: y } = event;
 
