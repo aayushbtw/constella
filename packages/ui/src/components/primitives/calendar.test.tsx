@@ -72,6 +72,7 @@ describe("calendar", () => {
     }
 
     const calendar = components.find((entry) => entry.label === "Trip dates");
+
     expect(calendar?.actions).toStrictEqual(
       expect.arrayContaining(["setValue", "previous", "next"])
     );
@@ -114,6 +115,7 @@ describe("calendar", () => {
         today="2026-06-18"
       />
     );
+
     expect(screen.queryByRole("gridcell", { name: /May 31/u })).toBeNull();
     expect(screen.getAllByRole("gridcell", { name: /June 30/u })).toHaveLength(
       1
@@ -129,10 +131,13 @@ describe("calendar", () => {
     const year = screen.getByRole("combobox", { name: "Year" });
 
     fireEvent.change(month, { target: { value: "2" } });
+
     expect(screen.getByRole("grid").getAttribute("aria-label")).toBe(
       "February 1990"
     );
+
     fireEvent.change(year, { target: { value: "1955" } });
+
     expect(screen.getByRole("grid").getAttribute("aria-label")).toBe(
       "February 1955"
     );
@@ -149,6 +154,7 @@ describe("calendar", () => {
     ]);
 
     fireEvent.change(year, { target: { value: "1930" } });
+
     expect(
       [...month.querySelectorAll("option:disabled")].map(
         (option) => option.textContent
@@ -159,6 +165,7 @@ describe("calendar", () => {
   it("an agent jumps the calendar to a month with setMonth, and the selects follow", async () => {
     render(<BirthDate />);
     const calendar = entries().find((entry) => entry.label === "Date of birth");
+
     expect(calendar).toMatchObject({ max: "2026-06-18", min: "1930-03-15" });
     expect(calendar?.actions).toContain("setMonth");
 
@@ -187,6 +194,7 @@ describe("calendar", () => {
     );
     fireEvent.click(screen.getByRole("gridcell", { name: /June 10,/u }));
     fireEvent.click(screen.getByRole("gridcell", { name: /June 25,/u }));
+
     expect(onValueChange.mock.calls.map(([value]) => value)).toStrictEqual([
       "2026-06-10",
     ]);

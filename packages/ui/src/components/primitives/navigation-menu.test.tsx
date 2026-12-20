@@ -95,6 +95,7 @@ describe("navigation-menu", () => {
 
   it("the menu renders its own viewport, and a top-level link is the current page", () => {
     render(<Site />);
+
     expect(viewport()?.hidden).toBe(true);
     expect(
       screen.getByRole("link", { name: "Docs" }).getAttribute("aria-current")
@@ -107,12 +108,14 @@ describe("navigation-menu", () => {
     render(<Site />);
     hover(trigger("Guides"));
     await wait(100);
+
     expect(trigger("Guides").getAttribute("aria-expanded")).toBe("true");
     expect(panelLinks()).toStrictEqual(["Introduction", "Installation"]);
     expect(viewport()?.dataset.skipMotion).toBeUndefined();
 
     leave(trigger("Guides"));
     await wait(100);
+
     expect(trigger("Guides").getAttribute("aria-expanded")).toBe("false");
   });
 
@@ -121,10 +124,12 @@ describe("navigation-menu", () => {
     render(<Site />);
     hover(trigger("Guides"));
     await wait(100);
+
     expect(viewport()?.dataset.moving).toBeUndefined();
 
     hover(trigger("Status"));
     await wait(10);
+
     expect(trigger("Status").getAttribute("aria-expanded")).toBe("true");
     expect(viewport()?.dataset.moving).toBe("true");
     expect(
@@ -135,6 +140,7 @@ describe("navigation-menu", () => {
     expect(panelLinks()).toContain("Done");
 
     await wait(300);
+
     expect(viewport()?.dataset.moving).toBeUndefined();
   });
 
@@ -144,16 +150,21 @@ describe("navigation-menu", () => {
       trigger("Guides").focus();
     });
     await pressKeys("Enter");
+
     expect(trigger("Guides").getAttribute("aria-expanded")).toBe("true");
     expect(viewport()?.dataset.skipMotion).toBe("true");
     expect(trigger("Guides").dataset.skipMotion).toBe("true");
 
     await pressKeys("ArrowDown");
+
     expect(document.activeElement?.textContent).toBe("Introduction");
+
     await pressKeys("ArrowDown");
+
     expect(document.activeElement?.textContent).toBe("Installation");
 
     await pressKeys("Escape");
+
     expect(trigger("Guides").getAttribute("aria-expanded")).toBe("false");
     expect(document.activeElement).toBe(trigger("Guides"));
   });
@@ -170,6 +181,7 @@ describe("navigation-menu", () => {
     });
     await pressKeys("Enter");
     await pressKeys("Escape");
+
     expect(trigger("Guides").getAttribute("aria-expanded")).toBe("false");
     expect(trigger("Guides").dataset.skipMotion).toBe("true");
 
@@ -177,6 +189,7 @@ describe("navigation-menu", () => {
     act(() => {
       screen.getByRole("button", { name: "Outside" }).focus();
     });
+
     expect(trigger("Guides").getAttribute("aria-expanded")).toBe("false");
     expect(trigger("Guides").dataset.skipMotion).toBe("true");
 
@@ -185,6 +198,7 @@ describe("navigation-menu", () => {
     await wait(100);
     leave(trigger("Guides"));
     await wait(100);
+
     expect(trigger("Guides").getAttribute("aria-expanded")).toBe("false");
     expect(trigger("Guides").dataset.skipMotion).toBeUndefined();
   });
@@ -195,12 +209,17 @@ describe("navigation-menu", () => {
       trigger("Guides").focus();
     });
     await pressKeys("ArrowRight");
+
     expect(document.activeElement).toBe(trigger("Status"));
+
     await pressKeys("ArrowRight");
+
     expect(document.activeElement).toBe(
       screen.getByRole("link", { name: "Docs" })
     );
+
     await pressKeys("ArrowLeft");
+
     expect(document.activeElement).toBe(trigger("Status"));
   });
 
@@ -208,8 +227,11 @@ describe("navigation-menu", () => {
     render(<Site />);
     fireEvent.click(trigger("Status"));
     const done = screen.getByRole("link", { name: "Done" });
+
     expect(done.dataset.hasIcon).toBe("");
+
     fireEvent.click(done);
+
     expect(trigger("Status").getAttribute("aria-expanded")).toBe("false");
   });
 
@@ -245,13 +267,16 @@ describe("navigation-menu", () => {
     );
     fireEvent.click(trigger("Components"));
     fireEvent.click(trigger("Overlays"));
+
     expect(
       document.querySelectorAll("[data-slot='navigation-menu-viewport']")
     ).toHaveLength(1);
     expect(screen.getByRole("link", { name: "Forms" }).className).toBe(
       screen.getByRole("link", { name: "Docs" }).className
     );
+
     const dialog = screen.getByRole("link", { name: "Dialog" });
+
     expect(dialog.className).not.toBe(
       screen.getByRole("link", { name: "Docs" }).className
     );
@@ -285,6 +310,7 @@ describe("navigation-menu", () => {
     }
 
     const [menu] = entries();
+
     expect(menu?.component).toBe("navigation-menu");
     expect(menu?.label).toBe("Main");
     expect(menu?.items?.map((item) => item.label)).toStrictEqual([
@@ -298,6 +324,7 @@ describe("navigation-menu", () => {
         steps: [{ action: "setValue", args: ["status"], ref: "Main" }],
       });
     });
+
     expect(result?.ok, result?.error?.message).toBe(true);
     expect(trigger("Status").getAttribute("aria-expanded")).toBe("true");
   });

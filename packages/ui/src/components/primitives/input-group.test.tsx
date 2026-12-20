@@ -107,6 +107,7 @@ describe("input-group", () => {
   it("the control sits where the group's child selectors look for it", () => {
     render(<Profile />);
     const input = website();
+
     expect(input.dataset).toMatchObject({ slot: "input" });
     expect(input.parentElement?.dataset).toMatchObject({
       slot: "input-group-input",
@@ -116,10 +117,12 @@ describe("input-group", () => {
     ).toBe("sm");
 
     const bio = screen.getByRole("textbox", { name: "Bio" });
+
     expect(bio.dataset).toMatchObject({ slot: "textarea" });
     expect(bio.parentElement?.dataset).toMatchObject({ slot: "input-group" });
 
     const search = screen.getByRole("textbox", { name: "Search" });
+
     expect(
       search.closest<HTMLElement>("[data-slot='input-group']")?.dataset.size
     ).toBe("lg");
@@ -131,6 +134,7 @@ describe("input-group", () => {
   it("a Field names, describes, disables and invalidates the group's control", () => {
     render(<Profile />);
     const input = website();
+
     expect(input.getAttribute("name")).toBe("website");
     expect(input.getAttribute("aria-describedby")).toBe(
       screen.getByText("Shown on your profile.").id
@@ -150,10 +154,13 @@ describe("input-group", () => {
   it("pressing an addon's text focuses the control", () => {
     render(<Profile />);
     fireEvent.click(screen.getByText("https://"));
+
     expect(document.activeElement).toBe(
       screen.getByRole("textbox", { name: "Website" })
     );
+
     fireEvent.click(screen.getByText("0 / 280"));
+
     expect(document.activeElement).toBe(
       screen.getByRole("textbox", { name: "Bio" })
     );
@@ -230,6 +237,7 @@ describe("input-group", () => {
   it("a toggle flips once per press and takes the addon's button inset", () => {
     render(<Favorite />);
     const favorite = screen.getByRole("button", { name: "Favorite" });
+
     expect(favorite.getAttribute("type")).toBe("button");
     expect(favorite.dataset).toMatchObject({
       inputGroupButton: "",
@@ -239,8 +247,11 @@ describe("input-group", () => {
     expect(favorite.getAttribute("aria-pressed")).toBe("false");
 
     fireEvent.click(favorite);
+
     expect(favorite.getAttribute("aria-pressed")).toBe("true");
+
     fireEvent.click(favorite);
+
     expect(favorite.getAttribute("aria-pressed")).toBe("false");
   });
 
@@ -262,6 +273,7 @@ describe("input-group", () => {
       </InputGroup>
     );
     const copy = screen.getByRole("button", { name: "Copy" });
+
     expect(copy.dataset).toMatchObject({
       inputGroupButton: "",
       size: "icon-xs",
@@ -275,6 +287,7 @@ describe("input-group", () => {
         screen.getAllByRole("status").map((region) => region.textContent)
       ).toContain("Copied");
     });
+
     expect(writeText).toHaveBeenCalledWith("https://x.com/acme");
     expect(screen.getByRole("button", { name: "Copy" })).toBe(copy);
   });

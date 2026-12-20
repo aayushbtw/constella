@@ -88,8 +88,11 @@ describe("hover-card", () => {
 
     fireEvent.pointerEnter(trigger, { pointerType: "mouse" });
     await wait(Number.parseFloat(durations.hoverCardDelay) - 1);
+
     expect(content()).toBeNull();
+
     await wait(1);
+
     expect(screen.getByText("Tools for teams that ship.")).toBeInstanceOf(
       Element
     );
@@ -101,8 +104,11 @@ describe("hover-card", () => {
       pointerType: "mouse",
     });
     await wait(Number.parseFloat(durations.hoverCardCloseDelay) - 1);
+
     expect(Object.hasOwn(trigger.dataset, "open")).toBe(true);
+
     await wait(1);
+
     expect(Object.hasOwn(trigger.dataset, "open")).toBe(false);
   });
 
@@ -128,18 +134,22 @@ describe("hover-card", () => {
     act(() => {
       void controller.open({ payload: people[0] });
     });
+
     expect(Object.hasOwn(content()?.dataset ?? {}, "moving")).toBe(false);
 
     fireEvent.pointerEnter(screen.getByRole("link", { name: "emil" }), {
       pointerType: "mouse",
     });
+
     expect(screen.getByText("Design engineer.")).toBeInstanceOf(Element);
     expect(Object.hasOwn(content()?.dataset ?? {}, "moving")).toBe(true);
 
     await wait(Number.parseFloat(durations.move) - 1);
+
     expect(Object.hasOwn(content()?.dataset ?? {}, "moving")).toBe(true);
 
     await wait(1);
+
     expect(Object.hasOwn(content()?.dataset ?? {}, "moving")).toBe(false);
   });
 
@@ -151,7 +161,9 @@ describe("hover-card", () => {
 
     tabTo(screen.getByRole("link", { name: "shadcn" }));
     await wait(Number.parseFloat(durations.hoverCardDelay) - 1);
+
     expect(content()).toBeNull();
+
     await wait(1);
     tabTo(screen.getByRole("link", { name: "Building shadcn/ui." }));
     tabTo(emil);
@@ -191,17 +203,24 @@ describe("hover-card", () => {
 
     tabTo(shadcn);
     await wait(Number.parseFloat(durations.hoverCardDelay));
+
     expect(Object.hasOwn(shadcn.dataset, "open")).toBe(true);
+
     act(() => {
       shadcn.blur();
     });
+
     expect(Object.hasOwn(shadcn.dataset, "open")).toBe(false);
+
     await wait(Number.parseFloat(durations.hoverCardCloseDelay));
 
     fireEvent.pointerEnter(emil, { pointerType: "mouse" });
     await wait(Number.parseFloat(durations.hoverCardDelay) - 1);
+
     expect(Object.hasOwn(emil.dataset, "open")).toBe(false);
+
     await wait(1);
+
     expect(Object.hasOwn(emil.dataset, "open")).toBe(true);
   });
 
@@ -215,6 +234,7 @@ describe("hover-card", () => {
     act(() => {
       void controller.open({ payload: people[1] });
     });
+
     expect(Object.hasOwn(content()?.dataset ?? {}, "moving")).toBe(true);
 
     act(() => {
@@ -244,6 +264,7 @@ describe("hover-card", () => {
         </HoverCardTrigger>
       </>
     );
+
     expect(screen.getAllByRole("link")).toHaveLength(2);
   });
 

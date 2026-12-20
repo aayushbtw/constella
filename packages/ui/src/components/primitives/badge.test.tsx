@@ -8,6 +8,7 @@ describe(Badge, () => {
     render(<Badge variant="outline">New</Badge>);
 
     const badge = screen.getByText("New");
+
     expect(badge.tagName).toBe("SPAN");
     expect(badge.dataset).toMatchObject({
       size: "default",
@@ -29,6 +30,7 @@ describe(Badge, () => {
     );
 
     const link = screen.getByRole("link", { name: "v2" });
+
     expect(link.getAttribute("href")).toBe("/changelog");
     expect(link.dataset).toMatchObject({ color: "success", slot: "badge" });
     expect(link.className).not.toBe("");

@@ -149,6 +149,7 @@ describe("agent-names", () => {
       "Dimensions",
       "Dimensions",
     ]);
+
     expectAmbiguous(seen, { Dimensions: false });
   });
 

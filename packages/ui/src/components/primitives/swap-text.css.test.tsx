@@ -54,6 +54,7 @@ describe("swap-text.css", () => {
     );
 
     const torphProperties = [...(torph?.style ?? [])];
+
     expect(torphProperties).toContain("display");
     expect(
       torphProperties.filter(

@@ -306,6 +306,7 @@ describe("trace", () => {
     ]) {
       const resting = [...(pick(present)?.classList ?? [])];
       const entering = [...(pick(added)?.classList ?? [])];
+
       expect(entering).toStrictEqual(expect.arrayContaining(resting));
       expect(entering.length).toBeGreaterThan(resting.length);
     }

@@ -89,6 +89,7 @@ describe("approval", () => {
 
     approve = false;
     const refused = await agent.act(send);
+
     expect(refused.ok).toBe(false);
     expect(onSend).not.toHaveBeenCalled();
 
@@ -96,6 +97,7 @@ describe("approval", () => {
 
     try {
       const result = await agent.act(send);
+
       expect(result.ok, result.error?.message).toBe(true);
       expect(onSend).toHaveBeenCalledOnce();
     } finally {
@@ -119,6 +121,7 @@ describe("approval", () => {
     render(<ApprovalConfirm>Send mail</ApprovalConfirm>);
 
     const button = screen.getByRole("button", { name: "Send mail" });
+
     expect(button.dataset.agentConfirm).toBe("Allows this tool call");
     expect(button.dataset.slot).toBe("approval-confirm");
   });

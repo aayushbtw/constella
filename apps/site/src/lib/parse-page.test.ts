@@ -71,6 +71,7 @@ describe(parsePage, () => {
 
   it("the content folder has pages with code", () => {
     const total = pages.flatMap(({ body }) => copyLabels(body)).length;
+
     expect(total).toBeGreaterThan(100);
   });
 });

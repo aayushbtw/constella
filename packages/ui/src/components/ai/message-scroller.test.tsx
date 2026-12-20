@@ -369,6 +369,7 @@ describe("message-scroller", () => {
   it("opened at the start with more below, an agent presses Scroll to end and the thread follows its end", async () => {
     render(<Thread defaultScrollPosition="start" />);
     stubScroller(1000);
+
     expect(following()).toBe("false");
     expect(entries()).toContainEqual(
       expect.objectContaining({ actions: ["press"], label: "Scroll to end" })
@@ -391,9 +392,11 @@ describe("message-scroller", () => {
     stubScroller(1000);
 
     fireEvent.click(screen.getByRole("button", { name: "To answer" }));
+
     expect(layout.top).toBe(itemHeight);
 
     fireEvent.click(screen.getByRole("button", { name: "To start" }));
+
     expect(layout.top).toBe(0);
     expect(following()).toBe("false");
   });
@@ -401,6 +404,7 @@ describe("message-scroller", () => {
   it("older messages loaded above keep the message in view where it was", () => {
     render(<Thread defaultScrollPosition="start" />);
     stubScroller(1000);
+
     expect(layout.top).toBe(0);
 
     fireEvent.click(screen.getByRole("button", { name: "Load older" }));
@@ -428,6 +432,7 @@ describe("message-scroller", () => {
     );
 
     const conversation = screen.getByRole("region", { name: "Conversation" });
+
     expect(conversation.getAttribute("tabindex")).toBe("-1");
 
     stubScroller(1000);
@@ -498,6 +503,7 @@ describe("message-scroller", () => {
     render(<Chat replies={replies} />);
 
     const thread = screen.getByRole("list");
+
     expect(thread.getAttribute("aria-live")).toBe("polite");
     expect(thread.getAttribute("aria-relevant")).toBe("additions");
     expect(screen.getAllByRole("listitem")).toHaveLength(replies.length);
@@ -519,6 +525,7 @@ describe("message-scroller", () => {
     act(() => {
       viewport().scrollTop = 1000 - viewportHeight;
     });
+
     expect(following()).toBe("true");
 
     fireEvent.click(screen.getByRole("button", { name: "Ask" }));

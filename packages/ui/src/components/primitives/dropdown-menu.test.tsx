@@ -133,15 +133,18 @@ describe("dropdown-menu", () => {
     const onBilling = vi.fn<() => void>();
     render(<Account keepMounted onBilling={onBilling} />);
     const menu = await open();
+
     expect(Object.hasOwn(menu.dataset, "skipMotion")).toBe(false);
 
     const skipped = watchSkipMotion(menu);
     fireEvent.click(screen.getByRole("menuitem", { name: "Billing" }));
 
     expect(onBilling).toHaveBeenCalledOnce();
+
     await waitFor(() => {
       expect(Object.hasOwn(menu.dataset, "closed")).toBe(true);
     });
+
     expect(skipped()).toBe(true);
   });
 
@@ -157,14 +160,19 @@ describe("dropdown-menu", () => {
     const top = screen.getByRole("menuitemradio", { name: "Top" });
 
     expect(tick(checkbox)?.dataset).toHaveProperty("unchecked");
+
     fireEvent.click(checkbox);
+
     expect(checkbox.getAttribute("aria-checked")).toBe("true");
     expect(tick(checkbox)?.dataset).toHaveProperty("checked");
+
     fireEvent.click(checkbox);
+
     expect(checkbox.getAttribute("aria-checked")).toBe("false");
     expect(tick(checkbox)?.dataset).toHaveProperty("unchecked");
 
     fireEvent.click(bottom);
+
     expect(bottom.getAttribute("aria-checked")).toBe("true");
     expect(tick(top)?.dataset).toHaveProperty("unchecked");
 
@@ -187,6 +195,7 @@ describe("dropdown-menu", () => {
     subTrigger.focus();
     fireEvent.keyDown(subTrigger, { key: "ArrowRight" });
     const submenu = await screen.findByRole("menu", { name: "Invite users" });
+
     expect(submenu.dataset).toMatchObject({ size: "sm", slot: "menu-content" });
     expect(Object.hasOwn(subTrigger.dataset, "open")).toBe(true);
 
@@ -194,6 +203,7 @@ describe("dropdown-menu", () => {
     await waitFor(() => {
       expect(screen.queryByRole("menu", { name: "Invite users" })).toBeNull();
     });
+
     expect(document.activeElement).toBe(subTrigger);
   });
 
@@ -201,13 +211,16 @@ describe("dropdown-menu", () => {
     render(<Rows />);
 
     fireEvent.click(screen.getByRole("button", { name: "More for Roadmap" }));
+
     await expect(screen.findByText("Roadmap")).resolves.toBeInstanceOf(Element);
+
     fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
     await waitFor(() => {
       expect(screen.queryByRole("menu")).toBeNull();
     });
 
     fireEvent.click(screen.getByRole("button", { name: "More for Budget" }));
+
     await expect(screen.findByText("Budget")).resolves.toBeInstanceOf(Element);
     expect(screen.queryByText("Roadmap")).toBeNull();
   });
@@ -217,6 +230,7 @@ describe("dropdown-menu", () => {
     await open();
 
     const profile = screen.getByRole("menuitem", { name: "Profile" });
+
     expect(profile.getAttribute("aria-keyshortcuts")).toBe("Control+Shift+P");
     expect(
       profile.querySelector(":scope > [data-slot='menu-shortcut']:last-child")
@@ -234,6 +248,7 @@ describe("dropdown-menu", () => {
       </DropdownMenu>
     );
     const item = await screen.findByRole("menuitem", { name: "Delete" });
+
     expect(Object.hasOwn(item.dataset, "destructive")).toBe(true);
     expect(Object.hasOwn(item.dataset, "color")).toBe(false);
   });
@@ -250,6 +265,7 @@ describe("dropdown-menu", () => {
     );
     const insetItem = await screen.findByRole("menuitem", { name: "Inset" });
     const flush = screen.getByRole("menuitem", { name: "Flush" });
+
     expect(Object.hasOwn(insetItem.dataset, "inset")).toBe(true);
     expect(Object.hasOwn(flush.dataset, "inset")).toBe(false);
   });
@@ -293,6 +309,7 @@ describe("dropdown-menu", () => {
 
     expect(pressed.ok, pressed.error?.message).toBe(true);
     expect(onBilling).toHaveBeenCalledOnce();
+
     await waitFor(() => {
       expect(screen.queryByRole("menu")).toBeNull();
     });

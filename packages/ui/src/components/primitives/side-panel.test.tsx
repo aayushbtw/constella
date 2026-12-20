@@ -105,6 +105,7 @@ describe("side-panel", () => {
     render(<Activity />);
 
     const trigger = row("Signed in");
+
     expect(trigger.dataset.slot).toBe("dialog-trigger");
     expect(trigger.matches("[data-item][data-size='sm']")).toBe(true);
   });
@@ -112,6 +113,7 @@ describe("side-panel", () => {
   it("another row takes the open panel over: it shows that row's payload, and the open mark moves", async () => {
     render(<Activity />);
     await openRow();
+
     expect(Object.hasOwn(row("Signed in").dataset, "open")).toBe(true);
 
     await openRow("Changed model");
@@ -131,6 +133,7 @@ describe("side-panel", () => {
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });
+
     expect(screen.getByTestId("slot").childElementCount).toBe(0);
     expect(document.activeElement).toBe(row("Changed model"));
   });
@@ -151,6 +154,7 @@ describe("side-panel", () => {
     await openRow();
 
     const close = screen.getByRole("button", { name: "Close" });
+
     expect(close.dataset.slot).toBe("side-panel-close-button");
     expect(close.querySelector("svg")).not.toBeNull();
     expect(close.parentElement?.lastElementChild).toBe(close);
@@ -202,6 +206,7 @@ describe("side-panel", () => {
     });
 
     expect(opened.ok, opened.error?.message).toBe(true);
+
     await screen.findByRole("dialog", { name: "Changed model" });
 
     const entries = agent
@@ -226,6 +231,7 @@ describe("side-panel", () => {
     });
 
     expect(pressed.ok, pressed.error?.message).toBe(true);
+
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });

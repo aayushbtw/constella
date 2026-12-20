@@ -51,6 +51,7 @@ describe("toggle-group", () => {
 
   it("the group and its items mirror its options as data attributes", () => {
     render(<Formatting size="sm" spacing={0} variant="outline" />);
+
     expect(
       screen.getByRole("group", { name: "Formatting" }).dataset
     ).toMatchObject({
@@ -69,16 +70,19 @@ describe("toggle-group", () => {
   it("one pressed at a time: a press replaces the other, and a second press clears it", () => {
     render(<Formatting defaultValue={["bold"]} />);
     fireEvent.click(button("Italic"));
+
     expect(isPressed("Bold")).toBe(false);
     expect(isPressed("Italic")).toBe(true);
 
     fireEvent.click(button("Italic"));
+
     expect(isPressed("Italic")).toBe(false);
   });
 
   it("deselectable={false} keeps one pressed", () => {
     render(<Formatting defaultValue={["bold"]} deselectable={false} />);
     fireEvent.click(button("Bold"));
+
     expect(isPressed("Bold")).toBe(true);
   });
 
@@ -86,6 +90,7 @@ describe("toggle-group", () => {
     render(<Formatting multiple />);
     fireEvent.click(button("Bold"));
     fireEvent.click(button("Italic"));
+
     expect(isPressed("Bold")).toBe(true);
     expect(isPressed("Italic")).toBe(true);
   });
@@ -93,6 +98,7 @@ describe("toggle-group", () => {
   it("a controlled group reports its narrowed values", () => {
     render(<Controlled />);
     fireEvent.click(button("B"));
+
     expect(screen.getByRole("status").textContent).toBe("a,b");
     expect(isPressed("B")).toBe(true);
   });
@@ -100,15 +106,18 @@ describe("toggle-group", () => {
   it("a disabled item stays reachable but ignores presses", () => {
     render(<Formatting multiple />);
     const underline = button("Underline");
+
     expect(underline.getAttribute("aria-disabled")).toBe("true");
     expect(underline.matches("[data-disabled]")).toBe(true);
     expect(underline.matches(":disabled")).toBe(false);
 
     fireEvent.click(underline);
+
     expect(isPressed("Underline")).toBe(false);
 
     button("Italic").focus();
     fireEvent.keyDown(button("Italic"), { key: "ArrowRight" });
+
     expect(document.activeElement).toBe(underline);
   });
 
@@ -117,7 +126,9 @@ describe("toggle-group", () => {
 
     for (const name of ["Bold", "Italic", "Underline", "Strike"]) {
       expect(button(name).matches("[data-disabled]")).toBe(true);
+
       fireEvent.click(button(name));
+
       expect(isPressed(name)).toBe(false);
     }
   });
@@ -133,8 +144,11 @@ describe("toggle-group", () => {
 
     button("Bold").focus();
     fireEvent.keyDown(button("Bold"), { key: "ArrowRight" });
+
     expect(document.activeElement).toBe(button("Italic"));
+
     fireEvent.keyDown(button("Italic"), { key: "ArrowLeft" });
+
     expect(document.activeElement).toBe(button("Bold"));
     expect(isPressed("Bold")).toBe(false);
     expect(isPressed("Italic")).toBe(false);
@@ -145,6 +159,7 @@ describe("toggle-group", () => {
     render(<Formatting multiple />);
     button("Bold").focus();
     fireEvent.keyDown(button("Bold"), { key: "ArrowLeft" });
+
     expect(document.activeElement).toBe(button("Italic"));
   });
 
@@ -152,8 +167,11 @@ describe("toggle-group", () => {
     render(<Formatting multiple orientation="vertical" />);
     button("Bold").focus();
     fireEvent.keyDown(button("Bold"), { key: "ArrowRight" });
+
     expect(document.activeElement).toBe(button("Bold"));
+
     fireEvent.keyDown(button("Bold"), { key: "ArrowDown" });
+
     expect(document.activeElement).toBe(button("Italic"));
   });
 

@@ -389,6 +389,7 @@ describe("questionnaire", () => {
     const timeline = screen.getByRole("radio", { name: "Tool call timeline" });
     fireEvent.click(timeline);
     fireEvent.keyDown(timeline, { key: "Enter" });
+
     expect(progress()).toBe("Question 2 of 3");
 
     const item = screen
@@ -399,8 +400,11 @@ describe("questionnaire", () => {
 
     const progressChoice = screen.getByRole("checkbox", { name: "Progress" });
     fireEvent.keyDown(progressChoice, { key: "Enter" });
+
     expect(progress()).toBe("Question 2 of 3");
+
     const error = screen.getByRole("alert");
+
     expect(error.textContent).toBe("Choose an answer or skip this question.");
     expect(item?.getAttribute("aria-describedby")?.split(" ")).toStrictEqual([
       screen.getByText("Select all that apply, or skip this question.").id,
@@ -410,8 +414,11 @@ describe("questionnaire", () => {
     expect(document.activeElement).toBe(progressChoice);
 
     fireEvent.click(progressChoice);
+
     expect(screen.queryByRole("alert")).toBeNull();
+
     fireEvent.keyDown(progressChoice, { key: "Enter", metaKey: true });
+
     expect(progress()).toBe("Question 3 of 3");
   });
 
@@ -426,13 +433,17 @@ describe("questionnaire", () => {
 
     fireEvent.click(handoffs);
     fireEvent.input(freeform, { target: { value: "Diff review" } });
+
     expect(handoffs.getAttribute("aria-checked")).toBe("false");
     expect(freeform).toHaveProperty("value", "Diff review");
 
     fireEvent.click(handoffs);
+
     expect(handoffs.getAttribute("aria-checked")).toBe("true");
     expect(freeform).toHaveProperty("value", "");
+
     fireEvent.keyDown(freeform, { key: "ArrowDown" });
+
     expect(handoffs.getAttribute("aria-checked")).toBe("true");
   });
 
@@ -453,16 +464,20 @@ describe("questionnaire", () => {
             true
         )
     ).toBe(true);
+
     fireEvent.keyDown(document.body, { key: "b" });
+
     expect(approvals.getAttribute("aria-checked")).toBe("false");
 
     approvals.focus();
     fireEvent.keyDown(approvals, { key: "b" });
+
     expect(approvals.getAttribute("aria-checked")).toBe("true");
 
     const freeform = screen.getByRole("textbox");
     freeform.focus();
     fireEvent.keyDown(freeform, { key: "c" });
+
     expect(approvals.getAttribute("aria-checked")).toBe("true");
   });
 
@@ -473,6 +488,7 @@ describe("questionnaire", () => {
     fireEvent.click(screen.getByRole("radio", { name: "Tool call timeline" }));
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     fireEvent.click(screen.getByRole("button", { name: "Skip" }));
+
     expect(onSignals).toHaveBeenLastCalledWith("skipped");
 
     fireEvent.click(screen.getByRole("button", { name: "Previous" }));
@@ -480,11 +496,14 @@ describe("questionnaire", () => {
     fireEvent.click(screen.getByRole("radio", { name: "Tool call timeline" }));
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Risks" }));
+
     expect(onSignals).toHaveBeenLastCalledWith("answered");
+
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     fireEvent.submit(
       screen.getByRole("progressbar").closest("form") ?? document.body
     );
+
     expect(onSubmit).not.toHaveBeenCalled();
     expect(progress()).toBe("Question 3 of 3");
     expect(screen.getByRole("alert").textContent).toBe(
@@ -495,13 +514,19 @@ describe("questionnaire", () => {
   it("defaults resume a draft, a disabled question drops out, and reset restores both", async () => {
     const onChange = vi.fn<(value: string | null, reason: string) => void>();
     render(<Draft onChange={onChange} />);
+
     expect(progress()).toBe("Question 2 of 3");
+
     const tests = screen.getByRole("checkbox", { name: "Run migration tests" });
+
     expect(tests.getAttribute("aria-checked")).toBe("true");
+
     fireEvent.click(tests);
+
     expect(tests.getAttribute("aria-checked")).toBe("false");
 
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
+
     expect(progress()).toBe("Question 3 of 3");
     expect(screen.getByRole("textbox", { name: "Saved note" })).toHaveProperty(
       "value",
@@ -512,6 +537,7 @@ describe("questionnaire", () => {
     fireEvent.click(screen.getByRole("button", { name: "Previous" }));
     const cutover = screen.getByRole("radio", { name: "Single cutover" });
     fireEvent.click(cutover);
+
     expect(onChange).toHaveBeenLastCalledWith("cutover", "item-press");
     expect(cutover.getAttribute("aria-checked")).toBe("true");
 
@@ -519,14 +545,18 @@ describe("questionnaire", () => {
     fireEvent.click(
       screen.getByRole("radio", { name: "Incremental migration" })
     );
+
     expect(cutover.getAttribute("aria-checked")).toBe("true");
 
     fireEvent.click(screen.getByRole("button", { name: "Reset changes" }));
+
     expect(progress()).toBe("Question 2 of 3");
+
     // Controls read their reset values after the reset event, so they settle a tick later.
     await waitFor(() => {
       expect(tests.getAttribute("aria-checked")).toBe("true");
     });
+
     expect(
       screen
         .getByRole("radio", { hidden: true, name: "Incremental migration" })

@@ -201,18 +201,22 @@ describe(createAgent, () => {
         Buy credits
       </Button>
     );
+
     expect(
       entries().find((entry) => entry.label === "Buy credits")?.confirm
     ).toBe(charge);
+
     const press = { steps: [{ action: "press", ref: "Buy credits" }] };
 
     const refused = await agent.act(press);
+
     expect(refused.ok, "the charge ran without a person").toBe(false);
     expect(refused.error?.message).toContain(charge);
     expect(buy).not.toHaveBeenCalled();
 
     approve = true;
     const result = await agent.act(press);
+
     expect(result.ok, result.error?.message).toBe(true);
     expect(buy).toHaveBeenCalledOnce();
   });
@@ -229,6 +233,7 @@ describe(createAgent, () => {
     };
 
     const refused = await agent.act(remove);
+
     expect(refused.ok, "the delete ran without a person").toBe(false);
     expect(refused.error?.message).toContain(
       "Deletes the chat and its messages"
@@ -242,12 +247,14 @@ describe(createAgent, () => {
 
     expect(cancelled.ok, cancelled.error?.message).toBe(true);
     expect(onCancel).toHaveBeenCalledOnce();
+
     await waitFor(() => {
       expect(screen.queryByRole("alertdialog")).toBeNull();
     });
 
     approve = true;
     const removed = await agent.act(remove);
+
     expect(removed.ok, removed.error?.message).toBe(true);
     expect(onDelete).toHaveBeenCalledOnce();
   });
@@ -267,12 +274,14 @@ describe(createAgent, () => {
     };
 
     const refused = await agent.act(remove);
+
     expect(refused.ok, "the delete ran without a person").toBe(false);
     expect(asked.at(-1)?.confirm).toBe("Deletes Budget");
     expect(onDelete).not.toHaveBeenCalled();
 
     approve = true;
     const removed = await agent.act(remove);
+
     expect(removed.ok, removed.error?.message).toBe(true);
     expect(onDelete.mock.calls).toStrictEqual([["Budget"]]);
   });
@@ -291,6 +300,7 @@ describe(createAgent, () => {
           steps: [{ action: "setValue", args: [raw], ref: label }],
         });
       });
+
       expect(result?.ok, result?.error?.message).toBe(true);
       expect(screen.getByLabelText<HTMLInputElement>(label).value).toBe(raw);
 

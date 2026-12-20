@@ -49,6 +49,7 @@ const panelOf = (content: HTMLElement) =>
 describe("accordion", () => {
   it("a press opens one item and closes the other, with no instant flag", async () => {
     render(<Faq defaultValue={["shipping"]} />);
+
     expect(screen.getByText("Standard, express or overnight.")).toBeInstanceOf(
       Element
     );
@@ -59,6 +60,7 @@ describe("accordion", () => {
     await waitFor(() => {
       expect(screen.queryByText("Standard, express or overnight.")).toBeNull();
     });
+
     expect(trigger("Returns").getAttribute("aria-expanded")).toBe("true");
     expect(trigger("Shipping").getAttribute("aria-expanded")).toBe("false");
     expect(hasInstant(trigger("Returns"))).toBe(false);
@@ -86,6 +88,7 @@ describe("accordion", () => {
     await pressKeys("Enter");
 
     const answer = await screen.findByText("Standard, express or overnight.");
+
     expect(trigger("Shipping").getAttribute("aria-expanded")).toBe("true");
     expect(hasInstant(trigger("Shipping"))).toBe(true);
     expect(hasInstant(panelOf(answer))).toBe(true);
@@ -95,6 +98,7 @@ describe("accordion", () => {
     await waitFor(() => {
       expect(screen.queryByText("Standard, express or overnight.")).toBeNull();
     });
+
     expect(trigger("Shipping").getAttribute("aria-expanded")).toBe("false");
     expect(hasInstant(trigger("Shipping"))).toBe(true);
   });
@@ -126,6 +130,7 @@ describe("accordion", () => {
     render(<Controlled />);
 
     fireEvent.click(trigger("Returns"));
+
     await expect(screen.findByText("Within 30 days.")).resolves.toBeInstanceOf(
       Element
     );

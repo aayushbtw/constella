@@ -109,19 +109,26 @@ describe("checkbox", () => {
     expect(marketing.getAttribute("aria-describedby")).toBe(
       screen.getByText("Once a month.").id
     );
+
     fireEvent.click(screen.getByText("Marketing emails"));
+
     expect(marketing.getAttribute("aria-checked")).toBe("true");
 
     const card = screen.getByRole("checkbox", { name: "Enable notifications" });
     fireEvent.click(screen.getByText("Enable notifications"));
+
     expect(card.getAttribute("aria-checked")).toBe("true");
 
     const push = screen.getByRole("checkbox", { name: "Push notifications" });
+
     expect(push.matches("[data-disabled]")).toBe(true);
+
     fireEvent.click(push);
+
     expect(push.getAttribute("aria-checked")).toBe("false");
 
     const usage = screen.getByRole("checkbox", { name: "Share usage data" });
+
     expect(usage.getAttribute("aria-invalid")).toBe("true");
     expect(usage.matches("[data-invalid]")).toBe(true);
 
@@ -140,6 +147,7 @@ describe("checkbox", () => {
   it("an indeterminate checkbox carries what the dash keys on, and a click checks it", () => {
     render(<SelectAll />);
     const checkbox = screen.getByRole("checkbox");
+
     expect(checkbox.getAttribute("aria-checked")).toBe("mixed");
     expect(checkbox.matches("[data-indeterminate]")).toBe(true);
 
@@ -197,13 +205,16 @@ describe("checkbox", () => {
   it("a parent checkbox is mixed from its group on the first render, and checks or clears every child", async () => {
     render(<Fruits />);
     const [set, group] = screen.getAllByRole("group", { name: "Fruits" });
+
     expect(set?.dataset.slot).toBe("field-set");
     expect(group?.dataset.slot).toBe("checkbox-group");
     expect(group?.getAttribute("aria-describedby")).toBe("fruits-description");
 
     const parent = screen.getByRole("checkbox", { name: "All fruits" });
+
     expect(parent.getAttribute("aria-checked")).toBe("mixed");
     expect(parent.matches("[data-indeterminate]")).toBe(true);
+
     await waitFor(() => {
       expect(parent.getAttribute("aria-controls")?.split(" ")).toStrictEqual(
         fruits.map(
@@ -213,15 +224,18 @@ describe("checkbox", () => {
     });
 
     fireEvent.click(parent);
+
     expect(screen.getByRole("status").textContent).toBe(fruits.join(","));
     expect(parent.getAttribute("aria-checked")).toBe("true");
 
     fireEvent.click(screen.getByText("Pick oranges"));
+
     expect(screen.getByRole("status").textContent).toBe("apples,pears");
     expect(parent.getAttribute("aria-checked")).toBe("mixed");
 
     fireEvent.click(parent);
     fireEvent.click(parent);
+
     expect(screen.getByRole("status").textContent).toBe("");
     expect(parent.getAttribute("aria-checked")).toBe("false");
   });

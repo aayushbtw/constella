@@ -31,7 +31,9 @@ describe("avatar", () => {
     render(<Profile />);
 
     expect(initials()).not.toBeNull();
+
     const image = screen.getByAltText("Ada Lovelace");
+
     expect(image.style.opacity).toBe("0");
   });
 

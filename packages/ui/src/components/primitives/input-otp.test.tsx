@@ -73,12 +73,14 @@ describe("input-otp", () => {
     typeCode("4");
     typeCode("48");
     typeCode("48x");
+
     expect(slots()).toStrictEqual(["4", "8", "", "", "", ""]);
 
     fireEvent.input(input(), {
       inputType: "deleteContentBackward",
       target: { value: "4" },
     });
+
     expect(slots()).toStrictEqual(["4", "", "", "", "", ""]);
   });
 
@@ -89,19 +91,23 @@ describe("input-otp", () => {
     });
     render(<Code />);
     fireEvent(input(), new FakeClipboardEvent("paste", "123-456"));
+
     expect(slots()).toStrictEqual(["1", "2", "3", "4", "5", "6"]);
   });
 
   it("the root carries its size, and a Field invalidates and disables the input", () => {
     const { rerender } = render(<Code size="sm" />);
+
     expect(root()?.dataset.size).toBe("sm");
     expect(input().hasAttribute("aria-invalid")).toBe(false);
 
     rerender(<Code invalid />);
+
     expect(root()?.dataset.size).toBe("default");
     expect(input().getAttribute("aria-invalid")).toBe("true");
 
     rerender(<Code disabled />);
+
     expect(input().disabled).toBe(true);
     expect(root()?.dataset.disabled).toBe("");
   });
@@ -135,6 +141,7 @@ describe("input-otp", () => {
         ],
       });
     });
+
     expect(result?.ok, result?.error?.message).toBe(true);
     expect(slots()).toStrictEqual(["4", "8", "2", "9", "1", "3"]);
     expect(entries()[0]?.value).toBe("[redacted]");
@@ -150,7 +157,9 @@ describe("input-otp", () => {
     }
 
     expect(onValueCommit).not.toHaveBeenCalled();
+
     typeCode("482913");
+
     expect(onValueCommit).toHaveBeenCalledOnce();
     expect(onValueCommit.mock.calls[0]?.[0]).toBe("482913");
   });

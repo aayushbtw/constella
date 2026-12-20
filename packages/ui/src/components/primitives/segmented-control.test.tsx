@@ -63,6 +63,7 @@ describe("segmented-control", () => {
   it("the pill renders first, before the items, so the fallback fill can find it", () => {
     render(<Ranges defaultValue="week" />);
     const group = screen.getByRole("radiogroup", { name: "Range" });
+
     expect(group.dataset.slot).toBe("segmented-control");
     expect(group.firstElementChild).toBe(indicator());
     expect(radio("Week").dataset.slot).toBe("segmented-control-item");
@@ -70,10 +71,13 @@ describe("segmented-control", () => {
 
   it("placed without sliding: the pill is marked visible, which the fallback fill reads, with no direction yet", async () => {
     render(<Ranges defaultValue="week" />);
+
     expect(indicator()?.dataset.visible).toBeUndefined();
+
     await act(async () => {
       await Promise.resolve();
     });
+
     expect(indicator()?.dataset.visible).toBe("");
     expect(indicator()?.dataset.activationDirection).toBe("none");
   });
@@ -81,18 +85,23 @@ describe("segmented-control", () => {
   it("a controlled control reports the pick, and pressing the pick keeps it", () => {
     render(<Controlled />);
     fireEvent.click(radio("Week"));
+
     expect(screen.getByRole("status").textContent).toBe("week");
     expect(isChecked("Week")).toBe(true);
     expect(isChecked("Day")).toBe(false);
 
     fireEvent.click(radio("Week"));
+
     expect(isChecked("Week")).toBe(true);
   });
 
   it("a disabled item can't be picked", () => {
     render(<Ranges defaultValue="week" />);
+
     expect(radio("Month").matches("[data-disabled]")).toBe(true);
+
     fireEvent.click(radio("Month"));
+
     expect(isChecked("Month")).toBe(false);
     expect(isChecked("Week")).toBe(true);
   });
@@ -105,6 +114,7 @@ describe("segmented-control", () => {
     }
 
     fireEvent.click(radio("Day"));
+
     expect(isChecked("Week")).toBe(true);
   });
 
@@ -121,6 +131,7 @@ describe("segmented-control", () => {
       radio("Week").focus();
     });
     fireEvent.keyDown(radio("Week"), { key: "ArrowRight" });
+
     expect(document.activeElement).toBe(radio("Year"));
     expect(isChecked("Year")).toBe(true);
   });
@@ -132,6 +143,7 @@ describe("segmented-control", () => {
       radio("Day").focus();
     });
     fireEvent.keyDown(radio("Day"), { key: "ArrowLeft" });
+
     expect(isChecked("Week")).toBe(true);
   });
 
@@ -143,12 +155,14 @@ describe("segmented-control", () => {
     await act(async () => {
       await Promise.resolve();
     });
+
     expect(indicatorLeft()).toBe("40px");
 
     await act(async () => {
       document.documentElement.dir = "rtl";
       await Promise.resolve();
     });
+
     expect(indicatorLeft()).toBe("120px");
   });
 

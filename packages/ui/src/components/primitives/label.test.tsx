@@ -65,14 +65,17 @@ describe(Label, () => {
   it("a press on the label reaches the control it names", () => {
     render(<Settings />);
     const label = screen.getByText("Shipping speed");
+
     expect(label.dataset.slot).toBe("label");
 
     fireEvent.click(label);
+
     expect(document.activeElement).toBe(
       screen.getByRole("radio", { name: "Standard" })
     );
 
     fireEvent.click(screen.getByText("Airplane mode"));
+
     expect(
       screen
         .getByRole("switch", { name: "Airplane mode" })

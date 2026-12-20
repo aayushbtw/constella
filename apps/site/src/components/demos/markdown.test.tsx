@@ -35,10 +35,12 @@ describe(MarkdownStreamingDemo, () => {
 
   it("streaming stops ticking at the end of the answer, and Stream again restarts it", () => {
     render(<MarkdownStreamingDemo />);
+
     expect(streamAgain().disabled).toBe(true);
     expect(vi.getTimerCount()).toBe(1);
 
     advance(10_000);
+
     expect(streamAgain().disabled).toBe(false);
     expect(screen.getByText(/Accounts that signed in/u)).toBeInstanceOf(
       Element
@@ -46,10 +48,13 @@ describe(MarkdownStreamingDemo, () => {
     expect(vi.getTimerCount()).toBe(0);
 
     fireEvent.click(streamAgain());
+
     expect(streamAgain().disabled).toBe(true);
     expect(screen.queryByText(/Accounts that signed in/u)).toBeNull();
     expect(vi.getTimerCount()).toBe(1);
+
     advance(10_000);
+
     expect(screen.getByText(/Accounts that signed in/u)).toBeInstanceOf(
       Element
     );
@@ -60,6 +65,7 @@ describe(MarkdownStreamingDemo, () => {
     const { unmount } = render(<MarkdownStreamingDemo />);
     advance(90);
     unmount();
+
     expect(vi.getTimerCount()).toBe(0);
   });
 });

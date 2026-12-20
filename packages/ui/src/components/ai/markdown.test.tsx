@@ -143,7 +143,9 @@ describe(Markdown, () => {
       },
       { backref: true, href: "#fnref-1", slot: "link", target: null },
     ]);
+
     const heading = screen.getByRole("heading", { name: "Footnotes" });
+
     expect(heading.id).toMatch(/footnote-label$/u);
     expect(
       screen.getAllByRole("link")[0]?.getAttribute("aria-describedby")
@@ -159,6 +161,7 @@ describe(Markdown, () => {
     );
 
     const ids = [...container.querySelectorAll("[id]")].map((el) => el.id);
+
     expect(ids).toHaveLength(6);
     expect(new Set(ids).size).toBe(ids.length);
 

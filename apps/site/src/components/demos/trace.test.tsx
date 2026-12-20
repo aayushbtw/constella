@@ -45,19 +45,24 @@ describe(TraceReasoningDemo, () => {
 
   it("the clock stops ticking at the end of the run, and Run again restarts it", () => {
     render(<TraceReasoningDemo />);
+
     expect(runAgain().disabled).toBe(true);
     expect(vi.getTimerCount()).toBe(1);
 
     advance(5000);
+
     expect(runAgain().disabled).toBe(false);
     expect(screen.getByText("Thought for 3s")).toBeInstanceOf(Element);
     expect(vi.getTimerCount()).toBe(0);
 
     fireEvent.click(runAgain());
+
     expect(runAgain().disabled).toBe(true);
     expect(screen.getByText("Thinking")).toBeInstanceOf(Element);
     expect(vi.getTimerCount()).toBe(1);
+
     advance(5000);
+
     expect(screen.getByText("Thought for 3s")).toBeInstanceOf(Element);
     expect(vi.getTimerCount()).toBe(0);
   });
@@ -66,6 +71,7 @@ describe(TraceReasoningDemo, () => {
     const { unmount } = render(<TraceReasoningDemo />);
     advance(300);
     unmount();
+
     expect(vi.getTimerCount()).toBe(0);
   });
 });

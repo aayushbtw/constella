@@ -195,6 +195,7 @@ describe("sidebar", () => {
 
     // The row action's row text holds "Inbox" too, so a step names that row by its ref.
     const inbox = entries().find((entry) => entry.label === "Inbox")?.ref;
+
     expect(inbox, "Inbox is missing from the snapshot").toBeDefined();
 
     const toInbox = await agent.act({
@@ -267,6 +268,7 @@ describe("sidebar", () => {
 
     trigger.focus();
     await pressKeys("Enter");
+
     expect(sidebar?.dataset.collapsible).toBe("icon");
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
     expect(Object.hasOwn(wrapper?.dataset ?? {}, "instant")).toBe(true);
@@ -300,6 +302,7 @@ describe("sidebar", () => {
     );
 
     const docs = screen.getByRole("link", { name: "Docs" });
+
     expect(docs.dataset.slot).toBe("sidebar-menu-button");
     expect(docs.hasAttribute("type")).toBe(false);
     expect(docs.getAttribute("aria-current")).toBe("page");
@@ -328,6 +331,7 @@ describe("sidebar", () => {
         name: "Toggle sidebar",
       })
     );
+
     expect(sidebar?.dataset.collapsible).toBe("icon");
     expect(onOpenChange).toHaveBeenLastCalledWith(false);
 
@@ -337,6 +341,7 @@ describe("sidebar", () => {
         name: "Toggle sidebar",
       })
     );
+
     expect(sidebar?.dataset.collapsible).toBeUndefined();
     expect(onOpenChange).toHaveBeenLastCalledWith(true);
   });
@@ -360,6 +365,7 @@ describe("sidebar", () => {
     });
 
     fireEvent.click(trigger);
+
     expect(onOpenChange).toHaveBeenCalledWith(false);
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
     expect(
@@ -412,6 +418,7 @@ describe("sidebar", () => {
     expect(trigger.getAttribute("aria-haspopup")).toBe("dialog");
 
     fireEvent.click(trigger);
+
     await expect(
       screen.findByRole("dialog", { name: "Sidebar" })
     ).resolves.toBeInstanceOf(Element);
@@ -495,6 +502,7 @@ describe("sidebar", () => {
     );
 
     const account = await screen.findByRole("button", { name: "Account" });
+
     expect(account.getAttribute("aria-haspopup")).toBe("menu");
     expect(Object.hasOwn(account.dataset, "sidebarMenuButton")).toBe(true);
   });
@@ -530,6 +538,7 @@ describe("sidebar", () => {
     );
 
     const link = screen.getByRole("link", { name: "Installation" });
+
     expect(link.getAttribute("href")).toBe("#installation");
     expect(link.dataset.slot).toBe("sidebar-menu-sub-button");
     expect(Object.hasOwn(link.dataset, "active")).toBe(true);
@@ -558,6 +567,7 @@ describe("sidebar", () => {
       render(<ShortcutApp dialog />);
       await screen.findByRole("dialog", { name: "Settings" });
       fireEvent.keyDown(document.body, { key: "b", metaKey: true });
+
       expect(collapsed()).toBe(false);
     } finally {
       setPlatform("other");
@@ -578,8 +588,11 @@ describe("sidebar", () => {
           key: "b",
           ...skip,
         });
+
         expect(collapsed()).toBe(false);
+
         fireEvent.keyDown(document.body, { key: "b", ...press });
+
         expect(collapsed()).toBe(true);
       } finally {
         setPlatform("other");

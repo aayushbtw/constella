@@ -56,6 +56,7 @@ describe("command", () => {
     render(<Page modal />);
     await screen.findByRole("dialog", { name: "Settings" });
     fireEvent.keyDown(document.body, { key: "j", metaKey: true });
+
     expect(paletteOpen()).toBe(false);
   });
 
@@ -68,7 +69,9 @@ describe("command", () => {
       setPlatform(platform);
       render(<Page modal={false} />);
       fireEvent.keyDown(document.body, { key: "j", ...skip });
+
       expect(paletteOpen()).toBe(false);
+
       fireEvent.keyDown(document.body, { key: "j", ...press });
       await screen.findByRole("dialog", { name: "Command Palette" });
     }
@@ -93,6 +96,7 @@ describe("command", () => {
     await waitFor(() => {
       expect(trigger.textContent?.replaceAll(isolates, "")).toContain("⌘J");
     });
+
     expect(trigger.getAttribute("aria-keyshortcuts")).toBe("Meta+J");
     expect(
       screen.getByRole("option", { name: "Profile" }).textContent

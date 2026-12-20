@@ -25,11 +25,13 @@ describe("collapsible", () => {
   it("a press opens and closes the content, with no instant flag", async () => {
     render(<Order />);
     const trigger = screen.getByRole("button", { name: "Order #4189" });
+
     expect(screen.queryByText("Shipped to Lisbon")).toBeNull();
 
     fireEvent.click(trigger);
 
     const content = await screen.findByText("Shipped to Lisbon");
+
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
     expect(Object.hasOwn(trigger.dataset, "collapsibleInstant")).toBe(false);
     expect(Object.hasOwn(content.dataset, "collapsibleInstant")).toBe(false);
@@ -39,6 +41,7 @@ describe("collapsible", () => {
     await waitFor(() => {
       expect(screen.queryByText("Shipped to Lisbon")).toBeNull();
     });
+
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
   });
 
@@ -50,6 +53,7 @@ describe("collapsible", () => {
     await pressKeys("Enter");
 
     const content = await screen.findByText("Shipped to Lisbon");
+
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
     expect(Object.hasOwn(trigger.dataset, "collapsibleInstant")).toBe(true);
     expect(Object.hasOwn(content.dataset, "collapsibleInstant")).toBe(true);
@@ -59,6 +63,7 @@ describe("collapsible", () => {
     await waitFor(() => {
       expect(screen.queryByText("Shipped to Lisbon")).toBeNull();
     });
+
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
     expect(Object.hasOwn(trigger.dataset, "collapsibleInstant")).toBe(true);
   });

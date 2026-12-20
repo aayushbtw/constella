@@ -27,16 +27,21 @@ describe(ProgressValueDemo, () => {
 
   it("the uploads stop ticking once every file is done, and Upload again restarts them", () => {
     render(<ProgressValueDemo />);
+
     expect(vi.getTimerCount()).toBe(1);
 
     advance(5000);
+
     expect(screen.getAllByText("Done")).toHaveLength(3);
     expect(vi.getTimerCount()).toBe(0);
 
     fireEvent.click(screen.getByRole("button", { name: "Upload again" }));
+
     expect(screen.queryAllByText("Done")).toHaveLength(0);
     expect(vi.getTimerCount()).toBe(1);
+
     advance(200);
+
     expect(screen.getByText("0.9 MB of 8.4 MB")).toBeInstanceOf(Element);
   });
 
@@ -44,6 +49,7 @@ describe(ProgressValueDemo, () => {
     const { unmount } = render(<ProgressValueDemo />);
     advance(200);
     unmount();
+
     expect(vi.getTimerCount()).toBe(0);
   });
 });

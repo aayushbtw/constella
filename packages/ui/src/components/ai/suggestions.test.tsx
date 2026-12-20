@@ -84,6 +84,7 @@ describe("suggestions", () => {
     await vi.waitFor(() => {
       expect(suggestion.dataset.pending).toBeDefined();
     });
+
     expect(settled).toBe(false);
 
     await act(async () => {
@@ -91,6 +92,7 @@ describe("suggestions", () => {
       await promise;
     });
     const result = await acting;
+
     expect(result.ok, result.error?.message).toBe(true);
     expect(suggestion.dataset.pending).toBeUndefined();
     expect(

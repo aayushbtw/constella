@@ -83,6 +83,7 @@ describe("settings-dialog", () => {
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });
+
     expect(document.activeElement).toBe(trigger);
 
     fireEvent.click(trigger);
@@ -95,6 +96,7 @@ describe("settings-dialog", () => {
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });
+
     expect(document.activeElement).toBe(trigger);
   });
 

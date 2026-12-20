@@ -78,12 +78,15 @@ describe("field", () => {
   it("the legend names the set and its description describes it", async () => {
     render(<Payment />);
     const set = screen.getByRole("group", { name: "Payment Method" });
+
     expect(set.dataset).toMatchObject({ slot: "field-set" });
+
     await waitFor(() => {
       expect(set.getAttribute("aria-describedby")).toBe(
         screen.getByText("All transactions are secure").id
       );
     });
+
     expect(screen.getByText("Payment Method").dataset).toMatchObject({
       slot: "field-legend",
       variant: "label",
@@ -93,6 +96,7 @@ describe("field", () => {
   it("a field names, describes, disables and invalidates its control, and lays out by orientation", () => {
     render(<Payment />);
     const card = screen.getByRole("textbox", { name: "Card Number" });
+
     expect(card.getAttribute("aria-describedby")).toBe(
       screen.getByText("Enter your 16-digit card number").id
     );
@@ -102,10 +106,12 @@ describe("field", () => {
     ).toBe("vertical");
 
     const email = screen.getByRole("textbox", { name: "Email" });
+
     expect(email.matches(":disabled[data-disabled]")).toBe(true);
     expect(screen.getByText("Email").matches("[data-disabled]")).toBe(true);
 
     const comments = screen.getByRole("textbox", { name: "Comments" });
+
     expect(comments.matches("[aria-invalid='true'][data-invalid]")).toBe(true);
     expect(screen.getByText("Too short.").dataset).toMatchObject({
       slot: "field-error",
@@ -122,14 +128,18 @@ describe("field", () => {
   it("pressing a label, or the description in a card label, toggles its control", () => {
     render(<Payment />);
     const terms = screen.getByRole("checkbox", { name: "Accept terms" });
+
     expect(terms.getAttribute("aria-describedby")).toBe(
       screen.getByText("You agree to the terms.").id
     );
+
     fireEvent.click(screen.getByText("Accept terms"));
+
     expect(terms.getAttribute("aria-checked")).toBe("true");
 
     const mentions = screen.getByRole("switch", { name: /Mentions/u });
     fireEvent.click(screen.getByText("When someone mentions you."));
+
     expect(mentions.getAttribute("aria-checked")).toBe("true");
   });
 
@@ -143,11 +153,13 @@ describe("field", () => {
     rerender(
       <Errors errors={[{ message: "Taken." }, { message: "Too long." }]} />
     );
+
     expect(
       screen.getAllByRole("listitem").map((item) => item.textContent)
     ).toStrictEqual(["Taken.", "Too long."]);
 
     rerender(<Errors errors={[]} />);
+
     expect(document.querySelector("[data-slot='field-error']")).toBeNull();
   });
 
@@ -191,7 +203,9 @@ describe("field", () => {
 
     expect(screen.getAllByRole("separator")).toHaveLength(1);
     expect(bare?.querySelector("[role='separator']")).not.toBeNull();
+
     const lines = labeled?.querySelectorAll("[data-slot='separator']") ?? [];
+
     expect([...lines].map((line) => line.getAttribute("role"))).toStrictEqual([
       "none",
       "none",

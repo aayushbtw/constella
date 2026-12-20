@@ -118,17 +118,21 @@ describe("context-menu", () => {
 
   it("the area is a tab stop by default, and a passed tabIndex wins", () => {
     const { rerender } = render(<Page />);
+
     expect(area().tabIndex).toBe(0);
 
     rerender(<Page tabIndex={-1} />);
+
     expect(area().tabIndex).toBe(-1);
   });
 
   it("the area is a group named by its label, and a passed role wins", () => {
     const { rerender } = render(<Page />);
+
     expect(screen.getByRole("group", { name: "Page actions" })).toBe(area());
 
     rerender(<Page role="application" />);
+
     expect(screen.getByRole("application", { name: "Page actions" })).toBe(
       area()
     );
@@ -159,8 +163,11 @@ describe("context-menu", () => {
     const dark = screen.getByRole("menuitemradio", { name: "Dark" });
 
     fireEvent.click(bookmarks);
+
     expect(bookmarks.getAttribute("aria-checked")).toBe("true");
+
     fireEvent.click(dark);
+
     expect(dark.getAttribute("aria-checked")).toBe("true");
     expect(
       screen
@@ -174,13 +181,16 @@ describe("context-menu", () => {
   it("ArrowRight opens a submenu at the parent's size", async () => {
     render(<Page size="sm" />);
     const menu = await rightClick();
+
     expect(menu.dataset).toMatchObject({ size: "sm" });
+
     const subTrigger = screen.getByRole("menuitem", { name: "More Tools" });
 
     subTrigger.focus();
     fireEvent.keyDown(subTrigger, { key: "ArrowRight" });
 
     const submenu = await screen.findByRole("menu", { name: "More Tools" });
+
     expect(submenu.dataset).toMatchObject({ size: "sm", slot: "menu-content" });
     expect(Object.hasOwn(subTrigger.dataset, "open")).toBe(true);
   });
@@ -193,9 +203,11 @@ describe("context-menu", () => {
     fireEvent.click(screen.getByRole("menuitem", { name: "Reload" }));
 
     expect(onReload).toHaveBeenCalledOnce();
+
     await waitFor(() => {
       expect(screen.queryByRole("menu")).toBeNull();
     });
+
     expect(Object.hasOwn(area().dataset, "closed")).toBe(true);
   });
 
@@ -240,6 +252,7 @@ describe("context-menu", () => {
 
     expect(pressed.ok, pressed.error?.message).toBe(true);
     expect(onReload).toHaveBeenCalledOnce();
+
     await waitFor(() => {
       expect(screen.queryByRole("menu")).toBeNull();
     });

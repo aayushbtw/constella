@@ -124,6 +124,7 @@ describe("carousel", () => {
   it("slides are groups named by position inside the carousel's region", async () => {
     await renderSettled(<Featured />);
     const region = screen.getByRole("region", { name: "Featured" });
+
     expect(
       screen
         .getAllByRole("group", { hidden: true })
@@ -141,14 +142,17 @@ describe("carousel", () => {
     await renderSettled(<Featured />);
     const previous = screen.getByRole("button", { name: "Previous slide" });
     const next = screen.getByRole("button", { name: "Next slide" });
+
     expect(previous.getAttribute("aria-disabled")).toBe("true");
     expect(previous.tabIndex).toBe(0);
 
     await press("Next slide");
+
     expect(activeSlide()).toStrictEqual(["2 of 5"]);
     expect(previous.getAttribute("aria-disabled")).not.toBe("true");
 
     await press("Previous slide");
+
     expect(activeSlide()).toStrictEqual(["1 of 5"]);
     expect(next.getAttribute("aria-disabled")).not.toBe("true");
   });
@@ -157,6 +161,7 @@ describe("carousel", () => {
     await renderSettled(<Featured defaultPage={4} />);
     await press("Next slide");
     const next = screen.getByRole("button", { name: "Next slide" });
+
     expect(activeSlide()).toStrictEqual(["5 of 5"]);
     expect(next.getAttribute("aria-disabled")).toBe("true");
     expect(next.tabIndex).toBe(0);
@@ -165,8 +170,11 @@ describe("carousel", () => {
   it("ArrowRight and ArrowLeft in the viewport page through the slides", async () => {
     await renderSettled(<Featured />);
     await pageWithKeys("ArrowRight");
+
     expect(activeSlide()).toStrictEqual(["2 of 5"]);
+
     await pageWithKeys("ArrowLeft");
+
     expect(activeSlide()).toStrictEqual(["1 of 5"]);
   });
 
@@ -177,14 +185,18 @@ describe("carousel", () => {
       </div>
     );
     await pageWithKeys("ArrowLeft");
+
     expect(activeSlide()).toStrictEqual(["2 of 5"]);
+
     await pageWithKeys("ArrowRight");
+
     expect(activeSlide()).toStrictEqual(["1 of 5"]);
   });
 
   it("the play toggle's name says what pressing it does", async () => {
     await renderSettled(<Featured />);
     await press("Play slides");
+
     expect(screen.getByRole("button", { name: "Pause slides" })).toBeInstanceOf(
       Element
     );
@@ -215,6 +227,7 @@ describe("carousel", () => {
       });
     });
     await act(settle);
+
     expect(result?.ok, result?.error?.message).toBe(true);
     expect(activeSlide()).toStrictEqual(["3 of 5"]);
   });

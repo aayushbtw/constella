@@ -96,11 +96,14 @@ describe("menubar", () => {
     render(<App />);
 
     const bar = screen.getByRole("menubar", { name: "Application" });
+
     expect(bar.dataset).toMatchObject({
       orientation: "horizontal",
       slot: "menubar",
     });
+
     const triggers = ["File", "Edit", "View"].map(trigger);
+
     expect(triggers.map((item) => item.tabIndex)).toStrictEqual([0, -1, -1]);
 
     for (const item of triggers) {
@@ -114,11 +117,16 @@ describe("menubar", () => {
     trigger("File").focus();
 
     fireEvent.keyDown(trigger("File"), { key: "ArrowRight" });
+
     expect(document.activeElement).toBe(trigger("Edit"));
+
     fireEvent.keyDown(trigger("Edit"), { key: "ArrowRight" });
     fireEvent.keyDown(trigger("View"), { key: "ArrowRight" });
+
     expect(document.activeElement).toBe(trigger("File"));
+
     fireEvent.keyDown(trigger("File"), { key: "ArrowLeft" });
+
     expect(document.activeElement).toBe(trigger("View"));
     expect(screen.queryByRole("menu")).toBeNull();
   });
@@ -139,6 +147,7 @@ describe("menubar", () => {
     await waitFor(() => {
       expect(screen.queryByRole("menu")).toBeNull();
     });
+
     expect(document.activeElement).toBe(trigger("File"));
 
     fireEvent.keyDown(trigger("File"), { key: "ArrowDown" });
@@ -161,6 +170,7 @@ describe("menubar", () => {
     await waitFor(() => {
       expect(document.activeElement).toBe(trigger("Undo"));
     });
+
     expect(open("Edit")).toBe(true);
     expect(open("File")).toBe(false);
     expect(Object.hasOwn(screen.getByRole("menubar").dataset, "open")).toBe(
@@ -178,6 +188,7 @@ describe("menubar", () => {
     fireEvent.keyDown(trigger("Share"), { key: "ArrowRight" });
 
     await screen.findByRole("menu", { name: "Share" });
+
     expect(open("File")).toBe(true);
   });
 
@@ -186,10 +197,12 @@ describe("menubar", () => {
 
     fireEvent.pointerMove(trigger("Edit"), { pointerType: "mouse" });
     fireEvent.pointerEnter(trigger("Edit"), { pointerType: "mouse" });
+
     expect(screen.queryByRole("menu")).toBeNull();
 
     fireEvent.click(trigger("File"));
     const file = await screen.findByRole("menu");
+
     expect(open("File")).toBe(true);
     expect(Object.hasOwn(file.dataset, "skipMotion")).toBe(false);
 
@@ -199,8 +212,11 @@ describe("menubar", () => {
     await waitFor(() => {
       expect(open("Edit")).toBe(true);
     });
+
     expect(open("File")).toBe(false);
+
     const menus = screen.getAllByRole("menu");
+
     expect(menus).toHaveLength(1);
     expect(menus[0]?.dataset).toMatchObject({ skipMotion: "true" });
   });
@@ -212,12 +228,14 @@ describe("menubar", () => {
 
       press("File", pointerType);
       const file = await screen.findByRole("menu");
+
       expect(Object.hasOwn(file.dataset, "skipMotion")).toBe(false);
 
       press("Edit", pointerType);
       await waitFor(() => {
         expect(open("Edit")).toBe(true);
       });
+
       expect(screen.getByRole("menu").dataset).toMatchObject({
         skipMotion: "true",
       });
@@ -230,6 +248,7 @@ describe("menubar", () => {
       });
       press("View", pointerType);
       const view = await screen.findByRole("menu");
+
       expect(Object.hasOwn(view.dataset, "skipMotion")).toBe(false);
     }
   );
@@ -238,12 +257,15 @@ describe("menubar", () => {
     const { unmount } = render(<App />);
     fireEvent.click(trigger("File"));
     const below = await screen.findByRole("menu");
+
     expect(below.dataset).toMatchObject({ side: "bottom" });
+
     unmount();
 
     render(<App orientation="vertical" />);
     fireEvent.click(trigger("File"));
     const beside = await screen.findByRole("menu");
+
     expect(beside.dataset).toMatchObject({ side: "right" });
   });
 
@@ -256,9 +278,11 @@ describe("menubar", () => {
     fireEvent.click(trigger("Print..."));
 
     expect(onPrint).toHaveBeenCalledOnce();
+
     await waitFor(() => {
       expect(screen.queryByRole("menu")).toBeNull();
     });
+
     expect(document.activeElement).toBe(trigger("File"));
   });
 
@@ -284,7 +308,9 @@ describe("menubar", () => {
   it("a vertical bar moves with Up and Down and stacks its triggers", () => {
     render(<App orientation="vertical" />);
     const bar = screen.getByRole("menubar");
+
     expect(bar.dataset).toMatchObject({ orientation: "vertical" });
+
     trigger("File").focus();
 
     fireEvent.keyDown(trigger("File"), { key: "ArrowDown" });
@@ -350,6 +376,7 @@ describe("menubar", () => {
 
     expect(pressed.ok, pressed.error?.message).toBe(true);
     expect(onPrint).toHaveBeenCalledOnce();
+
     await waitFor(() => {
       expect(screen.queryByRole("menu")).toBeNull();
     });

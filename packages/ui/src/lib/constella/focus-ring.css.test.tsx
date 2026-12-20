@@ -69,9 +69,11 @@ describe("focus-ring.css", () => {
       </Slider>
     );
     const input = screen.getByRole("slider");
+
     expect(ringed(input, "slider-thumb")).toBe(false);
 
     input.focus();
+
     expect(ringed(input, "slider-thumb")).toBe(true);
   });
 
@@ -108,9 +110,11 @@ describe("focus-ring.css", () => {
       </Calendar>
     );
     const select = screen.getByRole("combobox", { name: "Month" });
+
     expect(ringed(select, "calendar-select")).toBe(false);
 
     select.focus();
+
     expect(ringed(select, "calendar-select")).toBe(true);
   });
 
@@ -122,9 +126,11 @@ describe("focus-ring.css", () => {
       </Command>
     );
     const input = screen.getByRole("combobox");
+
     expect(ringed(input, "input-group")).toBe(false);
 
     input.focus();
+
     expect(ringed(input, "input-group")).toBe(true);
   });
 });

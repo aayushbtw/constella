@@ -61,13 +61,16 @@ const trigger = () => screen.getByRole("button", { name: /^Report period/u });
 describe("date-range-picker", () => {
   it("the trigger shows the range, or the placeholder while there's none, and an aria-label keeps the dates in its name", () => {
     const { unmount } = render(<Report />);
+
     expect(trigger().textContent).toBe("Jun 12 – 18, 2026");
     expect(trigger().getAttribute("aria-label")).toBe(
       "Report period, Jun 12 – 18, 2026"
     );
+
     unmount();
 
     render(<Report defaultValue={null} />);
+
     expect(trigger().textContent).toBe("Pick a date range");
     expect(trigger().getAttribute("aria-label")).toBe(
       "Report period, Pick a date range"
@@ -80,6 +83,7 @@ describe("date-range-picker", () => {
         <DateRangePickerTrigger />
       </DateRangePicker>
     );
+
     expect(
       screen.getByRole("button", {
         name: "Choose dates, Friday, June 12, 2026 to Thursday, June 18, 2026",
@@ -96,7 +100,9 @@ describe("date-range-picker", () => {
     });
 
     expect(opened.ok, opened.error?.message).toBe(true);
+
     await screen.findByRole("dialog");
+
     expect(screen.queryByRole("gridcell", { name: /May 31/u })).toBeNull();
 
     const components = entries();
@@ -128,9 +134,11 @@ describe("date-range-picker", () => {
     });
 
     expect(pressed.ok, pressed.error?.message).toBe(true);
+
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });
+
     expect(onValueChange).toHaveBeenLastCalledWith(
       ["2026-05-01", "2026-05-31"],
       expect.anything()
@@ -158,16 +166,20 @@ describe("date-range-picker", () => {
     const content = await screen.findByRole("dialog");
 
     fireEvent.click(screen.getByRole("gridcell", { name: /June 10,/u }));
+
     expect(onValueChange).not.toHaveBeenCalled();
     expect(screen.getByRole("dialog")).toBe(content);
+
     fireEvent.click(screen.getByRole("gridcell", { name: /June 5,/u }));
 
     expect(onValueChange.mock.calls.map(([value]) => value)).toStrictEqual([
       ["2026-06-05", "2026-06-10"],
     ]);
+
     await waitFor(() => {
       expect(trigger().getAttribute("aria-expanded")).toBe("false");
     });
+
     expect(content.dataset).not.toHaveProperty("skipMotion");
   });
 
@@ -187,6 +199,7 @@ describe("date-range-picker", () => {
     await waitFor(() => {
       expect(trigger().getAttribute("aria-expanded")).toBe("false");
     });
+
     expect(content.dataset).toHaveProperty("skipMotion");
   });
 
@@ -205,6 +218,7 @@ describe("date-range-picker", () => {
     );
     fireEvent.click(trigger());
     await screen.findByRole("dialog");
+
     expect(
       screen.getByRole<HTMLButtonElement>("button", { name: "Next week" })
         .disabled

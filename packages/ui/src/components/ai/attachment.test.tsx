@@ -74,6 +74,7 @@ describe("attachment", () => {
     expect(onRemove).toHaveBeenCalledOnce();
 
     const trigger = screen.getByRole("button", { name: "Open q3-report.pdf" });
+
     expect(trigger.dataset.slot).toBe("attachment-trigger");
     expect(trigger.dataset.slot).toMatch(/-trigger$/u);
   });
@@ -115,6 +116,7 @@ describe("attachment", () => {
     });
 
     expect(result.ok, result.error?.message).toBe(true);
+
     await waitFor(() => {
       expect(
         screen.getByRole("dialog", { name: "q3-report.pdf" })

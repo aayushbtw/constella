@@ -129,6 +129,7 @@ describe("drawer", () => {
       />
     );
     const { drawer } = await open();
+
     expect(drawer.dataset.snapPoint).toBe("0.5");
 
     fireEvent.click(screen.getByRole("button", { name: "Resize" }));
@@ -136,6 +137,7 @@ describe("drawer", () => {
     await waitFor(() => {
       expect(drawer.dataset.snapPoint).toBe("1");
     });
+
     expect(moves).toStrictEqual(["1 handle-press"]);
   });
 
@@ -160,7 +162,9 @@ describe("drawer", () => {
     const { drawer } = await open();
 
     expect(screen.queryByRole("button", { name: "Resize" })).toBeNull();
+
     const handle = drawer.querySelector("[data-slot='drawer-handle']");
+
     expect(handle?.tagName).toBe("DIV");
     expect(handle?.getAttribute("aria-hidden")).toBe("true");
   });
@@ -185,19 +189,23 @@ describe("drawer", () => {
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });
+
     expect(document.activeElement).toBe(trigger);
   });
 
   it("a modal drawer dims the page; one that leaves it usable renders no backdrop", async () => {
     const { unmount } = render(<EditGoal />);
     await open();
+
     expect(
       document.querySelector("[data-slot='drawer-backdrop']")
     ).not.toBeNull();
+
     unmount();
 
     render(<EditGoal modal={false} />);
     await open();
+
     expect(document.querySelector("[data-slot='drawer-backdrop']")).toBeNull();
   });
 
@@ -227,6 +235,7 @@ describe("drawer", () => {
     await waitFor(() => {
       expect(parent.dataset.nestedOpen).toBe("");
     });
+
     expect(child.dataset.nested).toBe("");
     expect(parent.style.getPropertyValue("--drawer-stack")).not.toBe("");
 
@@ -237,6 +246,7 @@ describe("drawer", () => {
         screen.queryByRole("dialog", { name: "Change password" })
       ).toBeNull();
     });
+
     expect(screen.getByRole("dialog", { name: "Account" })).toBe(parent);
   });
 
@@ -273,6 +283,7 @@ describe("drawer", () => {
     }
 
     const drawer = entries.find((entry) => entry.component === "drawer");
+
     expect(drawer?.buttons).toContain("Resize");
     expect(drawer?.actions).toContain("setSnapPoint");
 
@@ -281,6 +292,7 @@ describe("drawer", () => {
     });
 
     expect(pressed.ok, pressed.error?.message).toBe(true);
+
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });

@@ -125,9 +125,11 @@ describe(Chart, () => {
     const { chart, press, rerender } = focusChart(grid());
     press("ArrowRight");
     rerender(draw(grid(rows.map((row) => ({ ...row })))));
+
     expect(at()).toBe("b1");
 
     fireEvent.focusOut(chart);
+
     expect(onFocusChange).toHaveBeenLastCalledWith(null);
   });
 
@@ -144,7 +146,9 @@ describe(Chart, () => {
     onFocusChange.mockClear();
 
     expect(at()).toBeUndefined();
+
     fireEvent.keyDown(chart, { altKey: true, key: "ArrowRight" });
+
     // TanStack's own walk, down the column.
     expect(at()).toBe("a2");
   });
@@ -319,8 +323,10 @@ describe("Chart minWidth", () => {
 
   it("opens on the right under RTL too, where scrollLeft counts down from 0", () => {
     document.documentElement.style.direction = "rtl";
+
     expect(drawScroll().scroller.scrollLeft).toBe(0);
     expect(drawScroll({ scrollStart: "start" }).scroller.scrollLeft).toBe(-600);
+
     document.documentElement.style.direction = "";
   });
 
@@ -334,6 +340,7 @@ describe("Chart minWidth", () => {
     expect(axis.getAttribute("class")).not.toBe(hidden);
 
     scrollTo(0);
+
     expect(axis.getAttribute("class")).toBe(hidden);
   });
 
@@ -358,10 +365,12 @@ describe("Chart minWidth", () => {
 
     const resting = opacities(axis);
     plot.focus();
+
     expect(opacities(axis)).toContain("0.5");
     expect(opacities(axis)).toStrictEqual(opacities(plot));
 
     plot.blur();
+
     expect(opacities(axis)).toStrictEqual(resting);
   });
 
@@ -375,6 +384,7 @@ describe("Chart minWidth", () => {
     expect(fits.axis.getAttribute("class")).toBe(hidden);
 
     const scrolls = drawScroll();
+
     expect(scrolls.scroller.getAttribute("class")).not.toBe(resting);
     expect(scrolls.axis.getAttribute("class")).not.toBe(hidden);
   });
@@ -382,8 +392,10 @@ describe("Chart minWidth", () => {
   it("keeps the point an arrow reaches in view", () => {
     const { plot, scroller } = drawScroll({ scrollStart: "start" });
     plot.focus();
+
     expect(at()).toBe("w1");
     expect(scroller.scrollLeft).toBe(0);
+
     fireEvent.pointerMove(scroller);
 
     for (let press = 0; press < 12; press += 1) {
@@ -395,6 +407,7 @@ describe("Chart minWidth", () => {
     expect(inWindow(scroller)).toBeLessThan(400);
 
     fireEvent.keyDown(plot, { key: "Home" });
+
     expect(at()).toBe("w1");
     expect(scroller.scrollLeft).toBe(0);
   });
@@ -441,12 +454,15 @@ describe("Chart minWidth", () => {
     // The scroll to the end on mount.
     fireEvent.scroll(scroller);
     plot.focus();
+
     expect(scroller.scrollLeft).toBe(0);
 
     fireEvent.scroll(scroller);
+
     expect(at()).toBe("w1");
 
     scrollTo(200);
+
     expect(onFocusChange).toHaveBeenLastCalledWith(null);
   });
 
@@ -457,9 +473,11 @@ describe("Chart minWidth", () => {
     plot.focus();
     fireEvent.keyDown(plot, { key: "End" });
     fireEvent.pointerMove(plot, still);
+
     expect(at()).toBe("w24");
 
     fireEvent.keyDown(plot, { key: "Home" });
+
     expect(at()).toBe("w1");
     expect(scroller.scrollLeft).toBe(0);
   });
@@ -471,9 +489,11 @@ describe("Chart minWidth", () => {
 
     setBox(900);
     scrollTo(100);
+
     expect(at()).toBe("w24");
 
     scrollTo(50);
+
     expect(onFocusChange).toHaveBeenLastCalledWith(null);
   });
 
@@ -484,20 +504,24 @@ describe("Chart minWidth", () => {
 
     fireEvent.pointerDown(plot, { ...mouse, clientX: 200 });
     fireEvent.pointerMove(plot, { ...mouse, clientX: 203 });
+
     expect(scroller.scrollLeft).toBe(600);
 
     fireEvent.pointerMove(plot, { ...mouse, clientX: 330 });
+
     expect(scroller.scrollLeft).toBe(470);
     expect(scroller).toHaveProperty("dataset.panning", "");
 
     fireEvent.pointerUp(plot, { pointerType: "mouse" });
     fireEvent.click(plot);
+
     expect(scroller).not.toHaveProperty("dataset.panning");
     expect(onSelect).not.toHaveBeenCalled();
 
     fireEvent.pointerDown(plot, { ...mouse, clientX: 200 });
     fireEvent.pointerUp(plot, { pointerType: "mouse" });
     fireEvent.click(plot);
+
     expect(onSelect).toHaveBeenCalledOnce();
   });
 

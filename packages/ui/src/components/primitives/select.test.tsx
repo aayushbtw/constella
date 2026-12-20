@@ -252,6 +252,7 @@ function snapshotLabels() {
 describe("select", () => {
   it("the label names the trigger, which opens sized content whose parts carry their slots", async () => {
     render(<Fruit size="sm" />);
+
     expect(trigger().dataset).toMatchObject({
       size: "sm",
       slot: "select-trigger",
@@ -259,6 +260,7 @@ describe("select", () => {
     expect(screen.getByText("Fruit").dataset.slot).toBe("select-label");
 
     const content = await open();
+
     expect(content.dataset.size).toBe("sm");
     expect(screen.getByText("Fruits").dataset.slot).toBe("select-group-label");
     expect(screen.getByRole("option", { name: "Apple" }).dataset.slot).toBe(
@@ -272,6 +274,7 @@ describe("select", () => {
   it("a pointer open animates, and a pointer pick closes at once", async () => {
     render(<Fruit keepMounted />);
     const content = await open();
+
     expect(Object.hasOwn(content.dataset, "skipMotion")).toBe(false);
 
     const skipped = watchSkipMotion(content);
@@ -279,6 +282,7 @@ describe("select", () => {
     await waitFor(() => {
       expect(screen.queryByRole("listbox")).toBeNull();
     });
+
     expect(skipped()).toBe(true);
     expect(trigger().textContent).toContain("Banana");
   });
@@ -286,20 +290,25 @@ describe("select", () => {
   it("content aligned over the trigger opens in place, with no motion", async () => {
     render(<Fruit alignItemWithTrigger defaultValue="banana" />);
     const content = await open();
+
     expect(Object.hasOwn(content.dataset, "skipMotion")).toBe(true);
   });
 
   it("a closed select shows its value's label from the server's HTML on, and typing on it picks the next match", () => {
     const server = document.createElement("div");
     server.innerHTML = renderToString(<Fruit defaultValue="banana" />);
+
     expect(server.querySelector("[role='combobox']")?.textContent).toContain(
       "Banana"
     );
 
     render(<Fruit defaultValue="banana" />);
+
     expect(trigger().textContent).toContain("Banana");
+
     trigger().focus();
     fireEvent.keyDown(trigger(), { key: "c" });
+
     expect(trigger().textContent).toContain("Cherry");
     expect(screen.queryByRole("listbox")).toBeNull();
   });
@@ -307,12 +316,14 @@ describe("select", () => {
   it("ArrowDown on the last item stays there, unless the select loops", async () => {
     const { unmount } = render(<Looping />);
     await arrowDownFromLast();
+
     expect(
       Object.hasOwn(
         screen.getByRole("option", { name: "Cherry" }).dataset,
         "highlighted"
       )
     ).toBe(true);
+
     unmount();
 
     render(<Looping loop />);
@@ -331,6 +342,7 @@ describe("select", () => {
     const server = document.createElement("div");
     server.innerHTML = renderToString(<Department />);
     const label = server.querySelector("label");
+
     expect(
       server
         .querySelector(`#${CSS.escape(label?.htmlFor ?? "")}`)
@@ -339,6 +351,7 @@ describe("select", () => {
 
     const { rerender } = render(<Department />);
     const combobox = screen.getByRole("combobox", { name: "Department" });
+
     expect(combobox.getAttribute("aria-describedby")).toBe(
       screen.getByText("Where you work.").id
     );
@@ -352,6 +365,7 @@ describe("select", () => {
     }
 
     rerender(<Department disabled invalid />);
+
     expect(combobox.matches(":disabled[data-disabled]")).toBe(true);
     expect(combobox.matches("[aria-invalid='true'][data-invalid]")).toBe(true);
   });
@@ -359,6 +373,7 @@ describe("select", () => {
   it("pressing the Field's label opens the select", async () => {
     render(<Department />);
     fireEvent.click(screen.getByText("Department"));
+
     await expect(
       screen.findByRole("listbox", { name: "Department" })
     ).resolves.toBeInstanceOf(Element);
@@ -372,6 +387,7 @@ describe("select", () => {
       .filter((entry) => entry.offPage !== true && entry.component !== "more");
 
     const select = closed.find((entry) => entry.label === "Fruit");
+
     expect(select?.items?.map((item) => item.label)).toStrictEqual([
       "Apple",
       "Banana",
@@ -448,6 +464,7 @@ describe("select", () => {
   it("typing in the search field keeps the matching items and marks the match", async () => {
     render(<Timezone />);
     const search = await openTimezone();
+
     expect(options()).toHaveLength(4);
     expect(search.closest("[data-slot='select-input-group']")).not.toBeNull();
 
@@ -468,9 +485,11 @@ describe("select", () => {
   it("a search that matches nothing shows the empty state", async () => {
     render(<Timezone />);
     const search = await openTimezone();
+
     expect(screen.queryByText("No timezones found.")).toBeNull();
 
     fireEvent.change(search, { target: { value: "zzz" } });
+
     await expect(
       screen.findByText("No timezones found.")
     ).resolves.toBeInstanceOf(Element);
@@ -495,12 +514,14 @@ describe("select", () => {
     await waitFor(() => {
       expect(highlighted("Pacific Standard Time")).toBe(true);
     });
+
     expect(document.activeElement).toBe(search);
 
     fireEvent.keyDown(search, { key: "Enter" });
     await waitFor(() => {
       expect(screen.queryByRole("listbox")).toBeNull();
     });
+
     expect(
       screen.getByRole("combobox", { name: "Timezone" }).textContent
     ).toContain("Pacific Standard Time");
@@ -515,6 +536,7 @@ describe("select", () => {
 
     render(<Timezone />);
     await openTimezone();
+
     expect(snapshotLabels()).toStrictEqual(plain);
   });
 });

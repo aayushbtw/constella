@@ -80,12 +80,17 @@ function Settings() {
 describe("radio-group", () => {
   it("the group and items carry their slots and size, and the dot shows on the checked one", () => {
     render(<Settings />);
+
     expect(
       screen.getByRole("radiogroup", { name: "Plan" }).dataset
     ).toMatchObject({ slot: "radio-group" });
+
     const small = screen.getByRole("radio", { name: "Default" });
+
     expect(small.dataset).toMatchObject({ size: "sm", slot: "radio" });
+
     const comfortable = screen.getByRole("radio", { name: "Comfortable" });
+
     expect(
       comfortable.querySelector("[data-slot='radio-indicator'][data-checked]")
     ).not.toBeNull();
@@ -96,6 +101,7 @@ describe("radio-group", () => {
     render(<Settings />);
     const comfortable = screen.getByRole("radio", { name: "Comfortable" });
     fireEvent.keyDown(comfortable, { key: "ArrowDown" });
+
     expect(
       screen
         .getByRole("radio", { name: "Compact" })
@@ -103,6 +109,7 @@ describe("radio-group", () => {
     ).toBe("true");
 
     fireEvent.click(screen.getByText("Default"));
+
     expect(
       screen
         .getByRole("radio", { name: "Default" })
@@ -111,6 +118,7 @@ describe("radio-group", () => {
 
     fireEvent.click(screen.getByText("For growing businesses."));
     const pro = screen.getByRole("radio", { name: /Pro/u });
+
     expect(pro.getAttribute("aria-checked")).toBe("true");
     expect(pro.getAttribute("aria-describedby")).toBe(
       screen.getByText("For growing businesses.").id
@@ -120,13 +128,17 @@ describe("radio-group", () => {
   it("a disabled field skips its item, and an invalid one marks it", () => {
     render(<Settings />);
     const hourly = screen.getByRole("radio", { name: "Hourly" });
+
     expect(hourly.matches(":disabled[data-disabled]")).toBe(true);
+
     fireEvent.keyDown(screen.getByRole("radio", { name: "Daily" }), {
       key: "ArrowUp",
     });
+
     expect(hourly.getAttribute("aria-checked")).toBe("false");
 
     const weekly = screen.getByRole("radio", { name: "Weekly" });
+
     expect(weekly.matches("[aria-invalid='true'][data-invalid]")).toBe(true);
     expect(
       screen.getByRole("radio", { name: "Daily" }).hasAttribute("aria-invalid")
@@ -183,7 +195,9 @@ describe("radio-group", () => {
       </FieldSet>
     );
     const group = screen.getByRole("radiogroup", { name: "Billing period" });
+
     expect(group.getAttribute("aria-describedby")).toBe("billing-description");
+
     await waitFor(() => {
       expect(
         screen

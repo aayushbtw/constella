@@ -50,6 +50,7 @@ describe("tabs", () => {
 
   it("the list mirrors its variant and size", () => {
     render(<Ranges />);
+
     expect(
       screen.getByRole("tablist", { name: "Range" }).dataset
     ).toMatchObject({
@@ -66,7 +67,9 @@ describe("tabs", () => {
 
     fireEvent.click(screen.getByRole("tab", { name: "Year" }));
     await Promise.resolve();
+
     expect(writes).toStrictEqual([]);
+
     vi.advanceTimersToNextFrame();
 
     expect(writes).toStrictEqual([224]);

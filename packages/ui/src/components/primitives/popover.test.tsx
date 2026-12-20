@@ -36,11 +36,13 @@ describe("popover", () => {
   it("placement reaches the content, and the open trigger carries what the open style keys on", async () => {
     render(<Dimensions />);
     const trigger = screen.getByRole("button", { name: "Open popover" });
+
     expect(trigger.matches("[aria-haspopup][data-open]")).toBe(false);
 
     fireEvent.click(trigger);
 
     const content = await screen.findByRole("dialog", { name: "Dimensions" });
+
     expect(content.dataset).toMatchObject({ align: "start", side: "top" });
     expect(trigger.matches("[aria-haspopup][data-open]")).toBe(true);
   });
@@ -54,6 +56,7 @@ describe("popover", () => {
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });
+
     expect(document.activeElement).toBe(trigger);
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
   });
@@ -74,12 +77,14 @@ describe("popover", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Open popover" }));
     const content = await screen.findByRole("dialog", { name: "Dimensions" });
+
     expect(Object.hasOwn(content.dataset, "skipMotion")).toBe(false);
 
     screen.getByRole("button", { name: "Done" }).focus();
     screen.getByRole("button", { name: "Elsewhere" }).focus();
 
     expect(Object.hasOwn(content.dataset, "skipMotion")).toBe(true);
+
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });
@@ -106,7 +111,9 @@ describe("popover", () => {
     });
 
     expect(opened.ok, opened.error?.message).toBe(true);
+
     const open = agent.snapshot().find((entry) => entry.label === "Dimensions");
+
     expect(open).toMatchObject({ buttons: ["Done"], open: true });
     expect(screen.getByRole("dialog", { name: "Dimensions" })).toBeInstanceOf(
       Element
@@ -117,6 +124,7 @@ describe("popover", () => {
     });
 
     expect(pressed.ok, pressed.error?.message).toBe(true);
+
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });

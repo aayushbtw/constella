@@ -119,6 +119,7 @@ describe("citation", () => {
     );
 
     const links = screen.getAllByRole("link");
+
     expect(links.map((link) => link.getAttribute("href"))).toStrictEqual([
       withoutLogo.url,
       second.url,
@@ -147,6 +148,7 @@ describe("citation", () => {
       </Citations>
     );
     const pill = screen.getByRole("link", { name: /Acme Journal/u });
+
     expect(pill.dataset.slot).toBe("hover-card-trigger");
     expect(pill.dataset.badge).toBe("");
 
@@ -159,6 +161,7 @@ describe("citation", () => {
 
     const card = document.querySelector("[data-slot='hover-card-content']");
     const links = [...(card?.querySelectorAll("a") ?? [])];
+
     expect(links.map((link) => link.getAttribute("href"))).toStrictEqual([
       withoutLogo.url,
       second.url,
@@ -184,9 +187,11 @@ describe("citation", () => {
       </Citations>
     );
     const pill = screen.getByRole("link", { name: /Beta Times/u });
+
     expect(pill.getAttribute("aria-describedby")).toContain("note");
 
     fireEvent.click(pill);
+
     expect(onClick).toHaveBeenCalledOnce();
 
     fireEvent.pointerEnter(pill, { pointerType: "mouse" });
@@ -195,6 +200,7 @@ describe("citation", () => {
         Number.parseFloat(durations.hoverCardDelay)
       );
     });
+
     expect(
       document.querySelector<HTMLAnchorElement>(
         "[data-slot='hover-card-content'] a"
@@ -240,6 +246,7 @@ describe("citation", () => {
     render(<TwoPills />);
 
     const card = document.querySelector("[data-slot='hover-card-content']");
+
     expect(card).not.toBeNull();
     expect(card?.hasAttribute("hidden")).toBe(true);
   });
@@ -260,7 +267,9 @@ describe("citation", () => {
     });
 
     expect(result.ok, result.error?.message).toBe(true);
+
     const card = document.querySelector("[data-slot='hover-card-content']");
+
     expect(card?.hasAttribute("hidden")).toBe(false);
     expect(card?.querySelectorAll("a")).toHaveLength(0);
   });

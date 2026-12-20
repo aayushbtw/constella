@@ -9,6 +9,7 @@ const agent = createAgent();
 describe(Toggle, () => {
   it("it mirrors its options as data attributes", () => {
     render(<Toggle aria-label="Toggle bold" size="icon" variant="outline" />);
+
     expect(
       screen.getByRole("button", { name: "Toggle bold" }).dataset
     ).toMatchObject({ size: "icon", slot: "toggle", variant: "outline" });
@@ -22,6 +23,7 @@ describe(Toggle, () => {
       </>
     );
     const bold = screen.getByRole("button", { name: "Toggle bold" });
+
     expect(bold.matches("[data-pressed]")).toBe(false);
 
     fireEvent.click(bold);
@@ -47,6 +49,7 @@ describe(Toggle, () => {
       .filter((entry) => entry.offPage !== true && entry.component !== "more");
 
     const labels = entries.map((entry) => entry.label);
+
     expect(labels).toStrictEqual(["Toggle bold", "Underline"]);
 
     const result = await agent.act({

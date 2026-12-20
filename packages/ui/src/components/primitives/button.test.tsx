@@ -19,6 +19,7 @@ describe("button", () => {
     );
 
     const button = screen.getByRole("button", { name: "Delete" });
+
     expect(button.getAttribute("type")).toBe("button");
     expect(button.dataset).toMatchObject({
       color: "danger",
@@ -90,16 +91,20 @@ describe("button", () => {
     await vi.waitFor(() => {
       expect(button.dataset.pending).toBeDefined();
     });
+
     expect(button.getAttribute("aria-busy")).toBe("true");
     expect(screen.getByRole("button", { name: "Save" })).toBe(button);
     expect(button.querySelector("[data-slot='spinner']")).not.toBeNull();
+
     fireEvent.click(button);
+
     expect(onClick).toHaveBeenCalledOnce();
 
     await act(async () => {
       resolve(null);
       await promise;
     });
+
     expect(button.dataset.pending).toBeUndefined();
   });
 
@@ -112,6 +117,7 @@ describe("button", () => {
     );
 
     const link = screen.getByRole("link", { name: "Settings" });
+
     expect(link.dataset).toMatchObject({ slot: "button", variant: "outline" });
   });
 
@@ -126,13 +132,16 @@ describe("button", () => {
     );
 
     const close = screen.getByRole("button", { name: "Close" });
+
     expect(close.dataset).toMatchObject({
       size: "icon-sm",
       slot: "button",
       variant: "ghost",
     });
     expect(close.querySelector("svg")).not.toBeNull();
+
     const dismiss = screen.getByRole("button", { name: "Dismiss" });
+
     expect(dismiss.dataset.slot).toBe("banner-close");
     expect(dismiss.querySelectorAll("svg")).toHaveLength(1);
     expect(dismiss.contains(screen.getByTestId("custom"))).toBe(true);

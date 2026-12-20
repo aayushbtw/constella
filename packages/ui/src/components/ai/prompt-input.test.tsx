@@ -407,9 +407,11 @@ describe("prompt-input", () => {
 
     fireEvent.keyDown(box(), { key: "Enter", shiftKey: true });
     fireEvent.keyDown(box(), { isComposing: true, key: "Enter" });
+
     expect(onSubmit).not.toHaveBeenCalled();
 
     fireEvent.keyDown(box(), { key: "Enter" });
+
     expect(onSubmit).toHaveBeenCalledOnce();
   });
 
@@ -438,6 +440,7 @@ describe("prompt-input", () => {
         );
 
         fireEvent.keyDown(box(), { key: "Enter", ...modifier });
+
         expect(onSubmit).toHaveBeenCalledTimes(submits ? 1 : 0);
       } finally {
         setPlatform("other");
@@ -464,6 +467,7 @@ describe("prompt-input", () => {
     );
 
     fireEvent.keyDown(box(), { key: "Enter" });
+
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
@@ -534,6 +538,7 @@ describe("prompt-input", () => {
     expect(box().value).toBe("/tr");
 
     await press("Enter");
+
     expect(onSubmit.mock.calls).toStrictEqual([["/tr"]]);
   });
 
@@ -544,6 +549,7 @@ describe("prompt-input", () => {
     expect(isOpen()).toBe(false);
 
     await press("Enter");
+
     expect(onSubmit.mock.calls).toStrictEqual([["/zz"]]);
   });
 
@@ -554,6 +560,7 @@ describe("prompt-input", () => {
     expect(screen.getByText("No commands found.")).toBeInstanceOf(Element);
 
     await press("Enter");
+
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
@@ -621,7 +628,9 @@ describe("prompt-input", () => {
     observer.disconnect();
 
     expect(popups.size).toBe(1);
+
     const [popup] = popups;
+
     expect(popup?.isConnected).toBe(true);
     expect(
       popup instanceof HTMLElement &&
@@ -683,6 +692,7 @@ describe("prompt-input", () => {
     );
 
     const sendRef = buttonRef("Send");
+
     expect(sendRef).toMatch(/\S/u);
 
     rerender(<Submit onStop={onStop} onSubmit={onSubmit} state="streaming" />);
@@ -740,9 +750,11 @@ describe("prompt-input", () => {
     box().focus();
 
     await swapTo(rerender, <Submit onSubmit={() => {}} state="streaming" />);
+
     expect(document.activeElement).toBe(box());
 
     await swapTo(rerender, <Submit onSubmit={() => {}} state="ready" />);
+
     expect(document.activeElement).toBe(box());
   });
 
@@ -866,6 +878,7 @@ describe("prompt-input", () => {
     box().focus();
     await sendPrompt("Summarize Q3");
     await sendPrompt("Draft an email");
+
     expect(onSubmit.mock.calls).toStrictEqual([
       ["Summarize Q3"],
       ["Draft an email"],
@@ -873,12 +886,19 @@ describe("prompt-input", () => {
 
     await type("Half a thought");
     await press("ArrowUp");
+
     expect(box().value).toBe("Draft an email");
+
     await press("ArrowUp");
+
     expect(box().value).toBe("Summarize Q3");
+
     await press("ArrowDown");
+
     expect(box().value).toBe("Draft an email");
+
     await press("ArrowDown");
+
     expect(box().value).toBe("Half a thought");
   });
 
@@ -889,8 +909,11 @@ describe("prompt-input", () => {
     await sendPrompt("Summarize Q3");
 
     await press("ArrowUp");
+
     expect(send().disabled).toBe(false);
+
     await press("Enter");
+
     expect(onSubmit.mock.calls).toStrictEqual([
       ["Summarize Q3"],
       ["Summarize Q3"],
@@ -904,8 +927,11 @@ describe("prompt-input", () => {
     await sendPrompt("Summarize Q3");
     await sendPrompt("Draft an email");
     await press("ArrowUp");
+
     expect(box().value).toBe("Draft an email");
+
     await press("Enter");
+
     expect(onSubmit.mock.calls).toStrictEqual([
       ["Summarize Q3"],
       ["Draft an email"],
@@ -913,16 +939,27 @@ describe("prompt-input", () => {
     ]);
 
     await press("ArrowUp");
+
     expect(box().value).toBe("Draft an email");
+
     await press("ArrowUp");
+
     expect(box().value).toBe("Summarize Q3");
+
     await press("ArrowUp");
+
     expect(box().value).toBe("Summarize Q3");
+
     await press("ArrowDown");
+
     expect(box().value).toBe("Draft an email");
+
     await press("ArrowDown");
+
     expect(box().value).toBe("");
+
     await press("ArrowDown");
+
     expect(box().value).toBe("");
   });
 
@@ -940,15 +977,23 @@ describe("prompt-input", () => {
 
       rerender(<ChatComposer onSubmit={onSubmit} state={state} />);
       await sendPrompt("R");
+
       expect(box().value).toBe("R");
+
       await backspace();
+
       expect(box().value).toBe("");
 
       rerender(<ChatComposer onSubmit={onSubmit} state="ready" />);
+
       expect(onSubmit.mock.calls).toStrictEqual([["Summarize Q3"]]);
+
       await press("ArrowUp");
+
       expect(box().value).toBe("Summarize Q3");
+
       await press("ArrowUp");
+
       expect(box().value).toBe("Summarize Q3");
     }
   );
@@ -966,9 +1011,11 @@ describe("prompt-input", () => {
     );
     box().focus();
     await sendPrompt("Summarize Q3");
+
     expect(box().value).toBe("");
 
     await press("ArrowUp");
+
     expect(box().value).toBe("Summarize Q3");
   });
 
@@ -979,10 +1026,12 @@ describe("prompt-input", () => {
 
     await type("First line\nsecond line");
     await press("ArrowUp");
+
     expect(box().value).toBe("First line\nsecond line");
 
     box().setSelectionRange(5, 5);
     await press("ArrowUp");
+
     expect(box().value).toBe("Summarize Q3");
   });
 
@@ -991,13 +1040,17 @@ describe("prompt-input", () => {
     await sendPrompt("Summarize Q3");
 
     await type("/");
+
     expect(highlighted()).toBe("Summarize");
+
     await press("ArrowUp");
+
     expect(box().value).toBe("/");
     expect(highlighted()).toBe("Translate");
 
     await press("Escape");
     await press("ArrowUp");
+
     expect(box().value).toBe("Summarize Q3");
   });
 
@@ -1021,6 +1074,7 @@ describe("prompt-input", () => {
 
     second?.focus();
     await press("ArrowUp");
+
     expect(second?.value).toBe("");
   });
 

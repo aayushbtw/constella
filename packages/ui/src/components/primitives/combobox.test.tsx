@@ -243,7 +243,9 @@ async function arrowDownFromLast() {
   await arrowDown();
   await arrowDown();
   await arrowDown();
+
   expect(highlighted()).toBe("Cherry");
+
   await arrowDown();
 }
 
@@ -265,6 +267,7 @@ function Department({ disabled = false, invalid = false }) {
 describe("combobox", () => {
   it("ComboboxLabel names the input, and the bundled trigger and clear take the names they're given", () => {
     render(<Fruit defaultValue="Banana" />);
+
     expect(input("Fruit")).toHaveProperty("value", "Banana");
     expect(screen.getByText("Fruit").dataset.slot).toBe("combobox-label");
     expect(
@@ -279,6 +282,7 @@ describe("combobox", () => {
   it("the input sits in an input group's slot, with the addon after it", () => {
     render(<Fruit />);
     const slot = input("Fruit").parentElement;
+
     expect(slot?.dataset.slot).toBe("input-group-input");
     expect(slot?.parentElement?.dataset.slot).toBe("input-group");
     expect(
@@ -292,6 +296,7 @@ describe("combobox", () => {
     render(<Fruit defaultValue="Banana" />);
     fireEvent.click(screen.getByRole("button", { name: "Clear fruit" }));
     await flush();
+
     expect(input("Fruit")).toHaveProperty("value", "");
     expect(screen.queryByRole("button", { name: "Clear fruit" })).toBeNull();
   });
@@ -313,6 +318,7 @@ describe("combobox", () => {
       DOMRect.fromRect({ height: 34, width: 200 });
 
     await type("Fruit", "a");
+
     expect(content()?.style.getPropertyValue("--anchor-width")).toBe("311px");
   });
 
@@ -330,6 +336,7 @@ describe("combobox", () => {
     ).toBeNull();
 
     await type("Produce", "zzz");
+
     expect(options()).toStrictEqual([]);
     expect(screen.getByText("No produce found.")).toBeInstanceOf(Element);
   });
@@ -339,6 +346,7 @@ describe("combobox", () => {
     await type("Produce", "AR");
 
     const carrot = screen.getByRole("option", { name: "Carrot" });
+
     expect(
       [...carrot.querySelectorAll("mark")].map((mark) => mark.textContent)
     ).toStrictEqual(["ar"]);
@@ -352,28 +360,36 @@ describe("combobox", () => {
     );
     await flush();
     const popup = content();
+
     expect(popup?.dataset.size).toBe("default");
     expect(Object.hasOwn(popup?.dataset ?? {}, "skipMotion")).toBe(false);
 
     fireEvent.click(screen.getByRole("option", { name: "Cherry" }));
+
     expect(Object.hasOwn(popup?.dataset ?? {}, "skipMotion")).toBe(true);
+
     await flush();
+
     expect(input("Fruit")).toHaveProperty("value", "Cherry");
   });
 
   it("ArrowDown on the last item wraps to the first, unless loop is off", async () => {
     const { unmount } = render(<Fruit />);
     await arrowDownFromLast();
+
     expect(highlighted()).toBe("Apple");
+
     unmount();
 
     render(<Fruit loop={false} />);
     await arrowDownFromLast();
+
     expect(highlighted()).toBe("Cherry");
   });
 
   it("each chip shows its label and a remove button named after it, which removes it", async () => {
     render(<Fruits />);
+
     expect(chips()).toStrictEqual(["Apple", "Banana"]);
     expect(screen.getByRole("toolbar", { name: "Fruits" })).toBeInstanceOf(
       Element
@@ -381,6 +397,7 @@ describe("combobox", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Remove Apple" }));
     await flush();
+
     expect(chips()).toStrictEqual(["Banana"]);
   });
 
@@ -390,10 +407,12 @@ describe("combobox", () => {
 
     fireEvent.keyDown(input("Fruits"), { key: "Backspace" });
     await flush();
+
     expect(chips()).toStrictEqual(["Apple"]);
 
     fireEvent.keyDown(input("Fruits"), { key: "Escape" });
     await flush();
+
     expect(chips()).toStrictEqual(["Apple"]);
   });
 
@@ -411,12 +430,14 @@ describe("combobox", () => {
       DOMRect.fromRect({ height: 36, width: 311 });
 
     await type("Fruits", "c");
+
     expect(content()?.style.getPropertyValue("--anchor-width")).toBe("311px");
   });
 
   it("chips sit straight in the chips box, so its insets can read them", () => {
     render(<Fruits />);
     const toolbar = screen.getByRole("toolbar", { name: "Fruits" });
+
     expect(toolbar.parentElement?.dataset.slot).toBe("input-group");
     expect(
       toolbar.querySelectorAll(":scope > [data-slot='combobox-chip']")
@@ -429,19 +450,24 @@ describe("combobox", () => {
     await type("Tags", "eng");
     fireEvent.keyDown(input("Tags"), { key: "Enter" });
     await flush();
+
     expect(chips()).toStrictEqual(["design", "engineering"]);
 
     await type("Tags", "foo");
+
     expect(screen.getByRole("option", { name: "Create “foo”" })).toBeInstanceOf(
       Element
     );
+
     fireEvent.keyDown(input("Tags"), { key: "Enter" });
     await flush();
+
     expect(chips()).toStrictEqual(["design", "engineering", "foo"]);
 
     await type("Tags", "bar");
     fireEvent.keyDown(input("Tags"), { key: "," });
     await flush();
+
     expect(chips()).toStrictEqual(["design", "engineering", "foo", "bar"]);
     expect(input("Tags")).toHaveProperty("value", "");
   });
@@ -451,15 +477,19 @@ describe("combobox", () => {
     input("Tags").focus();
     fireEvent.click(input("Tags"));
     await flush();
+
     expect(content()).not.toBeNull();
     expect(document.querySelector("[data-highlighted]")).toBeNull();
 
     expect(fireEvent.keyDown(input("Tags"), { key: "Enter" })).toBe(false);
+
     await flush();
+
     expect(chips()).toStrictEqual(["design"]);
 
     fireEvent.keyDown(input("Tags"), { key: "Escape" });
     await flush();
+
     expect(content()).toBeNull();
     expect(fireEvent.keyDown(input("Tags"), { key: "Enter" })).toBe(true);
   });
@@ -468,6 +498,7 @@ describe("combobox", () => {
     const server = document.createElement("div");
     server.innerHTML = renderToString(<Department />);
     const label = server.querySelector("label");
+
     expect(
       server
         .querySelector(`#${CSS.escape(label?.htmlFor ?? "")}`)
@@ -476,6 +507,7 @@ describe("combobox", () => {
 
     const { rerender } = render(<Department />);
     const combobox = input("Fruit");
+
     expect(combobox.getAttribute("aria-describedby")).toBe(
       screen.getByText("Pick one.").id
     );
@@ -485,6 +517,7 @@ describe("combobox", () => {
     expect(combobox.hasAttribute("aria-invalid")).toBe(false);
 
     rerender(<Department disabled invalid />);
+
     expect(combobox.getAttribute("aria-invalid")).toBe("true");
     expect(combobox.matches(":disabled")).toBe(true);
     expect(
@@ -515,6 +548,7 @@ describe("combobox", () => {
     }
 
     const labels = entries.map((entry) => entry.label);
+
     expect(new Set(labels).size, labels.join(", ")).toBe(labels.length);
 
     for (const label of [

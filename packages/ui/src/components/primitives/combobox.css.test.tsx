@@ -23,6 +23,7 @@ describe("combobox.css", () => {
 
     const chips = within(screen.getByRole("toolbar", { name: "People" }));
     const label = getComputedStyle(chips.getByText(name));
+
     expect(label.textOverflow).toBe("ellipsis");
     expect(label.overflow).toBe("hidden");
     expect(Number.parseFloat(label.minWidth)).toBe(0);

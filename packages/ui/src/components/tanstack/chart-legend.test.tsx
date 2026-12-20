@@ -38,16 +38,19 @@ describe(ChartLegendContent, () => {
     );
     const desktop = screen.getByRole("button", { name: "Desktop" });
     const mobile = screen.getByRole("button", { name: "Mobile" });
+
     expect(desktop.matches("[data-chart-legend-item][data-pressed]")).toBe(
       true
     );
 
     fireEvent.click(desktop);
+
     expect(desktop.matches("[data-chart-legend-item]")).toBe(true);
     expect(desktop.matches("[data-pressed]")).toBe(false);
     expect(mobile.matches("[data-pressed]")).toBe(true);
 
     fireEvent.click(desktop);
+
     expect(desktop.matches("[data-pressed]")).toBe(true);
     expect(mobile.matches("[data-pressed]")).toBe(true);
   });

@@ -56,12 +56,14 @@ describe("scroll-area", () => {
 
   it("the scrollbar prop picks one axis, or none with the native bars hidden", () => {
     const vertical = render(<ScrollArea>Tags</ScrollArea>);
+
     expect(orientations(vertical.container)).toStrictEqual(["vertical"]);
     expect(
       vertical.container
         .querySelector("[data-slot='scroll-area-viewport']")
         ?.classList.contains(hiddenClass)
     ).toBe(false);
+
     vertical.unmount();
 
     const horizontal = render(
@@ -69,9 +71,11 @@ describe("scroll-area", () => {
     );
 
     expect(orientations(horizontal.container)).toStrictEqual(["horizontal"]);
+
     horizontal.unmount();
 
     const none = render(<ScrollArea scrollbar="none">Sidebar</ScrollArea>);
+
     expect(orientations(none.container)).toStrictEqual([]);
     expect(
       none.container
@@ -123,6 +127,7 @@ describe("scroll-area", () => {
         <CodeBlockContent ref={pre}>pnpm add ai</CodeBlockContent>
       </CodeBlock>
     );
+
     expect(pre.current?.tagName).toBe("PRE");
 
     await waitFor(() => {

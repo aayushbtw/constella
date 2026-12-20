@@ -119,7 +119,9 @@ describe("tooltip", () => {
     await expect(
       screen.findByRole("button", { name: "Save changes" })
     ).resolves.toBeInstanceOf(Element);
+
     const content = screen.getByRole("tooltip", { hidden: true });
+
     expect(content.hidden).toBe(true);
   });
 
@@ -133,11 +135,13 @@ describe("tooltip", () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(delay - 50);
     });
+
     expect(screen.queryByRole("tooltip")).toBeNull();
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(50);
     });
+
     expect(screen.getByRole("tooltip").textContent).toBe("Save changes");
   });
 
@@ -155,6 +159,7 @@ describe("tooltip", () => {
     const trigger = screen.getByRole("button", { name: "Share" });
     hover(trigger);
     const content = await screen.findByRole("tooltip");
+
     expect(Object.hasOwn(content.dataset, "skipMotion")).toBe(false);
 
     fireEvent.keyDown(trigger, { key: "Escape" });
@@ -169,6 +174,7 @@ describe("tooltip", () => {
     await waitFor(() => {
       expect(content.hidden).toBe(true);
     });
+
     expect(Object.hasOwn(content.dataset, "skipMotion")).toBe(true);
   });
 
@@ -185,6 +191,7 @@ describe("tooltip", () => {
       </Tooltip>
     );
     const trigger = screen.getByRole("button", { name: "Publish" });
+
     expect(trigger.getAttribute("aria-disabled")).toBe("true");
     expect(trigger.hasAttribute("disabled")).toBe(false);
 
@@ -192,8 +199,11 @@ describe("tooltip", () => {
       trigger.focus();
     });
     const content = await screen.findByRole("tooltip");
+
     expect(content.textContent).toBe("Add a title to publish");
+
     fireEvent.click(trigger);
+
     expect(onClick).not.toHaveBeenCalled();
   });
 
@@ -213,9 +223,11 @@ describe("tooltip", () => {
     await waitFor(() => {
       expect(content.hidden).toBe(true);
     });
+
     expect(onOpenChange).not.toHaveBeenCalled();
 
     fireEvent.keyDown(trigger, { key: "Escape" });
+
     expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
   });
 
@@ -235,9 +247,11 @@ describe("tooltip", () => {
     await waitFor(() => {
       expect(content.hidden).toBe(true);
     });
+
     expect(onOpenChange).not.toHaveBeenCalled();
 
     fireEvent.keyDown(trigger, { key: "Escape" });
+
     expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
   });
 
@@ -257,9 +271,11 @@ describe("tooltip", () => {
     await waitFor(() => {
       expect(content.hidden).toBe(true);
     });
+
     expect(onOpenChange).not.toHaveBeenCalled();
 
     fireEvent.keyDown(trigger, { key: "Escape" });
+
     expect(onOpenChange).toHaveBeenCalledWith(false, expect.anything());
   });
 
@@ -275,6 +291,7 @@ describe("tooltip", () => {
       </ButtonGroup>
     );
     const content = screen.getByRole("tooltip", { hidden: true });
+
     expect(content.hidden).toBe(true);
 
     const shown = screen
@@ -291,6 +308,7 @@ describe("tooltip", () => {
     render(<Nav />);
 
     const home = await screen.findByRole("button", { name: "Home" });
+
     expect(home.dataset.slot).toBe("sidebar-menu-button");
     expect(home.getAttribute("aria-describedby")).toBe("home-hint");
 
@@ -302,6 +320,7 @@ describe("tooltip", () => {
     expect(home.getAttribute("aria-labelledby")).toBe(homeTip?.id);
 
     const docs = screen.getByRole("link", { name: "Docs" });
+
     expect(docs.dataset.slot).toBe("sidebar-menu-button");
     expect(docs.hasAttribute("type")).toBe(false);
     expect(docs.getAttribute("aria-describedby")).toBeNull();
@@ -354,6 +373,7 @@ describe("tooltip", () => {
     );
 
     const row = await screen.findByRole("button", { name: "New chat" });
+
     expect(screen.queryByRole("tooltip")).toBeNull();
     expect(row.getAttribute("aria-labelledby")).toMatch(/\S/u);
 

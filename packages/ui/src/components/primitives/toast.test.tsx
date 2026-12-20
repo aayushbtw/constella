@@ -69,6 +69,7 @@ describe(toast, () => {
     });
 
     const region = screen.getByRole("region", { name: "Notifications" });
+
     expect(within(region).getByText("Event created")).toBeInstanceOf(Element);
     expect(within(region).getByText("Friday at 10:00 AM")).toBeInstanceOf(
       Element
@@ -107,6 +108,7 @@ describe(toast, () => {
     });
 
     const title = screen.getByText("Uploading 40%");
+
     expect(title.closest("[aria-hidden]")).toBeNull();
     expect(
       screen.getByText("Uploading 0%").closest("[aria-hidden='true']")
@@ -121,6 +123,7 @@ describe(toast, () => {
         success: "Changes saved",
       });
     });
+
     expect(icons()).toStrictEqual(["loading"]);
 
     await expect(screen.findByText("Changes saved")).resolves.toBeInstanceOf(
@@ -196,6 +199,7 @@ describe(toast, () => {
     });
 
     expect(result.ok, result.error?.message).toBe(true);
+
     await waitFor(() => {
       expect(screen.queryByText("Link copied")).toBeNull();
     });
@@ -218,6 +222,7 @@ describe(toast, () => {
     await waitFor(() => {
       expect(reachableTitles()).toStrictEqual(["First", "Second", "Third"]);
     });
+
     expect(pressableRows()).toStrictEqual(["First", "Second", "Third"]);
   });
 

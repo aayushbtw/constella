@@ -57,11 +57,13 @@ describe("input-group.css", () => {
       ["Plain", false],
     ] as const) {
       const group = screen.getByRole("group", { name });
+
       expect(group.dataset.corners).toBe(pill ? "pill" : "rounded");
       expect(isPill(group), name).toBe(pill);
 
       for (const button of ["go", "clear", "copy", "star"]) {
         const label = `${name} ${button}`;
+
         expect(isPill(screen.getByRole("button", { name: label })), label).toBe(
           pill
         );

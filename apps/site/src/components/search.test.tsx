@@ -127,6 +127,7 @@ describe("search", () => {
       await renderIn(<Page modal />);
       await screen.findByRole("dialog", { name: "Settings" });
       fireEvent.keyDown(document.body, keys);
+
       expect(searchOpen()).toBe(false);
     }
   );
@@ -140,7 +141,9 @@ describe("search", () => {
       setPlatform(platform);
       await renderIn(<Page modal={false} />);
       fireEvent.keyDown(document.body, { key: "k", ...skip });
+
       expect(searchOpen()).toBe(false);
+
       fireEvent.keyDown(document.body, { key: "k", ...press });
       await screen.findByRole("dialog", { name: "Search documentation" });
     }
@@ -151,7 +154,9 @@ describe("search", () => {
     fireEvent.keyDown(screen.getByRole("textbox", { name: "Note" }), {
       key: "/",
     });
+
     expect(searchOpen()).toBe(false);
+
     fireEvent.keyDown(document.body, { key: "/" });
     await screen.findByRole("dialog", { name: "Search documentation" });
   });
@@ -159,12 +164,14 @@ describe("search", () => {
   it("the trigger's hint is Ctrl+K in server HTML and ⌘K on a Mac", async () => {
     const router = routerFor(<Search />);
     await router.load();
+
     expect(
       renderToString(<RouterProvider router={router} />).replaceAll(
         isolates,
         ""
       )
     ).toContain("Ctrl+K");
+
     setPlatform("apple");
     await renderIn(<Search />);
 
@@ -175,12 +182,14 @@ describe("search", () => {
     await waitFor(() => {
       expect(trigger.textContent?.replaceAll(isolates, "")).toContain("⌘K");
     });
+
     expect(trigger.getAttribute("aria-keyshortcuts")).toBe("Meta+K");
   });
 
   it("each result is a link to its page", async () => {
     await openSearch();
     const result = screen.getByRole("option", { name: "Button" });
+
     expect(result.tagName).toBe("A");
     expect(result.getAttribute("href")).toBe("/docs/components/button");
   });
@@ -190,7 +199,9 @@ describe("search", () => {
     act(() => {
       fireEvent.click(screen.getByRole("option", { name: "Button" }));
     });
+
     expect(visited).toStrictEqual(["/docs/components/button"]);
+
     await waitFor(() => {
       expect(searchOpen()).toBe(false);
     });
@@ -203,7 +214,9 @@ describe("search", () => {
     act(() => {
       fireEvent.keyDown(input, { key: "Enter" });
     });
+
     expect(visited).toStrictEqual(["/docs/components/badge"]);
+
     await waitFor(() => {
       expect(searchOpen()).toBe(false);
     });
@@ -219,6 +232,7 @@ describe("search", () => {
     act(() => {
       fireEvent.click(screen.getByRole("option", { name: "Button" }), modifier);
     });
+
     expect(visited).toStrictEqual([]);
     expect(searchOpen()).toBe(true);
   });
@@ -244,6 +258,7 @@ describe("search", () => {
 
     expect(result.ok, result.error?.message).toBe(true);
     expect(visited).toStrictEqual(["/docs/components/button"]);
+
     await waitFor(() => {
       expect(searchOpen()).toBe(false);
     });

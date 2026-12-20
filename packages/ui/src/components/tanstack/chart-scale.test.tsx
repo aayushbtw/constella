@@ -154,6 +154,7 @@ describe(ChartScaleContent, () => {
 
     fireEvent.click(high);
     fireEvent.click(low);
+
     expect(low.matches("[data-chart-scale-item][data-pressed]")).toBe(true);
     expect(screen.getByRole("status").textContent).toBe(
       Object.keys(config)
@@ -163,6 +164,7 @@ describe(ChartScaleContent, () => {
 
     fireEvent.click(low);
     fireEvent.click(high);
+
     expect(screen.getByRole("status").textContent).toBe("");
   });
 

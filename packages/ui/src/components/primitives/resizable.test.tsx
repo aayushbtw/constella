@@ -62,22 +62,30 @@ function Workspace() {
 describe("resizable", () => {
   it("arrow keys move the handle by a step, and Shift by a large step", async () => {
     await renderSettled(<Files />);
+
     expect(valueOf("Resize files")).toBe("30");
 
     await press("Resize files", "ArrowRight");
+
     expect(valueOf("Resize files")).toBe("31");
+
     await press("Resize files", "Shift+ArrowRight");
+
     expect(valueOf("Resize files")).toBe("41");
+
     await press("Resize files", "ArrowLeft");
+
     expect(valueOf("Resize files")).toBe("40");
   });
 
   it("a vertical group's handle runs across it and moves with ArrowDown", async () => {
     await renderSettled(<Files orientation="vertical" />);
     const handle = screen.getByRole("separator", { name: "Resize files" });
+
     expect(handle.getAttribute("aria-orientation")).toBe("horizontal");
 
     await press("Resize files", "ArrowDown");
+
     expect(valueOf("Resize files")).toBe("31");
   });
 
@@ -103,6 +111,7 @@ describe("resizable", () => {
         <ResizablePanel />
       </ResizablePanelGroup>
     );
+
     expect(
       screen.getByRole("separator", { name: "Resize channels" }).children
     ).toHaveLength(0);
@@ -115,11 +124,13 @@ describe("resizable", () => {
       </div>
     );
     await press("Resize files", "ArrowLeft");
+
     expect(valueOf("Resize files")).toBe("31");
   });
 
   it("an agent finds each group by its handle's name and sets its layout", async () => {
     await renderSettled(<Workspace />);
+
     expect(valueOf("Resize sidebar")).toBe("25");
 
     const entries = agent
@@ -152,6 +163,7 @@ describe("resizable", () => {
         ],
       });
     });
+
     expect(result?.ok, result?.error?.message).toBe(true);
     expect(valueOf("Resize sidebar")).toBe("50");
   });

@@ -140,6 +140,7 @@ describe("slider", () => {
     document.body.append(container);
     container.innerHTML = html;
     const server = wiring(container);
+
     expect(server.thumbId).toMatch(/\S/u);
     expect(server.for).toBe(server.thumbId);
     expect(server.labelledBy).toBe(server.labelId);
@@ -147,11 +148,15 @@ describe("slider", () => {
 
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     render(<Volume />, { container, hydrate: true });
+
     expect(error).not.toHaveBeenCalled();
+
     error.mockRestore();
+
     expect(wiring(container)).toStrictEqual(server);
 
     const thumb = screen.getByRole("slider", { name: "Volume" });
+
     expect(thumb.getAttribute("aria-describedby")).toBe(
       screen.getByText("How loud it plays.").id
     );
@@ -160,12 +165,14 @@ describe("slider", () => {
   it("a range in a Field names and describes the group, and each thumb by its own aria-label", () => {
     render(<Price />);
     const group = screen.getByRole("group", { name: "Price" });
+
     expect(group.getAttribute("aria-describedby")).toBe(
       screen.getByText("Set your budget.").id
     );
 
     for (const name of ["Minimum price", "Maximum price"]) {
       const thumb = screen.getByRole("slider", { name });
+
       expect(thumb.hasAttribute("aria-describedby"), name).toBe(false);
     }
   });
@@ -174,6 +181,7 @@ describe("slider", () => {
     const { rerender } = render(<Price />);
     const group = screen.getByRole("group", { name: "Price" });
     const hidden = document.querySelector("input[type='hidden'][name='price']");
+
     expect(hidden?.getAttribute("value")).toBe("20/80");
     expect(Object.hasOwn(group.dataset, "disabled")).toBe(false);
     expect(group.hasAttribute("aria-invalid")).toBe(false);
@@ -183,6 +191,7 @@ describe("slider", () => {
     }
 
     rerender(<Price disabled invalid />);
+
     expect(group.matches("[data-disabled]")).toBe(true);
     expect(group.matches("[aria-invalid='true'][data-invalid]")).toBe(true);
 
@@ -209,6 +218,7 @@ describe("slider", () => {
   ])("every thumb is named by %s", (_, Demo, names) => {
     render(<Demo />);
     const thumbs = screen.getAllByRole("slider");
+
     expect(thumbs).toHaveLength(names.length);
 
     for (const [index, name] of names.entries()) {
@@ -218,6 +228,7 @@ describe("slider", () => {
 
   it("the input demo's Field names the input, and no id repeats", () => {
     render(<Opacity />);
+
     expect(screen.getByRole("spinbutton", { name: "Opacity" })).toBeInstanceOf(
       Element
     );
@@ -240,6 +251,7 @@ describe("slider", () => {
       </Field>
     );
     const thumb = screen.getByRole("slider", { name: "Storage" });
+
     expect(thumb.getAttribute("aria-valuetext")).toBe("20 GB");
     expect(
       document.querySelector("[data-slot='slider-value']")?.textContent
@@ -311,6 +323,7 @@ describe("slider", () => {
     const group = screen.getByRole("group");
     const control = document.querySelector("[data-slot='slider-control']");
     const thumb = screen.getByRole("slider", { name: "Bass" }).parentElement;
+
     expect(group.dataset.slot).toBe("slider");
     expect(thumb?.dataset.slot).toBe("slider-thumb");
 
@@ -329,11 +342,14 @@ describe("slider", () => {
     act(() => {
       fireEvent.pointerDown(control, pointer);
     });
+
     expect(Object.hasOwn(thumb.dataset, "dragging")).toBe(true);
     expect(Object.hasOwn(group.dataset, "dragging")).toBe(true);
+
     act(() => {
       fireEvent.pointerUp(control, pointer);
     });
+
     expect(Object.hasOwn(thumb.dataset, "dragging")).toBe(false);
   });
 

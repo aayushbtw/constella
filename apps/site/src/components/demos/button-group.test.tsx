@@ -32,14 +32,17 @@ describe("button-group", () => {
     render(<ButtonGroupInputGroupDemo />);
     const voice = screen.getByRole("button", { name: "Voice mode" });
     const message = screen.getByRole("textbox", { name: "Message" });
+
     expect(voice.getAttribute("aria-pressed")).toBe("false");
     expect(message).toHaveProperty("disabled", false);
 
     fireEvent.click(voice);
+
     expect(voice.getAttribute("aria-pressed")).toBe("true");
     expect(message).toHaveProperty("disabled", true);
 
     fireEvent.click(voice);
+
     expect(voice.getAttribute("aria-pressed")).toBe("false");
     expect(message).toHaveProperty("disabled", false);
   });
@@ -59,15 +62,21 @@ describe("button-group", () => {
   it("favorite flips once per click", () => {
     render(<InputGroupButtonDemo />);
     const favorite = screen.getByRole("button", { name: "Favorite" });
+
     expect(favorite.getAttribute("aria-pressed")).toBe("false");
+
     fireEvent.click(favorite);
+
     expect(favorite.getAttribute("aria-pressed")).toBe("true");
+
     fireEvent.click(favorite);
+
     expect(favorite.getAttribute("aria-pressed")).toBe("false");
   });
 
   it("the https:// prefix labels the URL input", () => {
     render(<ButtonGroupTextDemo />);
+
     expect(screen.getByRole("textbox", { name: "https://" })).toBeDefined();
   });
 });

@@ -356,6 +356,7 @@ describe("motion.css", () => {
       element.dataset.startingStyle = "";
 
       const matched = hiddenRules(element);
+
       expect(
         matched,
         `opacity: 0 still matches: ${matched.join(" | ")}`

@@ -103,6 +103,7 @@ describe("pagination", () => {
   it("pressing a page makes it the current one", () => {
     render(<Pages pageCount={10} />);
     const third = screen.getByRole("button", { name: "3" });
+
     expect(third.ariaCurrent).toBeNull();
 
     fireEvent.click(third);

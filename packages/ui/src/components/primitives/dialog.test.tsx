@@ -92,6 +92,7 @@ describe("dialog", () => {
     const { dialog } = await open();
 
     const close = screen.getByRole("button", { name: "Close" });
+
     expect(close.dataset.slot).toBe("dialog-close-button");
     expect(close.querySelector("svg")).not.toBeNull();
     expect(close.parentElement).toBe(dialog);
@@ -114,6 +115,7 @@ describe("dialog", () => {
     await screen.findByRole("dialog", { name: "Profile" });
 
     const close = screen.getByRole("button", { name: "Close" });
+
     expect(close.querySelectorAll("svg")).toHaveLength(1);
     expect(close.contains(screen.getByTestId("custom"))).toBe(true);
   });
@@ -128,6 +130,7 @@ describe("dialog", () => {
       await waitFor(() => {
         expect(screen.queryByRole("dialog")).toBeNull();
       });
+
       expect(document.activeElement).toBe(trigger);
     }
   );
@@ -169,6 +172,7 @@ describe("dialog", () => {
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });
+
     expect(closed).toStrictEqual(["send"]);
   });
 
@@ -193,6 +197,7 @@ describe("dialog", () => {
     await waitFor(() => {
       expect(Object.hasOwn(outer.dataset, "nestedOpen")).toBe(true);
     });
+
     expect(outer.style.getPropertyValue("--dialog-stack")).toBe("1");
     expect(inner.style.getPropertyValue("--dialog-stack")).toBe("0");
   });
@@ -234,6 +239,7 @@ describe("dialog", () => {
     });
 
     expect(pressed.ok, pressed.error?.message).toBe(true);
+
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });

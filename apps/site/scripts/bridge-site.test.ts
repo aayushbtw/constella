@@ -22,6 +22,7 @@ describe(serveSite, () => {
     onTestFinished(server.close);
 
     const home = await fetch(`${server.origin}/`);
+
     expect([home.status, await home.text()]).toStrictEqual([200, "home"]);
 
     const escaped = await fetch(

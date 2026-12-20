@@ -91,6 +91,7 @@ describe("sheet", () => {
     const { sheet } = await open();
 
     const close = screen.getByRole("button", { name: "Close" });
+
     expect(close.dataset.slot).toBe("dialog-close-button");
     expect(close.querySelector("svg")).not.toBeNull();
     expect(close.parentElement).toBe(sheet);
@@ -119,6 +120,7 @@ describe("sheet", () => {
       await waitFor(() => {
         expect(screen.queryByRole("dialog")).toBeNull();
       });
+
       expect(document.activeElement).toBe(trigger);
     }
   );
@@ -171,6 +173,7 @@ describe("sheet", () => {
     });
 
     expect(pressed.ok, pressed.error?.message).toBe(true);
+
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });

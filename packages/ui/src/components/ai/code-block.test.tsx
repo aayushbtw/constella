@@ -111,6 +111,7 @@ describe("code-block", () => {
   it("an agent copies each block and turns off line wrap", async () => {
     const writeText = stubClipboard();
     render(<Blocks />);
+
     expect(wrapsOutput()).toBe(true);
 
     const result = await agent.act({

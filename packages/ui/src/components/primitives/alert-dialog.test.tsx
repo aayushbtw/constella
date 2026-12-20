@@ -97,6 +97,7 @@ describe(createConfirm, () => {
 
     const cancel = screen.getByRole("button", { name: "Cancel" });
     const action = screen.getByRole("button", { name: "Revoke" });
+
     expect(cancel.dataset).toMatchObject({
       slot: "alert-dialog-close",
       variant: "outline",
@@ -127,6 +128,7 @@ describe(createConfirm, () => {
       fireEvent.click(screen.getByRole("button", { name }));
 
       await expectClosed();
+
       expect(document.activeElement).toBe(trigger);
     }
   );
@@ -142,6 +144,7 @@ describe(createConfirm, () => {
     pressEscape();
 
     await expectClosed();
+
     expect(document.activeElement).toBe(trigger);
   });
 
@@ -158,9 +161,12 @@ describe(createConfirm, () => {
     fireEvent.click(screen.getByRole("button", { name: "Revoke" }));
 
     const action = await screen.findByRole("button", { name: "Revoking" });
+
     expect(Object.hasOwn(action.dataset, "pending")).toBe(true);
     expect(action.getAttribute("aria-busy")).toBe("true");
+
     const cancel = screen.getByRole("button", { name: "Cancel" });
+
     expect(cancel.getAttribute("aria-disabled")).toBe("true");
     expect(Object.hasOwn(cancel.dataset, "pending")).toBe(false);
 
@@ -169,6 +175,7 @@ describe(createConfirm, () => {
     await act(async () => {
       await Promise.resolve();
     });
+
     expect(Object.hasOwn(dialog.dataset, "open")).toBe(true);
 
     await act(async () => {
@@ -178,6 +185,7 @@ describe(createConfirm, () => {
     await expectClosed();
 
     await open();
+
     expect(
       screen
         .getByRole("button", { name: "Cancel" })
@@ -204,6 +212,7 @@ describe(createConfirm, () => {
     const { dialog } = await open();
     fireEvent.click(screen.getByRole("button", { name: "Revoke" }));
     await screen.findByRole("button", { name: "Revoking" });
+
     expect(
       screen
         .getByRole("button", { name: "Cancel" })
@@ -215,6 +224,7 @@ describe(createConfirm, () => {
       await attempts[0].promise.catch(() => {});
     });
     const action = await screen.findByRole("button", { name: "Revoke" });
+
     expect(Object.hasOwn(action.dataset, "pending")).toBe(false);
     expect(action.hasAttribute("aria-disabled")).toBe(false);
     expect(
@@ -274,6 +284,7 @@ describe(createConfirm, () => {
       }
 
       await expect(result).resolves.toBe(expected);
+
       await expectClosed();
     }
   );
@@ -305,6 +316,7 @@ describe(createConfirm, () => {
     await waitFor(() => {
       expect(outer.style.getPropertyValue("--dialog-stack")).toBe("1");
     });
+
     expect(inner.style.getPropertyValue("--dialog-stack")).toBe("0");
   });
 
@@ -339,6 +351,7 @@ describe(createConfirm, () => {
     });
 
     expect(pressed.ok, pressed.error?.message).toBe(true);
+
     await expectClosed();
   });
 });

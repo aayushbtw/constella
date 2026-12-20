@@ -39,6 +39,7 @@ describe(Switch, () => {
     render(<Settings />);
     const airplane = screen.getByRole("switch", { name: "Airplane mode" });
     const thumb = airplane.querySelector("[data-slot='switch-thumb']");
+
     expect(airplane.dataset).toMatchObject({ size: "sm", slot: "switch" });
     expect(thumb?.matches("[data-unchecked]")).toBe(true);
 
@@ -51,6 +52,7 @@ describe(Switch, () => {
   it("clicking the label toggles it, and a disabled one stays put", () => {
     render(<Settings />);
     fireEvent.click(screen.getByText("Weekly digest"));
+
     expect(
       screen
         .getByRole("switch", { name: "Weekly digest" })
@@ -59,6 +61,7 @@ describe(Switch, () => {
 
     const alerts = screen.getByRole("switch", { name: "Security alerts" });
     fireEvent.click(alerts);
+
     expect(alerts.getAttribute("aria-checked")).toBe("false");
     expect(alerts.matches("[data-disabled]")).toBe(true);
   });
@@ -86,18 +89,25 @@ describe(Switch, () => {
       </>
     );
     const mentions = screen.getByRole("switch", { name: /Mentions/u });
+
     expect(mentions.getAttribute("aria-describedby")).toBe(
       screen.getByText("When someone mentions you.").id
     );
+
     fireEvent.click(screen.getByText("When someone mentions you."));
+
     expect(mentions.getAttribute("aria-checked")).toBe("true");
 
     const push = screen.getByRole("switch", { name: "Push" });
+
     expect(push.matches(":disabled[data-disabled]")).toBe(true);
+
     fireEvent.click(screen.getByText("Push"));
+
     expect(push.getAttribute("aria-checked")).toBe("false");
 
     const terms = screen.getByRole("switch", { name: "Accept terms" });
+
     expect(terms.matches("[aria-invalid='true'][data-invalid]")).toBe(true);
   });
 

@@ -137,6 +137,7 @@ describe("command", () => {
     expect(screen.getByRole("group", { name: "Components" })).toBeInstanceOf(
       Element
     );
+
     await waitFor(() => {
       expect(highlighted()).toBe("Button");
     });
@@ -147,6 +148,7 @@ describe("command", () => {
     type("ton g");
 
     const option = screen.getByRole("option", { name: "Button Group" });
+
     expect(
       [...option.querySelectorAll("mark")].map((mark) => mark.textContent)
     ).toStrictEqual(["ton G"]);
@@ -157,12 +159,14 @@ describe("command", () => {
     container.innerHTML = renderToString(<Palette />);
 
     const group = container.querySelector("[data-slot='command-group']");
+
     expect(group).not.toBeNull();
     expect(group?.hasAttribute("hidden")).toBe(false);
   });
 
   it("the empty message shows only while nothing matches", async () => {
     render(<Palette />);
+
     expect(screen.queryByText("No results found.")).toBeNull();
 
     type("zzz");
@@ -200,6 +204,7 @@ describe("command", () => {
     render(<Palette />);
 
     const slot = input().parentElement;
+
     expect(slot?.dataset.slot).toBe("input-group-input");
     expect(slot?.parentElement?.dataset.slot).toBe("input-group");
     expect(input().matches("[data-slot='input-group-input'] > input")).toBe(
@@ -261,12 +266,14 @@ describe("command", () => {
             screen.getByTestId("shortcut").textContent?.replaceAll(isolates, "")
           ).toContain(text);
         });
+
         expect(
           screen.getByRole("option").hasAttribute("aria-keyshortcuts")
         ).toBe(false);
 
         fireEvent.keyDown(input(), { key: "p", ...keys });
         fireEvent.keyDown(document, { key: "p", ...keys });
+
         expect(onSelect).not.toHaveBeenCalled();
       } finally {
         setPlatform("other");
@@ -284,6 +291,7 @@ describe("command", () => {
     type("bu");
 
     fireEvent.keyDown(input(), { key: "Escape" });
+
     expect(input()).toHaveProperty("value", "");
     expect(dialog.isConnected).toBe(true);
 
@@ -321,6 +329,7 @@ describe("command", () => {
         await trustedKeys.keys("Control+k");
         await trustedKeys.settle();
       });
+
       expect(seen.at(-1)).toStrictEqual([true, "shortcut", "keyboard"]);
       expect(skipsMotion()).toBe(true);
     } finally {
@@ -328,7 +337,9 @@ describe("command", () => {
     }
 
     fireEvent.keyDown(input(), { key: "Escape" });
+
     expect(seen.at(-1)?.slice(0, 2)).toStrictEqual([false, "escape-key"]);
+
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });
@@ -338,11 +349,13 @@ describe("command", () => {
     });
     await screen.findByRole("dialog", { name: "Command Palette" });
     const popup = palettePopup();
+
     expect(skipsMotion()).toBe(false);
 
     act(() => {
       palette.close();
     });
+
     expect(seen.at(-1)).toStrictEqual([false, "imperative", "programmatic"]);
     expect(Object.hasOwn(popup?.dataset ?? {}, "skipMotion")).toBe(true);
   });

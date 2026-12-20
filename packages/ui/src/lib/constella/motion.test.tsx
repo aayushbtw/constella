@@ -83,6 +83,7 @@ describe(createSkipMotion, () => {
         }}
       />
     );
+
     expect(skipped("menu")).toBe(false);
 
     open("menu");
@@ -94,6 +95,7 @@ describe(createSkipMotion, () => {
   it("a pointer open leaves the parts animated", () => {
     render(<Root details={mouse} name="menu" />);
     open("menu");
+
     expect(skipped("menu")).toBe(false);
   });
 
@@ -106,6 +108,7 @@ describe(createSkipMotion, () => {
       />
     );
     open("dialog");
+
     expect(skipped("dialog")).toBe(true);
   });
 
@@ -127,6 +130,7 @@ describe(createSkipMotion, () => {
   it("a finished close clears the skip, so an open with no change details animates", () => {
     render(<Root details={keyboard} name="dialog" />);
     open("dialog");
+
     expect(skipped("dialog")).toBe(true);
 
     fireEvent.click(

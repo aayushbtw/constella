@@ -81,6 +81,7 @@ async function expectPickedAndClosed({
   await waitFor(() => {
     expect(screen.queryByRole("option")).toBeNull();
   });
+
   expect(onPick.mock.calls).toStrictEqual([["GPT-5"]]);
   expect(skipOnClose).toStrictEqual([true]);
 }
@@ -232,6 +233,7 @@ describe("model-picker", () => {
     const onPick = vi.fn<(model: string) => void>();
     render(<Picker onPick={onPick} />);
     expectNamed(["Model: GPT-5"]);
+
     expect(screen.getByRole("button", { name: "Model: GPT-5" })).toBeDefined();
 
     const opened = await agent.act({
@@ -239,6 +241,7 @@ describe("model-picker", () => {
     });
 
     expect(opened.ok, opened.error?.message).toBe(true);
+
     expectNamed(["Model: GPT-5", "Search models"]);
 
     const result = await agent.act({
@@ -247,9 +250,11 @@ describe("model-picker", () => {
 
     expect(result.ok, result.error?.message).toBe(true);
     expect(onPick.mock.calls).toStrictEqual([["claude-opus"]]);
+
     await waitFor(() => {
       expect(screen.queryByRole("option")).toBeNull();
     });
+
     expect(
       screen
         .getByRole("button", { name: "Model: Claude Opus" })
@@ -301,6 +306,7 @@ describe("model-picker", () => {
       />
     );
     await openUncontrolled();
+
     expect(highlighted()).toStrictEqual(["Claude Opus"]);
 
     const result = await agent.act({
@@ -322,7 +328,9 @@ describe("model-picker", () => {
     });
 
     expect(highlighted()).toStrictEqual(["GPT-5"]);
+
     const details = screen.getByText("Model details");
+
     expect(
       screen
         .getByRole("option", { name: "GPT-5" })
@@ -375,9 +383,11 @@ describe("model-picker", () => {
     });
 
     expect(result.ok, result.error?.message).toBe(true);
+
     await waitFor(() => {
       expect(screen.queryByRole("option")).toBeNull();
     });
+
     expect(closes).toStrictEqual(["agent"]);
   });
 
@@ -392,15 +402,18 @@ describe("model-picker", () => {
     await waitFor(() => {
       expect(screen.queryByRole("option")).toBeNull();
     });
+
     expect(Object.hasOwn(gpt5().dataset, "pending")).toBe(true);
 
     await act(async () => {
       resolve(null);
       await promise;
     });
+
     expect(Object.hasOwn(gpt5().dataset, "pending")).toBe(false);
 
     await openUncontrolled();
+
     expect(Object.hasOwn(gpt5().dataset, "pending")).toBe(false);
   });
 });

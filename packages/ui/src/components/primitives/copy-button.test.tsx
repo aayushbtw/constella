@@ -38,6 +38,7 @@ describe(CopyButton, () => {
     fireEvent.click(screen.getByRole("button", { name: "Copy" }));
 
     await heard("Couldn't copy", "alert");
+
     expect(
       screen.queryAllByRole("status").map((region) => region.textContent)
     ).not.toContain("Copied");
@@ -51,6 +52,7 @@ describe(CopyButton, () => {
     fireEvent.click(screen.getByRole("button", { name: "Copy" }));
 
     await heard("Copied", "status");
+
     expect(writeText).toHaveBeenCalledWith("npx constella add button");
     expect(screen.getByRole("button", { name: "Copy" })).toBeInstanceOf(
       Element
@@ -83,6 +85,7 @@ describe(CopyButton, () => {
 
     expect(result.ok, result.error?.message).toBe(true);
     expect(writeText.mock.calls).toStrictEqual([["https://constella.dev"]]);
+
     await heard("Copied", "status");
   });
 });

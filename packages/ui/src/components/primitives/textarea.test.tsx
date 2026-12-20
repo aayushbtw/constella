@@ -33,6 +33,7 @@ describe(Textarea, () => {
   it("a field names, describes, disables and invalidates its textarea", () => {
     render(<Feedback />);
     const feedback = screen.getByRole("textbox", { name: "Feedback" });
+
     expect(feedback.dataset).toMatchObject({ size: "sm", slot: "textarea" });
     expect(feedback.getAttribute("name")).toBe("feedback");
     expect(feedback.getAttribute("aria-describedby")).toBe(
@@ -40,15 +41,18 @@ describe(Textarea, () => {
     );
 
     const reply = screen.getByRole("textbox", { name: "Reply" });
+
     expect(reply.matches(":disabled[data-disabled]")).toBe(true);
 
     const review = screen.getByRole("textbox", { name: "Review" });
+
     expect(review.matches("[aria-invalid='true'][data-invalid]")).toBe(true);
     expect(review.getAttribute("aria-describedby")).toContain(
       screen.getByText("Write at least 20 characters.").id
     );
 
     const message = screen.getByRole("textbox", { name: "Message" });
+
     expect(message.dataset).toMatchObject({ size: "default" });
 
     for (const attribute of ["aria-invalid", "data-invalid", "data-disabled"]) {

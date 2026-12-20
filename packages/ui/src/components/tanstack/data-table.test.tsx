@@ -93,11 +93,13 @@ function onPage() {
 
 function expectNamed(labels: string[]) {
   const entries = onPage();
+
   expect(
     entries
       .filter((entry) => (entry.label ?? "") === "")
       .map(({ actions, component }) => ({ actions, component }))
   ).toStrictEqual([{ actions: [], component: "scroll-area" }]);
+
   const found = entries.map((entry) => entry.label);
 
   for (const label of labels) {
@@ -111,6 +113,7 @@ async function run(
   ...steps: { action: string; args?: unknown[]; ref: string }[]
 ) {
   const result = await agent.act({ steps });
+
   expect(result.ok, result.error?.message).toBe(true);
 
   return result;
@@ -756,6 +759,7 @@ describe("data-table", () => {
     );
 
     await run({ action: "press", ref: email?.ref ?? "" });
+
     expect(emails()).toStrictEqual([
       "abe@acme.com",
       "dee@acme.com",
@@ -763,6 +767,7 @@ describe("data-table", () => {
     ]);
 
     await run({ action: "setChecked", args: [true], ref: "dee@acme.com" });
+
     expect(checkboxIn("dee@acme.com").getAttribute("aria-checked")).toBe(
       "true"
     );
@@ -786,15 +791,18 @@ describe("data-table", () => {
     expect([sortOf("Email"), sortOf("Amount")]).toStrictEqual([null, null]);
 
     fireEvent.click(screen.getByRole("button", { name: "Email" }));
+
     expect([sortOf("Email"), sortOf("Amount")]).toStrictEqual([
       "ascending",
       null,
     ]);
 
     fireEvent.click(screen.getByRole("button", { name: "Email" }));
+
     expect(sortOf("Email")).toBe("descending");
 
     fireEvent.click(screen.getByRole("button", { name: "Amount" }));
+
     expect([sortOf("Email"), sortOf("Amount")]).toStrictEqual([
       null,
       "descending",
@@ -826,13 +834,17 @@ describe("data-table", () => {
     ]);
 
     await run({ action: "setValue", args: ["e@acme"], ref: "Search payments" });
+
     expect(emails()).toStrictEqual(["abe@acme.com", "dee@acme.com"]);
+
     await run({ action: "setValue", args: [""], ref: "Search payments" });
 
     await run({ action: "setPressed", args: [true], ref: "Paid" });
+
     expect(emails()).toStrictEqual(["ken@acme.com", "dee@acme.com"]);
 
     await run({ action: "press", args: ["Amount"], ref: "View" });
+
     expect(screen.queryByRole("columnheader", { name: "Amount" })).toBeNull();
 
     const remove = {
@@ -842,13 +854,16 @@ describe("data-table", () => {
     };
 
     const refused = await agent.act(remove);
+
     expect(refused.ok, "the delete ran without a person").toBe(false);
     expect(refused.error?.message).toContain(
       "Deletes the payment from dee@acme.com"
     );
     expect(emails()).toStrictEqual(["ken@acme.com", "dee@acme.com"]);
+
     approve = true;
     const removed = await agent.act(remove);
+
     expect(removed.ok, removed.error?.message).toBe(true);
     expect(emails()).toStrictEqual(["ken@acme.com"]);
   });
@@ -863,6 +878,7 @@ describe("data-table", () => {
     expect(new Set(labels).size, labels.join(", ")).toBe(labels.length);
 
     await run({ action: "setChecked", args: [true], ref: "dee@acme.com" });
+
     expect(checkboxIn("dee@acme.com").getAttribute("aria-checked")).toBe(
       "true"
     );
@@ -875,6 +891,7 @@ describe("data-table", () => {
       args: [true],
       ref: "Select abe@acme.com",
     });
+
     expect(checkboxIn("abe@acme.com").getAttribute("aria-checked")).toBe(
       "true"
     );
@@ -885,13 +902,16 @@ describe("data-table", () => {
 
   it("the pagination is a navigation named by its label", () => {
     const { unmount } = render(<Pages />);
+
     expect(
       screen.getByRole("navigation", { name: "Pagination" })
     ).toBeInstanceOf(Element);
+
     unmount();
 
     render(<Pages label="Payment pages" />);
     const nav = screen.getByRole("navigation", { name: "Payment pages" });
+
     expect(
       within(nav)
         .getAllByRole("button")
@@ -930,13 +950,17 @@ describe("data-table", () => {
 
   it("a filter that changes the row count announces nothing", async () => {
     render(<SearchPages />);
+
     expect(shown("1–10 of 25")).toBeInstanceOf(Element);
+
     const said = announcements();
 
     fireEvent.change(screen.getByRole("textbox", { name: "Search payments" }), {
       target: { value: "user1" },
     });
+
     expect(shown("1–10 of 11")).toBeInstanceOf(Element);
+
     await quiet();
 
     expect(said).toStrictEqual([]);
@@ -945,6 +969,7 @@ describe("data-table", () => {
   it("an agent pages through the rows and changes how many show", async () => {
     render(<Pages />);
     const entries = expectNamed(["Rows per page", "Pagination"]);
+
     expect(
       entries.find((entry) => entry.component === "pagination")
     ).toMatchObject({
@@ -962,15 +987,21 @@ describe("data-table", () => {
     expect(shown("1–10 of 25")).toBeInstanceOf(Element);
 
     await run({ action: "next", ref: "Pagination" });
+
     expect(shown("11–20 of 25")).toBeInstanceOf(Element);
+
     await heard("11–20 of 25");
 
     await run({ action: "setValue", args: ["20"], ref: "Rows per page" });
+
     expect(shown("1–20 of 25")).toBeInstanceOf(Element);
+
     await heard("1–20 of 25");
 
     await run({ action: "last", ref: "Pagination" });
+
     expect(shown("21–25 of 25")).toBeInstanceOf(Element);
+
     await heard("21–25 of 25");
 
     const atLast = await agent.act({
@@ -990,11 +1021,14 @@ describe("data-table", () => {
 
     const remove = { steps: [{ action: "press", ref: "Delete" }] };
     const refused = await agent.act(remove);
+
     expect(refused.ok, "the delete ran without a person").toBe(false);
     expect(refused.error?.message).toContain("Deletes 1 selected payments");
     expect(emails()).toStrictEqual(payments.map((row) => row.email));
+
     approve = true;
     const removed = await agent.act(remove);
+
     expect(removed.ok, removed.error?.message).toBe(true);
     expect(emails()).toStrictEqual(["ken@acme.com", "dee@acme.com"]);
 
@@ -1002,6 +1036,7 @@ describe("data-table", () => {
     await run({ action: "setChecked", args: [true], ref: "dee@acme.com" });
     await heard("2 selected");
     await run({ action: "press", ref: "Clear selection" });
+
     expect(checkboxIn("ken@acme.com").getAttribute("aria-checked")).toBe(
       "false"
     );
@@ -1019,6 +1054,7 @@ describe("data-table", () => {
         );
 
     const closed = barActions();
+
     expect(closed).toHaveLength(2);
 
     for (const entry of closed) {
@@ -1043,6 +1079,7 @@ describe("data-table", () => {
     render(<Bar />);
     fireEvent.click(checkboxIn("abe@acme.com"));
     const bar = screen.getByRole("toolbar", { name: "Payment actions" });
+
     expect(bar.dataset.slot).toBe("data-table-action-bar");
 
     const [copy, remove, clear] = [
@@ -1052,21 +1089,33 @@ describe("data-table", () => {
     ].map((name) => within(bar).getByRole("button", { name }));
 
     const stops = [copy, remove, clear].map((button) => button?.tabIndex);
+
     expect(stops.filter((index) => index === 0)).toHaveLength(1);
     expect(stops.filter((index) => index === -1)).toHaveLength(2);
 
     copy?.focus();
     press("ArrowRight");
+
     expect(document.activeElement).toBe(remove);
+
     press("ArrowRight");
+
     expect(document.activeElement).toBe(clear);
+
     press("ArrowRight");
+
     expect(document.activeElement).toBe(copy);
+
     press("ArrowLeft");
+
     expect(document.activeElement).toBe(clear);
+
     press("Home");
+
     expect(document.activeElement).toBe(copy);
+
     press("End");
+
     expect(document.activeElement).toBe(clear);
     expect(
       [copy, remove, clear].map((button) => button?.tabIndex)
@@ -1103,12 +1152,19 @@ describe("data-table", () => {
 
     copy?.focus();
     press("ArrowRight");
+
     expect(document.activeElement).toBe(exporter);
+
     press("ArrowDown");
+
     expect(screen.getByRole("menu")).toBeInstanceOf(Element);
+
     press("Escape");
+
     expect(document.activeElement).toBe(exporter);
+
     press("ArrowRight");
+
     expect(document.activeElement).toBe(clear);
   });
 
@@ -1234,7 +1290,9 @@ describe("data-table", () => {
     fireEvent.pointerOver(checkboxIn("abe@acme.com"), mouse);
     fireEvent.pointerOver(checkboxIn("dee@acme.com"), mouse);
     await quiet();
+
     expect(said).toStrictEqual([]);
+
     fireEvent.pointerUp(window, mouse);
     await quiet();
 
@@ -1258,7 +1316,9 @@ describe("data-table", () => {
     const said = announcements();
 
     rerender(<SetElsewhere rowSelection={{ p1: true, p2: true }} />);
+
     expect(shown("2 selected")).toBeInstanceOf(Element);
+
     await quiet();
 
     expect(said).toStrictEqual([]);
@@ -1266,7 +1326,9 @@ describe("data-table", () => {
 
   it("Select all on one page of a controlled table announces every row it selected, as the bar counts them", async () => {
     render(<PagedSelection />);
+
     expect(screen.getAllByRole("row")).toHaveLength(11);
+
     const said = announcements();
 
     fireEvent.click(screen.getByRole("checkbox", { name: "Select all" }));
@@ -1288,6 +1350,7 @@ describe("data-table", () => {
 
     await run({ action: "setChecked", args: [true], ref: "dee@acme.com" });
     stop();
+
     expect(selections).toStrictEqual([{ p3: true }]);
     expect(checkboxIn("dee@acme.com").getAttribute("aria-checked")).toBe(
       "true"
@@ -1313,6 +1376,7 @@ describe("data-table", () => {
     rowWith("abe@acme.com").focus();
     press(" ");
     stop();
+
     expect(
       changes.map(({ key, reason, source, value }) => ({
         key,
@@ -1350,6 +1414,7 @@ describe("data-table", () => {
       "false"
     );
     expect(rowWith("dee@acme.com").getAttribute("aria-selected")).toBe("false");
+
     await vi.waitFor(
       () => {
         expect(warn.mock.calls.flat().join("\n")).toContain(
@@ -1369,6 +1434,7 @@ describe("data-table", () => {
 
     rowWith("abe@acme.com").focus();
     press(" ");
+
     expect(selections.at(-1)?.p1).not.toBe(true);
     expect(selections.at(-1)?.p2).toBe(true);
     expect(rowWith("ken@acme.com").getAttribute("aria-selected")).toBe("false");
@@ -1380,12 +1446,15 @@ describe("data-table", () => {
     render(<MultiRule />);
     rowWith("ken@acme.com").focus();
     press(" ");
+
     expect(selectedEmails()).toStrictEqual(["ken@acme.com"]);
 
     fireEvent.click(checkboxIn("dee@acme.com"), { shiftKey: true });
+
     expect(selectedEmails()).toStrictEqual(["ken@acme.com", "dee@acme.com"]);
 
     fireEvent.click(checkboxIn("abe@acme.com"));
+
     expect(selectedEmails()).toStrictEqual(["abe@acme.com"]);
   });
 
@@ -1394,6 +1463,7 @@ describe("data-table", () => {
     expectNamed(["Open abe@acme.com"]);
 
     await run({ action: "press", ref: "Open abe@acme.com" });
+
     expect(
       screen.getByRole("status", { name: "Open payment" }).textContent
     ).toBe("p2");
@@ -1402,6 +1472,7 @@ describe("data-table", () => {
   it("a selectable table is a multiselectable grid whose rows say whether they're selected", async () => {
     render(<Basic />);
     const grid = screen.getByRole("grid", { name: "Payments" });
+
     expect(grid.getAttribute("aria-multiselectable")).toBe("true");
 
     await run({ action: "setChecked", args: [true], ref: "dee@acme.com" });
@@ -1423,6 +1494,7 @@ describe("data-table", () => {
   it("End focuses the last row though it isn't rendered yet, and ArrowUp steps back from it", async () => {
     layOutRows(41);
     render(<LongLedger />);
+
     expect(screen.queryByText("user500@acme.com")).toBeNull();
 
     rowWith("user1@acme.com").focus();
@@ -1452,6 +1524,7 @@ describe("data-table", () => {
     rowWith("user1@acme.com").focus();
 
     scrollWindowTo(41 * 200);
+
     expect(screen.queryByText("user201@acme.com")).not.toBeNull();
     expect(screen.queryByText("user2@acme.com")).toBeNull();
     expect(focusedEmail()).toBe("user1@acme.com");
@@ -1467,6 +1540,7 @@ describe("data-table", () => {
 
   it("the table is one agent entry, named by its label, with no actions of its own", () => {
     render(<Basic />);
+
     expect(
       onPage()
         .filter((entry) => entry.component === "data-table")
@@ -1481,14 +1555,19 @@ describe("data-table", () => {
     rowWith("ken@acme.com").focus();
 
     press("ArrowDown", { shiftKey: true });
+
     expect(selectedEmails()).toStrictEqual(["ken@acme.com", "abe@acme.com"]);
+
     press("ArrowDown", { shiftKey: true });
+
     expect(selectedEmails()).toStrictEqual([
       "ken@acme.com",
       "abe@acme.com",
       "dee@acme.com",
     ]);
+
     press("ArrowUp", { shiftKey: true });
+
     expect(selectedEmails()).toStrictEqual(["ken@acme.com", "abe@acme.com"]);
     expect(focusedEmail()).toBe("abe@acme.com");
   });
@@ -1497,9 +1576,11 @@ describe("data-table", () => {
     render(<Basic />);
     rowWith("ken@acme.com").focus();
     press("ArrowDown");
+
     expect(focusedEmail()).toBe("abe@acme.com");
 
     fireEvent.click(checkboxIn("dee@acme.com"), { shiftKey: true });
+
     expect(selectedEmails()).toStrictEqual(["abe@acme.com", "dee@acme.com"]);
     expect(checkboxIn("ken@acme.com").getAttribute("aria-checked")).toBe(
       "false"
@@ -1515,6 +1596,7 @@ describe("data-table", () => {
     fireEvent.pointerDown(target, shiftPress);
     rowWith("dee@acme.com").focus();
     fireEvent.click(target, { shiftKey: true });
+
     expect(selectedEmails()).toStrictEqual([
       "ken@acme.com",
       "abe@acme.com",
@@ -1528,6 +1610,7 @@ describe("data-table", () => {
 
     fireEvent.pointerDown(checkboxIn("dee@acme.com"), shiftPress);
     fireEvent.click(checkboxIn("dee@acme.com"), { shiftKey: true });
+
     expect(selectedEmails()).toStrictEqual([
       "ken@acme.com",
       "abe@acme.com",
@@ -1540,6 +1623,7 @@ describe("data-table", () => {
 
     fireEvent.pointerDown(checkboxIn("dee@acme.com"), shiftPress);
     fireEvent.click(checkboxIn("dee@acme.com"), { shiftKey: true });
+
     expect(selectedEmails()).toStrictEqual(["dee@acme.com"]);
   });
 
@@ -1547,6 +1631,7 @@ describe("data-table", () => {
     render(<Basic />);
     fireEvent.click(checkboxIn("ken@acme.com"));
     fireEvent.click(checkboxIn("dee@acme.com"), { shiftKey: true });
+
     expect(selectedEmails()).toStrictEqual([
       "ken@acme.com",
       "abe@acme.com",
@@ -1554,9 +1639,11 @@ describe("data-table", () => {
     ]);
 
     fireEvent.click(checkboxIn("abe@acme.com"), { shiftKey: true });
+
     expect(selectedEmails()).toStrictEqual(["dee@acme.com"]);
 
     fireEvent.click(checkboxIn("abe@acme.com"), { shiftKey: true });
+
     expect(selectedEmails()).toStrictEqual(["abe@acme.com", "dee@acme.com"]);
   });
 
@@ -1568,14 +1655,17 @@ describe("data-table", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "Search payments" }), {
       target: { value: "e@acme" },
     });
+
     expect(emails()).toStrictEqual(["abe@acme.com", "dee@acme.com"]);
 
     fireEvent.click(checkboxIn("abe@acme.com"), { shiftKey: true });
+
     expect(selectedEmails()).toStrictEqual(["dee@acme.com"]);
 
     fireEvent.change(screen.getByRole("textbox", { name: "Search payments" }), {
       target: { value: "" },
     });
+
     expect(selectedEmails()).toStrictEqual(["ken@acme.com", "dee@acme.com"]);
   });
 
@@ -1583,9 +1673,11 @@ describe("data-table", () => {
     render(<Basic />);
     rowWith("abe@acme.com").focus();
     press(" ");
+
     expect(selectedEmails()).toStrictEqual(["abe@acme.com"]);
 
     fireEvent.keyDown(checkboxIn("dee@acme.com"), { key: " " });
+
     expect(selectedEmails()).toStrictEqual(["abe@acme.com"]);
   });
 
@@ -1600,6 +1692,7 @@ describe("data-table", () => {
 
     const rendered = [...container.querySelectorAll("tbody > tr")];
     const spacers = rendered.filter((row) => row.hasAttribute("aria-hidden"));
+
     expect(spacers.length).toBeGreaterThan(1);
 
     const spaced = spacers
@@ -1619,10 +1712,13 @@ describe("data-table", () => {
     fireEvent.click(within(rowWith("ken@acme.com")).getAllByRole("cell")[2], {
       metaKey: true,
     });
+
     expect(selectedEmails()).toStrictEqual(["ken@acme.com"]);
+
     fireEvent.click(within(rowWith("dee@acme.com")).getAllByRole("cell")[2], {
       shiftKey: true,
     });
+
     expect(selectedEmails()).toStrictEqual([
       "ken@acme.com",
       "abe@acme.com",
@@ -1638,15 +1734,20 @@ describe("data-table", () => {
     const mouse = { button: 0, pointerType: "mouse" };
     fireEvent.pointerDown(checkboxIn("ken@acme.com"), mouse);
     fireEvent.pointerOver(checkboxIn("abe@acme.com"), mouse);
+
     expect(selectedEmails()).toStrictEqual(["ken@acme.com", "abe@acme.com"]);
+
     fireEvent.pointerOver(checkboxIn("ken@acme.com"), mouse);
     fireEvent.pointerUp(window, mouse);
+
     expect(selectedEmails()).toStrictEqual(["ken@acme.com"]);
+
     await act(settle);
 
     fireEvent.click(within(rowWith("dee@acme.com")).getAllByRole("cell")[2], {
       shiftKey: true,
     });
+
     expect(selectedEmails()).toStrictEqual([
       "ken@acme.com",
       "abe@acme.com",

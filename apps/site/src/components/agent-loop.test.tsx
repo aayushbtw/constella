@@ -152,18 +152,23 @@ describe("agent-loop", () => {
 
     const refused = agent.act(turnOn);
     const dialog = await askedDialog();
+
     expect(within(dialog).getByText(/It asked to/u).textContent).toBe(
       "Cuts every connection. It asked to setChecked Airplane mode with true."
     );
+
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
     await expect(refused).resolves.toMatchObject({ ok: false });
     expect(checked("Airplane mode")).toBe("false");
+
     await expectNoDialog();
 
     const allowed = agent.act(turnOn);
     await askedDialog();
     fireEvent.click(screen.getByRole("button", { name: "Allow" }));
     const result = await allowed;
+
     expect(result.ok, result.error?.message).toBe(true);
     expect(checked("Airplane mode")).toBe("true");
   });
@@ -191,6 +196,7 @@ describe("agent-loop", () => {
 
     await expect(running).resolves.toMatchObject({ ok: false });
     expect(checked("Airplane mode")).toBe("false");
+
     await expectNoDialog();
   });
 
@@ -233,8 +239,10 @@ describe("agent-loop", () => {
       agent.act({ steps: [{ action: "press", ref: "Allow" }] })
     ).resolves.toMatchObject({ ok: false });
     expect(screen.getByRole("alertdialog")).toBeInstanceOf(Element);
+
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     await expectNoDialog();
+
     expect(checked("Airplane mode")).toBe("false");
   });
 
@@ -258,9 +266,12 @@ describe("agent-loop", () => {
     });
 
     const dialog = await askedDialog();
+
     expect(dialog.textContent).toContain("Airplane mode");
+
     fireEvent.click(screen.getByRole("button", { name: "Allow" }));
     const result = await first;
+
     await expect(
       Promise.race([second, Promise.resolve("pending")])
     ).resolves.toBe("pending");
@@ -275,6 +286,7 @@ describe("agent-loop", () => {
       ).toContain("Do not disturb");
     });
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
     await expect(second).resolves.toMatchObject({ ok: false });
     expect(checked("Do not disturb")).toBe("false");
   });
@@ -294,9 +306,11 @@ describe("agent-loop", () => {
     });
 
     const dialog = await askedDialog();
+
     expect(within(dialog).getByText(/It asked to/u).textContent).toBe(
       "Moves your data to another region. It asked to setValue Region with north-america."
     );
+
     fireEvent.click(screen.getByRole("button", { name: "Allow" }));
     await expectNoDialog();
 
@@ -306,7 +320,9 @@ describe("agent-loop", () => {
     ]);
 
     expect(askedAgain).toBeNull();
+
     const result = await running;
+
     expect(result.ok, result.error?.message).toBe(true);
     expect(
       screen.getByRole("combobox", { name: "Region" }).textContent
@@ -322,6 +338,7 @@ describe("agent-loop", () => {
     stop.abort();
 
     await expectNoDialog();
+
     await expect(running).resolves.toMatchObject({ ok: false });
     expect(checked("Airplane mode")).toBe("false");
   });
@@ -342,7 +359,9 @@ describe("agent-loop", () => {
     });
 
     expect(result.ok, result.error?.message).toBe(true);
+
     fireEvent.click(screen.getByRole("switch", { name: "Dark mode" }));
+
     expect(checked("Dark mode")).toBe("true");
 
     await expect(panel.findByText("Weekly digest")).resolves.toBeInstanceOf(
@@ -370,6 +389,7 @@ describe("agent-loop", () => {
     expect(done.getAttribute("aria-disabled")).toBe("true");
     expect(done.hasAttribute("disabled")).toBe(false);
     expect(document.activeElement).toBe(done);
+
     fireEvent.keyDown(done, { key: "Escape" });
     await waitFor(() => {
       expect(
@@ -386,6 +406,7 @@ describe("agent-loop", () => {
     });
 
     const panel = await openPanel();
+
     await expect(panel.findByText("Weekly digest")).resolves.toBeInstanceOf(
       Element
     );
@@ -404,6 +425,7 @@ describe("agent-loop", () => {
     expect(result.ok, result.error?.message).toBe(true);
 
     const panel = await openPanel();
+
     await expect(panel.findByText("Weekly digest")).resolves.toBeInstanceOf(
       Element
     );
@@ -421,9 +443,11 @@ describe("agent-loop", () => {
     });
 
     expect(result.ok, result.error?.message).toBe(true);
+
     rerender(<Page path="/other" />);
 
     const panel = await openPanel();
+
     await expect(
       panel.findByText("No assistant changes")
     ).resolves.toBeInstanceOf(Element);
@@ -434,17 +458,21 @@ describe("agent-loop", () => {
 
   it("the activity button opens and closes the panel, and focus comes back to it", async () => {
     render(<Page />);
+
     expect(activityButton().getAttribute("aria-haspopup")).toBe("dialog");
     expect(activityButton().getAttribute("aria-expanded")).toBe("false");
 
     await openPanel();
+
     expect(activityButton().getAttribute("aria-expanded")).toBe("true");
+
     fireEvent.click(activityButton());
     await waitFor(() => {
       expect(
         screen.queryByRole("dialog", { name: "Assistant activity" })
       ).toBeNull();
     });
+
     expect(activityButton().getAttribute("aria-expanded")).toBe("false");
 
     const panel = await openPanel();
@@ -456,7 +484,9 @@ describe("agent-loop", () => {
         screen.queryByRole("dialog", { name: "Assistant activity" })
       ).toBeNull();
     });
+
     expect(activityButton().getAttribute("aria-expanded")).toBe("false");
+
     await waitFor(() => {
       expect(document.activeElement).toBe(activityButton());
     });
