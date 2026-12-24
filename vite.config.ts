@@ -119,11 +119,6 @@ export default defineConfig({
           ],
         },
       },
-      {
-        // oxc#30960: this rule crashes oxlint 1.97 on `declare module`. Drop once vite-plus ships the fix.
-        files: ["apps/site/src/lib/agent.ts", "packages/ui/test/setup.ts"],
-        rules: { "anti-slop/require-readable-spacing": "off" },
-      },
     ],
     options: { typeAware: true, typeCheck: true },
   },
