@@ -8,7 +8,7 @@ import { mergeProps, renderElement } from "@ui-sdk/react/primitive";
 import type { PartProps } from "@ui-sdk/react/primitive";
 import type { ComponentProps } from "react";
 
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { typeStyles, visuallyHidden, withStyles } from "@/lib/constella/styles";
 import {
   colors,
@@ -18,10 +18,6 @@ import {
   space,
   strokes,
 } from "@/lib/constella/tokens.stylex";
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 const rtl = ":is([dir='rtl'], [dir='rtl'] *)";
 

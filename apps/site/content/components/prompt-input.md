@@ -192,6 +192,6 @@ Name the textarea with `aria-label`, like the example's "Message". The agent set
 | `PromptInputWell` | A tray around the prompt input and its bars |
 | `PromptInputBar` | A row in the well |
 | `PromptInputBarButton` | A ghost `sm` pill in secondary text |
-| `PromptInputSubmit` | `state`: `"ready"`, `"submitted"` or `"streaming"`; `onStop`; `stopLabel`, Stop's name (default `"Stop"`). Stop takes only `size`, `variant` and `sx`; other props go to Send. The form submits only while Send is shown, enabled and not busy |
+| `PromptInputSubmit` | `state`: `"ready"`, `"submitted"` or `"streaming"`; `onStop`; `stopLabel`, Stop's name (default `"Stop"`). Send takes the other props. Stop takes them too, but for `disabled`, `onClick` and `aria-label`. The form submits only while Send is shown, enabled and not busy |
 
 Every part takes `sx`, applied last.

@@ -15,7 +15,7 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { CloseButton } from "@/components/primitives/button";
 import { dialogStyles } from "@/components/primitives/dialog";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { popupReset, typeStyles, withStyles } from "@/lib/constella/styles";
 import {
   colors,
@@ -27,10 +27,6 @@ import {
 } from "@/lib/constella/tokens.stylex";
 
 const sheetSides = ["top", "right", "bottom", "left"] as const;
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 type SheetContentProps = Omit<
   Styled<ComponentProps<typeof DrawerContentPrimitive>>,

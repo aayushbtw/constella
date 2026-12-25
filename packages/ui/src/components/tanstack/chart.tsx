@@ -30,7 +30,7 @@ import {
   chartScroll,
   useChartScroll,
 } from "@/components/tanstack/use-chart-scroll";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled, Sx } from "@/lib/constella/styles";
 import { typeStyles, withStyles } from "@/lib/constella/styles";
 import {
   colors,
@@ -43,10 +43,6 @@ import {
   sizes,
   space,
 } from "@/lib/constella/tokens.stylex";
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 /**
  * An axis's `ticks.format` for counts: `1.2M`, not `1200000`, and no `0.2` steps on whole

@@ -51,7 +51,7 @@ import {
   RadioGroup,
   RadioGroupItem,
 } from "@/components/primitives/radio-group";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { typeStyles, withStyles } from "@/lib/constella/styles";
 import {
   fontWeights,
@@ -59,10 +59,6 @@ import {
   sizes,
   space,
 } from "@/lib/constella/tokens.stylex";
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 type QuestionnaireShortcutMode = "letters" | "numbers";
 

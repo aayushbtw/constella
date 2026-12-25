@@ -6,7 +6,7 @@ import {
 } from "@ui-sdk/react/radio";
 import type { ComponentProps } from "react";
 
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { withStyles } from "@/lib/constella/styles";
 import {
   colors,
@@ -23,10 +23,6 @@ import {
   space,
   strokes,
 } from "@/lib/constella/tokens.stylex";
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 const radioGroupItemSizes = ["sm", "default", "lg"] as const;
 

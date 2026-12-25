@@ -6,7 +6,7 @@ import {
 } from "@ui-sdk/react/avatar";
 import type { ComponentProps } from "react";
 
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { withStyles } from "@/lib/constella/styles";
 import {
   avatarVars,
@@ -29,10 +29,6 @@ const avatarCorners = ["pill", "rounded"] as const;
 type AvatarSize = (typeof avatarSizes)[number];
 
 type AvatarCorners = (typeof avatarCorners)[number];
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 type AvatarProps = Styled<ComponentProps<typeof AvatarPrimitive>> & {
   /** `rounded` for a logo; a group's cut-outs assume a pill. */

@@ -21,13 +21,9 @@ import {
   SidebarMenu,
   SidebarProvider,
 } from "@/components/primitives/sidebar";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { typeStyles, withStyles } from "@/lib/constella/styles";
 import { media, sizes, space } from "@/lib/constella/tokens.stylex";
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 const styles = stylex.create({
   // Narrow, the nav stacks above the page.

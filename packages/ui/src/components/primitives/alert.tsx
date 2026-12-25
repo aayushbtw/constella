@@ -3,7 +3,7 @@ import { mergeProps, renderElement } from "@ui-sdk/react/primitive";
 import type { PartProps } from "@ui-sdk/react/primitive";
 import type { ComponentProps } from "react";
 
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { typeStyles, withStyles } from "@/lib/constella/styles";
 import {
   colors,
@@ -16,10 +16,6 @@ import {
 const alertColors = ["success", "info", "warning", "danger"] as const;
 
 type AlertColor = (typeof alertColors)[number];
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 type AlertProps = Styled<ComponentProps<"div">> & { color?: AlertColor };
 

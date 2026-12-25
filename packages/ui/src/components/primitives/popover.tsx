@@ -13,7 +13,7 @@ import type { PopoverProps } from "@ui-sdk/react/popover";
 import type { ComponentProps } from "react";
 
 import { createSkipMotion, popupMotion } from "@/lib/constella/motion";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import {
   popupReset,
   popupSurface,
@@ -27,10 +27,6 @@ import {
   sizes,
   space,
 } from "@/lib/constella/tokens.stylex";
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 type PopoverContentProps = Styled<
   ComponentProps<typeof PopoverContentPrimitive>

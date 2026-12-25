@@ -23,7 +23,8 @@ import {
   InputGroupAddon,
   inputGroupInputStyles,
 } from "@/components/primitives/input-group";
-import type { Sx } from "@/lib/constella/styles";
+import { markMatches } from "@/lib/constella/matched-text";
+import type { Styled } from "@/lib/constella/styles";
 import { typeStyles, withStyles } from "@/lib/constella/styles";
 import {
   colors,
@@ -34,10 +35,6 @@ import {
   space,
   strokes,
 } from "@/lib/constella/tokens.stylex";
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 type CommandProps = Styled<CommandPrimitiveProps>;
 
@@ -121,11 +118,6 @@ const styles = stylex.create({
   },
   itemText: {
     color: { default: null, ":is([data-matched])": colors.textSecondary },
-  },
-  match: {
-    backgroundColor: "transparent",
-    color: colors.textPrimary,
-    fontWeight: fontWeights.medium,
   },
   // In line with the rows' text.
   separator: {
@@ -272,22 +264,7 @@ function CommandItemText({
     <CommandItemTextPrimitive
       {...withStyles(props, stylex.props(styles.itemText, sx))}
     >
-      {({ segments }) => {
-        let start = 0;
-
-        return segments.map((segment) => {
-          const key = start;
-          start += segment.text.length;
-
-          return segment.match ? (
-            <mark key={key} {...stylex.props(styles.match)}>
-              {segment.text}
-            </mark>
-          ) : (
-            segment.text
-          );
-        });
-      }}
+      {markMatches}
     </CommandItemTextPrimitive>
   );
 }

@@ -3,7 +3,7 @@ import { mergeProps, renderElement } from "@ui-sdk/react/primitive";
 import type { PartProps } from "@ui-sdk/react/primitive";
 import type { ComponentProps } from "react";
 
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { typeStyles, withStyles } from "@/lib/constella/styles";
 import {
   cardVars,
@@ -22,10 +22,6 @@ const cardVariants = ["default", "well", "filled"] as const;
 type CardSize = (typeof cardSizes)[number];
 
 type CardVariant = (typeof cardVariants)[number];
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 type CardProps = Styled<ComponentProps<"div">> & {
   size?: CardSize;

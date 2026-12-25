@@ -11,7 +11,7 @@ import { Button } from "@/components/primitives/button";
 import type { ButtonProps } from "@/components/primitives/button";
 import { relayWheel } from "@/lib/constella/relay-wheel";
 import { scrollFade } from "@/lib/constella/scroll-fade";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { typeStyles, withStyles } from "@/lib/constella/styles";
 import {
   colors,
@@ -45,10 +45,6 @@ type AttachmentSize = (typeof attachmentSizes)[number];
 type AttachmentOrientation = (typeof attachmentOrientations)[number];
 
 type AttachmentMediaVariant = (typeof attachmentMediaVariants)[number];
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 const State = createContext<AttachmentState>("done");
 

@@ -11,17 +11,13 @@ import type {
   ToggleSize,
   ToggleVariant,
 } from "@/components/primitives/toggle";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { withStyles } from "@/lib/constella/styles";
 import { joins, space } from "@/lib/constella/tokens.stylex";
 
 const toggleGroupSpacings = [0, 1, 2] as const;
 
 type ToggleGroupSpacing = (typeof toggleGroupSpacings)[number];
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 type ToggleGroupProps<Value extends string = string> = Styled<
   ComponentProps<typeof ToggleGroupPrimitive<Value>>

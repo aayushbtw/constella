@@ -14,7 +14,7 @@ import { createContext, use, useLayoutEffect, useMemo, useRef } from "react";
 
 import { relayWheel } from "@/lib/constella/relay-wheel";
 import { scrollFade } from "@/lib/constella/scroll-fade";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { typeStyles, withStyles } from "@/lib/constella/styles";
 import {
   colors,
@@ -35,10 +35,6 @@ const tabsListSizes = ["sm", "default", "lg"] as const;
 type TabsListVariant = (typeof tabsListVariants)[number];
 
 type TabsListSize = (typeof tabsListSizes)[number];
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 type TabsListProps = Styled<
   Omit<ComponentProps<typeof TabsListPrimitive>, "children">

@@ -4,7 +4,7 @@ import type { PartProps } from "@ui-sdk/react/primitive";
 import type { ComponentProps } from "react";
 
 import { Separator } from "@/components/primitives/separator";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { typeStyles, withStyles } from "@/lib/constella/styles";
 import {
   colors,
@@ -30,10 +30,6 @@ type ItemVariant = (typeof itemVariants)[number];
 type ItemSize = (typeof itemSizes)[number];
 
 type ItemMediaVariant = (typeof itemMediaVariants)[number];
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 type ItemProps = Styled<PartProps<"div">> & {
   size?: ItemSize;

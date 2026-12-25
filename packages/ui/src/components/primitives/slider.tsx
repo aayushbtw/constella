@@ -9,7 +9,7 @@ import {
 } from "@ui-sdk/react/slider";
 import type { ComponentProps } from "react";
 
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { typeStyles, withStyles } from "@/lib/constella/styles";
 import {
   colors,
@@ -23,10 +23,6 @@ import {
   space,
   strokes,
 } from "@/lib/constella/tokens.stylex";
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 const halfThumb = `calc(${sizes.thumb} / 2)`;
 const halfThumbOut = `calc(${sizes.thumb} / -2)`;

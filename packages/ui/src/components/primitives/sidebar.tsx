@@ -43,7 +43,7 @@ import {
   TooltipTrigger,
 } from "@/components/primitives/tooltip";
 import { scrollFade } from "@/lib/constella/scroll-fade";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled, Sx } from "@/lib/constella/styles";
 import { typeStyles, visuallyHidden, withStyles } from "@/lib/constella/styles";
 import {
   colors,
@@ -74,10 +74,6 @@ type SidebarMenuButtonSize = (typeof sidebarMenuButtonSizes)[number];
 type SidebarMenuButtonVariant = (typeof sidebarMenuButtonVariants)[number];
 
 type SidebarSectionDirection = (typeof sidebarSectionDirections)[number];
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 interface SidebarContextValue {
   changeSection: (
@@ -275,6 +271,14 @@ const withAction = `${item}:has(> ${action})`;
 // hovered, focused or has its menu open.
 const actionShown = `:is(${item}:has(> ${action}:not([data-show-on-hover])) *, ${withAction}${ownFocus} *, ${actionOpen} *)`;
 const actionHovered = `:is(${withAction}${ownHover} *)`;
+
+const collapseDuration = {
+  default: durations.sidebar,
+  [iconOnly]: durations.sidebarExit,
+  [fromKeyboard]: "0s",
+  [`${iconOnly}${fromKeyboard}`]: "0s",
+  [media.reducedMotion]: "0s",
+};
 
 const styles = stylex.create({
   wrapper: {
@@ -477,13 +481,7 @@ const styles = stylex.create({
     overflow: "hidden",
     paddingInlineEnd: space.xs,
     paddingInlineStart: space.xs,
-    transitionDuration: {
-      default: durations.sidebar,
-      [iconOnly]: durations.sidebarExit,
-      [fromKeyboard]: "0s",
-      [`${iconOnly}${fromKeyboard}`]: "0s",
-      [media.reducedMotion]: "0s",
-    },
+    transitionDuration: collapseDuration,
     transitionProperty: "margin, opacity",
     transitionTimingFunction: easings.inOut,
     whiteSpace: "nowrap",
@@ -557,13 +555,7 @@ const styles = stylex.create({
     flexDirection: "column",
     minWidth: 0,
     opacity: { default: 1, [inContentIconOnly]: 0 },
-    transitionDuration: {
-      default: durations.sidebar,
-      [iconOnly]: durations.sidebarExit,
-      [fromKeyboard]: "0s",
-      [`${iconOnly}${fromKeyboard}`]: "0s",
-      [media.reducedMotion]: "0s",
-    },
+    transitionDuration: collapseDuration,
     transitionProperty: "opacity",
     transitionTimingFunction: easings.inOut,
   },
@@ -656,13 +648,7 @@ const styles = stylex.create({
     // On the width's own clock, so it's gone just as the edge reaches the icons.
     opacity: { default: 1, [iconOnly]: 0 },
     overflow: "hidden",
-    transitionDuration: {
-      default: durations.sidebar,
-      [iconOnly]: durations.sidebarExit,
-      [fromKeyboard]: "0s",
-      [`${iconOnly}${fromKeyboard}`]: "0s",
-      [media.reducedMotion]: "0s",
-    },
+    transitionDuration: collapseDuration,
     transitionProperty: "opacity",
     transitionTimingFunction: easings.inOut,
     whiteSpace: "nowrap",
@@ -755,13 +741,7 @@ const styles = stylex.create({
     paddingBlockStart: { default: space.xxxs, [iconOnly]: 0 },
     paddingInlineEnd: 0,
     paddingInlineStart: `calc(${space.xs} - ${space.xxxs})`,
-    transitionDuration: {
-      default: durations.sidebar,
-      [iconOnly]: durations.sidebarExit,
-      [fromKeyboard]: "0s",
-      [`${iconOnly}${fromKeyboard}`]: "0s",
-      [media.reducedMotion]: "0s",
-    },
+    transitionDuration: collapseDuration,
     transitionProperty: "height, padding-block, opacity",
     transitionTimingFunction: easings.inOut,
   },
@@ -1404,8 +1384,9 @@ function SidebarGroupAction({
 }: Styled<SidebarButtonProps>) {
   return (
     <SidebarButton
-      {...mergeProps(
-        withStyles(props, stylex.props(styles.action, styles.groupAction, sx))
+      {...withStyles(
+        props,
+        stylex.props(styles.action, styles.groupAction, sx)
       )}
       data-slot={slot}
     />

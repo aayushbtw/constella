@@ -11,7 +11,7 @@ import {
 } from "@ui-sdk/react/otp-input";
 import type { ComponentProps } from "react";
 
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { withStyles } from "@/lib/constella/styles";
 import {
   colors,
@@ -30,10 +30,6 @@ import {
 const inputOTPSizes = ["sm", "default", "lg"] as const;
 
 type InputOTPSize = (typeof inputOTPSizes)[number];
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 type InputOTPProps = Styled<ComponentProps<typeof OTPInput>> & {
   size?: InputOTPSize;

@@ -4,7 +4,7 @@ import * as stylex from "@stylexjs/stylex";
 import { createContext, use, useMemo } from "react";
 import type { ComponentProps } from "react";
 
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { withStyles } from "@/lib/constella/styles";
 import {
   durations,
@@ -12,10 +12,6 @@ import {
   media,
   motion,
 } from "@/lib/constella/tokens.stylex";
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 const styles = stylex.create({
   // Every item shares one cell, so a swap is a crossfade in place.

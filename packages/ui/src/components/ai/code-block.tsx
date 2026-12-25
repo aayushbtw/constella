@@ -10,7 +10,7 @@ import {
 } from "@/components/primitives/scroll-area";
 import { scrollFade } from "@/lib/constella/scroll-fade";
 import { scrollFadeVars } from "@/lib/constella/scroll-fade.stylex";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled, Sx } from "@/lib/constella/styles";
 import { typeStyles, withStyles } from "@/lib/constella/styles";
 import {
   codeBlockVars,
@@ -38,10 +38,6 @@ type CodeBlockColor = (typeof codeBlockColors)[number];
 type CodeBlockSize = (typeof codeBlockSizes)[number];
 
 type CodeBlockLineVariant = (typeof codeBlockLineVariants)[number];
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 const danger = ":is([data-slot='code-block'][data-color='danger'] *)";
 const numbered = ":is([data-numbered] *)";

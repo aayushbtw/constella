@@ -14,13 +14,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/primitives/card";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { withStyles } from "@/lib/constella/styles";
 import { colors, lineHeights, space } from "@/lib/constella/tokens.stylex";
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 const TitleId = createContext<string | undefined>(undefined);
 

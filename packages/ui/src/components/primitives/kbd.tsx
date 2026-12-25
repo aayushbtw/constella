@@ -3,7 +3,7 @@ import { mergeProps, renderElement } from "@ui-sdk/react/primitive";
 import type { PartProps } from "@ui-sdk/react/primitive";
 import type { ComponentProps } from "react";
 
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { typeStyles, withStyles } from "@/lib/constella/styles";
 import {
   colors,
@@ -12,10 +12,6 @@ import {
   sizes,
   space,
 } from "@/lib/constella/tokens.stylex";
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 const inTooltip = ":where([data-slot='tooltip-content'] *)";
 
@@ -29,6 +25,15 @@ const inInputGroup = (size: string) =>
 const nested = (height: string) =>
   `calc(${radii.sm} - (${height} - ${sizes.kbd}) / 2)`;
 
+const corner = {
+  default: radii.chip,
+  [inButton("sm")]: nested(sizes.controlSm),
+  [inInputGroup("sm")]: nested(sizes.controlSm),
+  [inButton("default")]: nested(sizes.controlMd),
+  [inInputGroup("default")]: nested(sizes.controlMd),
+  [inTooltip]: `calc(${radii.sm} - ${space.xxs})`,
+};
+
 const styles = stylex.create({
   kbd: {
     alignItems: "center",
@@ -36,38 +41,10 @@ const styles = stylex.create({
       default: colors.fill,
       [inTooltip]: colors.invertedFill,
     },
-    borderStartStartRadius: {
-      default: radii.chip,
-      [inButton("sm")]: nested(sizes.controlSm),
-      [inInputGroup("sm")]: nested(sizes.controlSm),
-      [inButton("default")]: nested(sizes.controlMd),
-      [inInputGroup("default")]: nested(sizes.controlMd),
-      [inTooltip]: `calc(${radii.sm} - ${space.xxs})`,
-    },
-    borderStartEndRadius: {
-      default: radii.chip,
-      [inButton("sm")]: nested(sizes.controlSm),
-      [inInputGroup("sm")]: nested(sizes.controlSm),
-      [inButton("default")]: nested(sizes.controlMd),
-      [inInputGroup("default")]: nested(sizes.controlMd),
-      [inTooltip]: `calc(${radii.sm} - ${space.xxs})`,
-    },
-    borderEndStartRadius: {
-      default: radii.chip,
-      [inButton("sm")]: nested(sizes.controlSm),
-      [inInputGroup("sm")]: nested(sizes.controlSm),
-      [inButton("default")]: nested(sizes.controlMd),
-      [inInputGroup("default")]: nested(sizes.controlMd),
-      [inTooltip]: `calc(${radii.sm} - ${space.xxs})`,
-    },
-    borderEndEndRadius: {
-      default: radii.chip,
-      [inButton("sm")]: nested(sizes.controlSm),
-      [inInputGroup("sm")]: nested(sizes.controlSm),
-      [inButton("default")]: nested(sizes.controlMd),
-      [inInputGroup("default")]: nested(sizes.controlMd),
-      [inTooltip]: `calc(${radii.sm} - ${space.xxs})`,
-    },
+    borderStartStartRadius: corner,
+    borderStartEndRadius: corner,
+    borderEndStartRadius: corner,
+    borderEndEndRadius: corner,
     color: {
       default: colors.textSecondary,
       [inTooltip]: colors.invertedOnSolid,

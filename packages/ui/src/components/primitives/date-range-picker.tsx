@@ -21,7 +21,7 @@ import {
   skipsMotion,
   useSkipMotion,
 } from "@/lib/constella/motion";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import {
   controlIconSize,
   popupReset,
@@ -38,10 +38,6 @@ import {
   space,
   strokes,
 } from "@/lib/constella/tokens.stylex";
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 type DateRange = [start: string, end: string];
 

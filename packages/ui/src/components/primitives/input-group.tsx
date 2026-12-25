@@ -18,7 +18,7 @@ import { Textarea } from "@/components/primitives/textarea";
 import type { TextareaProps } from "@/components/primitives/textarea";
 import { Toggle } from "@/components/primitives/toggle";
 import type { ToggleProps } from "@/components/primitives/toggle";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled, Sx } from "@/lib/constella/styles";
 import { joinStyles, typeStyles, withStyles } from "@/lib/constella/styles";
 import {
   colors,
@@ -60,10 +60,6 @@ type InputGroupCorners = ButtonCorners;
 type InputGroupSize = (typeof inputGroupSizes)[number];
 
 type InputGroupToggleSize = (typeof inputGroupToggleSizes)[number];
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 type InputGroupProps = Styled<ComponentProps<"div">> & {
   corners?: InputGroupCorners;
@@ -160,33 +156,26 @@ const insetEdge = {
   }),
 };
 
+const groupBorder = {
+  default: colors.border,
+  [invalid]: colors.dangerBorder,
+};
+
 const styles = stylex.create({
   group: {
     alignItems: { default: "center", [stacked]: "stretch" },
     backgroundClip: "padding-box",
     backgroundColor: colors.background,
-    borderBlockEndColor: {
-      default: colors.border,
-      [invalid]: colors.dangerBorder,
-    },
+    borderBlockEndColor: groupBorder,
     borderBlockEndStyle: "solid",
     borderBlockEndWidth: strokes.border,
-    borderBlockStartColor: {
-      default: colors.border,
-      [invalid]: colors.dangerBorder,
-    },
+    borderBlockStartColor: groupBorder,
     borderBlockStartStyle: "solid",
     borderBlockStartWidth: strokes.border,
-    borderInlineEndColor: {
-      default: colors.border,
-      [invalid]: colors.dangerBorder,
-    },
+    borderInlineEndColor: groupBorder,
     borderInlineEndStyle: "solid",
     borderInlineEndWidth: strokes.border,
-    borderInlineStartColor: {
-      default: colors.border,
-      [invalid]: colors.dangerBorder,
-    },
+    borderInlineStartColor: groupBorder,
     borderInlineStartStyle: "solid",
     borderInlineStartWidth: strokes.border,
     boxShadow: { default: shadows.default, [invalid]: shadows.defaultInvalid },

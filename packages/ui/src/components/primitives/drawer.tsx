@@ -17,7 +17,7 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { dialogStyles } from "@/components/primitives/dialog";
 import { sheetStyles } from "@/components/primitives/sheet";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled, Sx } from "@/lib/constella/styles";
 import { popupReset, typeStyles, withStyles } from "@/lib/constella/styles";
 import {
   colors,
@@ -30,10 +30,6 @@ import {
 } from "@/lib/constella/tokens.stylex";
 
 const drawerSides = ["top", "right", "bottom", "left"] as const;
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 type DrawerContentProps = Omit<
   Styled<ComponentProps<typeof DrawerContentPrimitive>>,

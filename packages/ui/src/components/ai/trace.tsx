@@ -21,7 +21,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/primitives/collapsible";
 import { SwapText } from "@/components/primitives/swap-text";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled, Sx } from "@/lib/constella/styles";
 import { typeStyles, withStyles } from "@/lib/constella/styles";
 import {
   colors,
@@ -39,10 +39,6 @@ import {
 const traceStates = ["running", "error", "pending"] as const;
 
 type TraceState = (typeof traceStates)[number];
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 type CollapsibleProps = ComponentProps<typeof Collapsible>;
 

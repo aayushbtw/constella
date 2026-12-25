@@ -6,7 +6,7 @@ import type { ComponentProps } from "react";
 
 import { ScrollArea } from "@/components/primitives/scroll-area";
 import { scrollFade } from "@/lib/constella/scroll-fade";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { typeStyles, withStyles } from "@/lib/constella/styles";
 import { tableVars } from "@/lib/constella/table.stylex";
 import {
@@ -22,10 +22,6 @@ import {
 const tableSizes = ["sm", "default"] as const;
 
 type TableSize = (typeof tableSizes)[number];
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 type TableProps = Styled<ComponentProps<"table">> & {
   interactive?: boolean;

@@ -7,7 +7,7 @@ import type { ComponentProps } from "react";
 import { Button } from "@/components/primitives/button";
 import { DropdownMenuTrigger } from "@/components/primitives/dropdown-menu";
 import type { DropdownMenuTriggerProps } from "@/components/primitives/dropdown-menu";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { withStyles } from "@/lib/constella/styles";
 import {
   colors,
@@ -17,10 +17,6 @@ import {
   space,
   strokes,
 } from "@/lib/constella/tokens.stylex";
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 type MenubarProps = Styled<ComponentProps<typeof MenubarPrimitive>> & {
   "aria-label": string;
