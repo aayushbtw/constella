@@ -16,7 +16,7 @@ import type { ComponentProps } from "react";
 import { CloseButton } from "@/components/primitives/button";
 import { popoverStyles } from "@/components/primitives/popover";
 import { createSkipMotion, popupMotion } from "@/lib/constella/motion";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { typeStyles, withStyles } from "@/lib/constella/styles";
 import {
   blurs,
@@ -33,10 +33,6 @@ import {
 const dialogSizes = ["sm", "default", "lg", "full"] as const;
 
 type DialogSize = (typeof dialogSizes)[number];
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 type DialogPopupProps<Payload = unknown> = Styled<
   ComponentProps<typeof DialogContentPrimitive<Payload>>

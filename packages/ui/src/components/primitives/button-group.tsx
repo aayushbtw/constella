@@ -5,7 +5,7 @@ import type { ComponentProps } from "react";
 
 import { Separator } from "@/components/primitives/separator";
 import type { SeparatorProps } from "@/components/primitives/separator";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { joinStyles, typeStyles, withStyles } from "@/lib/constella/styles";
 import {
   colors,
@@ -18,10 +18,6 @@ import {
 const buttonGroupOrientations = ["horizontal", "vertical"] as const;
 
 type ButtonGroupOrientation = (typeof buttonGroupOrientations)[number];
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 type ButtonGroupProps = Styled<ComponentProps<"div">> & {
   orientation?: ButtonGroupOrientation;

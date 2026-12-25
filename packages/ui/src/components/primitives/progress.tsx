@@ -8,7 +8,7 @@ import {
 } from "@ui-sdk/react/progress";
 import type { ComponentProps, ReactNode } from "react";
 
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { trackStyles, typeStyles, withStyles } from "@/lib/constella/styles";
 import {
   durations,
@@ -16,10 +16,6 @@ import {
   media,
   opacities,
 } from "@/lib/constella/tokens.stylex";
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 type ProgressProps = Styled<
   Omit<ComponentProps<typeof ProgressPrimitive>, "children">

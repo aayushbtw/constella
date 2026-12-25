@@ -10,13 +10,9 @@ import { createContext, use, useState } from "react";
 import type { ComponentProps } from "react";
 
 import { useSkipMotion } from "@/lib/constella/motion";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { withStyles } from "@/lib/constella/styles";
 import { durations, easings, media } from "@/lib/constella/tokens.stylex";
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 const closing = ":is([data-ending-style])";
 

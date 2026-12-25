@@ -18,7 +18,7 @@ import {
   useDialogSkipMotion,
 } from "@/components/primitives/dialog";
 import { popupMotion } from "@/lib/constella/motion";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { typeStyles, withStyles } from "@/lib/constella/styles";
 import {
   colors,
@@ -29,10 +29,6 @@ import {
   space,
   strokes,
 } from "@/lib/constella/tokens.stylex";
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 type SidePanelContentProps<Payload = unknown> = Styled<
   Omit<

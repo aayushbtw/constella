@@ -26,7 +26,7 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { buttonStyles } from "@/components/primitives/button";
 import { selectTriggerStyles } from "@/components/primitives/select";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import {
   controlIconSize,
   typeStyles,
@@ -43,10 +43,6 @@ import {
   space,
   strokes,
 } from "@/lib/constella/tokens.stylex";
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 type StepProps = Styled<
   Omit<ComponentProps<typeof CalendarPreviousPrimitive>, "render">

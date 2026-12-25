@@ -6,7 +6,7 @@ import {
 } from "@ui-sdk/react/segmented-control";
 import type { ComponentProps, ReactNode } from "react";
 
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { typeStyles, withStyles } from "@/lib/constella/styles";
 import {
   colors,
@@ -19,10 +19,6 @@ import {
   sizes,
   space,
 } from "@/lib/constella/tokens.stylex";
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 type SegmentedControlProps<Value extends string = string> = Styled<
   Omit<ComponentProps<typeof SegmentedControlPrimitive<Value>>, "children">

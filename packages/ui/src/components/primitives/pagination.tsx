@@ -24,7 +24,7 @@ import type { ComponentProps } from "react";
 
 import { buttonStyles } from "@/components/primitives/button";
 import type { ButtonSize, ButtonVariant } from "@/components/primitives/button";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import {
   controlIconSize,
   visuallyHidden,
@@ -37,10 +37,6 @@ import {
   space,
   strokes,
 } from "@/lib/constella/tokens.stylex";
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 const current = "[data-current]";
 

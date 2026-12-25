@@ -8,7 +8,7 @@ import {
   ToggleGroupItem,
 } from "@/components/primitives/toggle-group";
 import type { ToggleGroupProps } from "@/components/primitives/toggle-group";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { withStyles } from "@/lib/constella/styles";
 import {
   colors,
@@ -21,10 +21,6 @@ import {
   space,
   strokes,
 } from "@/lib/constella/tokens.stylex";
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 /** Each series by its value in the data: its name, and its paint when not the next in the palette. */
 type ChartConfig = Record<string, { color?: string; label?: ReactNode }>;

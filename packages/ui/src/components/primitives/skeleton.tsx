@@ -1,7 +1,7 @@
 import * as stylex from "@stylexjs/stylex";
 import type { ComponentProps } from "react";
 
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { withStyles } from "@/lib/constella/styles";
 import {
   colors,
@@ -10,10 +10,6 @@ import {
   opacities,
   radii,
 } from "@/lib/constella/tokens.stylex";
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 const pulse = stylex.keyframes({
   "50%": { opacity: opacities.pulse },

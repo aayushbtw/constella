@@ -7,13 +7,9 @@ import type { ComponentProps } from "react";
 
 import { DropdownMenuContent } from "@/components/primitives/dropdown-menu";
 import type { DropdownMenuContentProps } from "@/components/primitives/dropdown-menu";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { withStyles } from "@/lib/constella/styles";
 import { sizes } from "@/lib/constella/tokens.stylex";
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 type ContextMenuTriggerProps<Payload> = Styled<
   Omit<ComponentProps<typeof MenuContextTrigger>, "controller" | "payload">

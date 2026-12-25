@@ -23,7 +23,7 @@ import { flushSync } from "react-dom";
 
 import { popoverStyles } from "@/components/primitives/popover";
 import { popupMotion, useSkipMotion } from "@/lib/constella/motion";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { popupSurface, typeStyles, withStyles } from "@/lib/constella/styles";
 import {
   durations,
@@ -31,10 +31,6 @@ import {
   sizes,
   space,
 } from "@/lib/constella/tokens.stylex";
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 type HoverCardTriggerProps<Payload> = Styled<
   Omit<

@@ -33,8 +33,9 @@ import {
   inputGroupInputStyles,
 } from "@/components/primitives/input-group";
 import type { InputGroupSize } from "@/components/primitives/input-group";
+import { markMatches } from "@/lib/constella/matched-text";
 import { createSkipMotion, popupMotion } from "@/lib/constella/motion";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import {
   controlIconSize,
   joinStyles,
@@ -61,10 +62,6 @@ import {
 const selectSizes = ["sm", "default", "lg"] as const;
 
 type SelectSize = (typeof selectSizes)[number];
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 type SelectTriggerProps = Omit<
   Styled<ComponentProps<typeof SelectTriggerPrimitive>>,
@@ -244,11 +241,6 @@ const styles = stylex.create({
   },
   matchedText: {
     color: { default: null, ":is([data-matched])": colors.textSecondary },
-  },
-  match: {
-    backgroundColor: "transparent",
-    color: colors.textPrimary,
-    fontWeight: fontWeights.medium,
   },
   indicator: {
     alignItems: "center",
@@ -574,22 +566,7 @@ function SelectItemText({
     <SelectItemTextPrimitive
       {...withStyles(props, stylex.props(styles.matchedText, sx))}
     >
-      {({ segments }) => {
-        let start = 0;
-
-        return segments.map((segment) => {
-          const key = start;
-          start += segment.text.length;
-
-          return segment.match ? (
-            <mark key={key} {...stylex.props(styles.match)}>
-              {segment.text}
-            </mark>
-          ) : (
-            segment.text
-          );
-        });
-      }}
+      {markMatches}
     </SelectItemTextPrimitive>
   );
 }

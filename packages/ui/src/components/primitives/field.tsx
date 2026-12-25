@@ -14,7 +14,7 @@ import type { ComponentProps } from "react";
 
 import { labelStyles } from "@/components/primitives/label";
 import { Separator } from "@/components/primitives/separator";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { typeStyles, withStyles } from "@/lib/constella/styles";
 import {
   colors,
@@ -26,10 +26,6 @@ import {
   space,
   strokes,
 } from "@/lib/constella/tokens.stylex";
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 const fieldOrientations = ["vertical", "horizontal"] as const;
 
@@ -57,6 +53,14 @@ const cardRadius = {
 const cardEdge = {
   default: null,
   [card]: { default: strokes.border, [row]: 0 },
+} as const;
+
+const cardBorder = {
+  default: null,
+  [card]: {
+    default: colors.border,
+    ":has([data-checked])": colors.infoSolid,
+  },
 } as const;
 
 const styles = stylex.create({
@@ -137,27 +141,9 @@ const styles = stylex.create({
         ":active:not([data-disabled])": colors.fillSubtle,
       },
     },
-    borderBlockEndColor: {
-      default: null,
-      [card]: {
-        default: colors.border,
-        ":has([data-checked])": colors.infoSolid,
-      },
-    },
-    borderBlockStartColor: {
-      default: null,
-      [card]: {
-        default: colors.border,
-        ":has([data-checked])": colors.infoSolid,
-      },
-    },
-    borderInlineColor: {
-      default: null,
-      [card]: {
-        default: colors.border,
-        ":has([data-checked])": colors.infoSolid,
-      },
-    },
+    borderBlockEndColor: cardBorder,
+    borderBlockStartColor: cardBorder,
+    borderInlineColor: cardBorder,
     borderStartStartRadius: cardRadius,
     borderStartEndRadius: cardRadius,
     borderEndStartRadius: cardRadius,

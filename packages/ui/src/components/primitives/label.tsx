@@ -37,12 +37,7 @@ function labelStyles() {
 
 function Label({ sx, ...props }: LabelProps) {
   return (
-    <LabelPrimitive
-      {...withStyles(
-        props,
-        stylex.props([typeStyles.textSm, styles.label], sx)
-      )}
-    />
+    <LabelPrimitive {...withStyles(props, stylex.props(labelStyles(), sx))} />
   );
 }
 

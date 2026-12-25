@@ -29,7 +29,7 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { Button } from "@/components/primitives/button";
 import { Spinner } from "@/components/primitives/spinner";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { typeStyles, withStyles } from "@/lib/constella/styles";
 import {
   colors,
@@ -47,10 +47,6 @@ import {
   strokes,
   toastVars,
 } from "@/lib/constella/tokens.stylex";
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 const edge = `calc(${space.md} + max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)))`;
 const gap = space.sm;

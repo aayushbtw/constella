@@ -477,6 +477,11 @@ type Sx = stylex.StyleXStyles<
     TokenStyles
 >;
 
+/** A part's props: `sx` in place of `className` and `style`. */
+type Styled<T> = Omit<T, "className" | "style"> & {
+  sx?: Sx;
+};
+
 type StyleProps = ReturnType<typeof stylex.props>;
 
 // Declared here, not by @types/node, so a copied file typechecks in a Vite app.
@@ -532,4 +537,4 @@ export {
   withStyles,
 };
 
-export type { Sx, TextColor, TextWeight };
+export type { Styled, Sx, TextColor, TextWeight };

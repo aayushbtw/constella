@@ -9,13 +9,9 @@ import type { ButtonProps } from "@/components/primitives/button";
 import { ScrollArea } from "@/components/primitives/scroll-area";
 import { relayWheel } from "@/lib/constella/relay-wheel";
 import { scrollFade } from "@/lib/constella/scroll-fade";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { withStyles } from "@/lib/constella/styles";
 import { space } from "@/lib/constella/tokens.stylex";
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 const styles = stylex.create({
   list: {

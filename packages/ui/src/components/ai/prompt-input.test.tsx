@@ -13,6 +13,11 @@ import type { ReactNode } from "react";
 import { afterAll, describe, expect, it, vi } from "vite-plus/test";
 
 import { InputGroupButton } from "@/components/primitives/input-group";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/primitives/tooltip";
 
 import {
   Attachment,
@@ -655,6 +660,44 @@ describe("prompt-input", () => {
     await click(screen.getByRole("button", { name: "Stop" }));
 
     expect(onStop).toHaveBeenCalledOnce();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("while streaming, Stop takes the caller's render but keeps its own name and press", async () => {
+    const onClick = vi.fn<() => void>();
+    const onStop = vi.fn<() => void>();
+    const onSubmit = vi.fn<() => void>();
+    render(
+      <Tooltip delay={0}>
+        <PromptInput
+          onSubmit={(event) => {
+            event.preventDefault();
+            onSubmit();
+          }}
+        >
+          <PromptInputSubmit
+            aria-label="Send message"
+            onClick={onClick}
+            onStop={onStop}
+            render={<TooltipTrigger />}
+            state="streaming"
+          />
+        </PromptInput>
+        <TooltipContent>Stops the answer</TooltipContent>
+      </Tooltip>
+    );
+    const stop = await screen.findByRole("button", { name: "Stop" });
+
+    fireEvent.pointerEnter(stop, { pointerType: "mouse" });
+    fireEvent.pointerMove(stop, { pointerType: "mouse" });
+    const tooltip = await screen.findByRole("tooltip");
+
+    expect(tooltip.textContent).toBe("Stops the answer");
+
+    await click(stop);
+
+    expect(onStop).toHaveBeenCalledOnce();
+    expect(onClick).not.toHaveBeenCalled();
     expect(onSubmit).not.toHaveBeenCalled();
   });
 

@@ -10,7 +10,7 @@ import {
 } from "@ui-sdk/react/meter";
 import type { ComponentProps, ReactNode } from "react";
 
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled, Sx } from "@/lib/constella/styles";
 import { trackStyles, typeStyles, withStyles } from "@/lib/constella/styles";
 import {
   colors,
@@ -27,10 +27,6 @@ const meterVariants = ["bar", "ring"] as const;
 type MeterColor = (typeof meterColors)[number];
 
 type MeterVariant = (typeof meterVariants)[number];
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 type MeterProps = Omit<
   ComponentProps<typeof MeterPrimitive>,

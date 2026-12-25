@@ -11,7 +11,7 @@ import { createContext, use, useMemo } from "react";
 import type { ComponentProps } from "react";
 
 import { popupMotion, useSkipMotion } from "@/lib/constella/motion";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { popupReset, typeStyles, withStyles } from "@/lib/constella/styles";
 import {
   colors,
@@ -22,10 +22,6 @@ import {
   sizes,
   space,
 } from "@/lib/constella/tokens.stylex";
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 const styles = stylex.create({
   content: {

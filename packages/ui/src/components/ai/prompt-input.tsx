@@ -43,7 +43,7 @@ import type {
 } from "@/components/primitives/input-group";
 import { SwapIcon, SwapIconItem } from "@/components/primitives/swap-icon";
 import type { TextareaProps } from "@/components/primitives/textarea";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import {
   popupReset,
   popupSurface,
@@ -67,10 +67,6 @@ import {
 const promptInputStates = ["ready", "submitted", "streaming"] as const;
 
 type PromptInputState = (typeof promptInputStates)[number];
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 // Pills nest in the composer's corner at any radius (inset = outer radius − pill radius);
 // `sm` attachments match them at the default radius.
@@ -482,16 +478,18 @@ function PromptInputSubmit({
 
   return shown === "stop" ? (
     <InputGroupButton
+      key="stop"
+      size={size}
+      variant={variant}
+      {...props}
+      {...trackFocus}
       aria-label={stopLabel}
       data-slot="prompt-input-stop"
       data-state={state}
-      key="stop"
       onClick={onStop}
       ref={followFocus}
-      size={size}
       sx={sx}
-      variant={variant}
-      {...trackFocus}
+      type="button"
     >
       <SubmitIcons from={from} value="stop" />
     </InputGroupButton>

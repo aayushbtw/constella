@@ -31,7 +31,7 @@ import { flushSync } from "react-dom";
 
 import { buttonStyles } from "@/components/primitives/button";
 import { popupMotion, useSkipMotion } from "@/lib/constella/motion";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import {
   popupReset,
   popupSurface,
@@ -51,10 +51,6 @@ import {
   space,
   strokes,
 } from "@/lib/constella/tokens.stylex";
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 type WithChildren<T> = Omit<T, "children"> & { children?: ReactNode };
 

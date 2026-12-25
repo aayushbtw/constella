@@ -19,7 +19,7 @@ It's for React apps on the shadcn CLI that want a finished look their agents can
 
 | Claim | Where the idea comes from | Evidence | Held by |
 | --- | --- | --- | --- |
-| No styling at a distance: parts take `sx`, never `className` or `style` | Linear | Every part's props omit `className` and `style` (`type Styled<T> = Omit<T, "className" \| "style">`), directly or through the part it wraps | Types |
+| No styling at a distance: parts take `sx`, never `className` or `style` | Linear | Every part's props omit `className` and `style` (`Styled<T>` in `lib/constella/styles.ts`), directly or through the part it wraps | Types |
 | The caller's `sx` always wins | Linear (merge `sx` after local styles) | `constella/sx-last` | Lint |
 | No shorthand/longhand fights in merged styles | Linear | `constella/no-shorthand`, `constella/no-shorthand-mix` | Lint |
 | Colors are roles, never raw values | Linear, Polar | `constella/no-raw-colors`; roles in `tokens.stylex.ts` | Lint |

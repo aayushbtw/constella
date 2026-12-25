@@ -8,7 +8,7 @@ import {
 } from "@ui-sdk/react/scroll-area";
 import type { ComponentProps, Ref } from "react";
 
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { withStyles } from "@/lib/constella/styles";
 import {
   colors,
@@ -17,10 +17,6 @@ import {
   space,
   strokes,
 } from "@/lib/constella/tokens.stylex";
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 /** Pass to a scroll area root built by hand, so its bar fades the moment the pointer leaves, like `ScrollArea`'s. */
 const scrollHideDelay = 0;

@@ -25,7 +25,7 @@ import {
   inputGroupSizes,
 } from "@/components/primitives/input-group";
 import type { InputGroupSize } from "@/components/primitives/input-group";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { withStyles } from "@/lib/constella/styles";
 import {
   colors,
@@ -38,10 +38,6 @@ import {
 const numberInputSizes = inputGroupSizes;
 
 type NumberInputSize = InputGroupSize;
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 type NumberInputProps = Styled<ComponentProps<typeof NumberInputPrimitive>>;
 

@@ -21,17 +21,13 @@ import type { ComponentProps } from "react";
 
 import { buttonStyles } from "@/components/primitives/button";
 import type { ButtonSize, ButtonVariant } from "@/components/primitives/button";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import {
   controlIconSize,
   visuallyHidden,
   withStyles,
 } from "@/lib/constella/styles";
 import { radii, sizes, space, strokes } from "@/lib/constella/tokens.stylex";
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 type CarouselProps = Styled<ComponentProps<typeof CarouselPrimitive>> & {
   "aria-label": string;

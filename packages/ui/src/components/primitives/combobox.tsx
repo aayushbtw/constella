@@ -38,8 +38,9 @@ import {
   InputGroupButton,
   inputGroupInputStyles,
 } from "@/components/primitives/input-group";
+import { markMatches } from "@/lib/constella/matched-text";
 import { createSkipMotion, popupMotion } from "@/lib/constella/motion";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import {
   controlIconSize,
   popupReset,
@@ -64,10 +65,6 @@ import {
 const comboboxSizes = ["sm", "default", "lg"] as const;
 
 type ComboboxSize = (typeof comboboxSizes)[number];
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 type InputPrimitiveProps = Omit<
   Styled<ComponentProps<typeof ComboboxInputPrimitive>>,
@@ -221,11 +218,6 @@ const styles = stylex.create({
   },
   itemText: {
     color: { default: null, ":is([data-matched])": colors.textSecondary },
-  },
-  match: {
-    backgroundColor: "transparent",
-    color: colors.textPrimary,
-    fontWeight: fontWeights.medium,
   },
   indicator: {
     alignItems: "center",
@@ -601,22 +593,7 @@ function ComboboxItemText({
     <ComboboxItemTextPrimitive
       {...withStyles(props, stylex.props(styles.itemText, sx))}
     >
-      {({ segments }) => {
-        let start = 0;
-
-        return segments.map((segment) => {
-          const key = start;
-          start += segment.text.length;
-
-          return segment.match ? (
-            <mark key={key} {...stylex.props(styles.match)}>
-              {segment.text}
-            </mark>
-          ) : (
-            segment.text
-          );
-        });
-      }}
+      {markMatches}
     </ComboboxItemTextPrimitive>
   );
 }

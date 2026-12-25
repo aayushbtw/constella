@@ -34,7 +34,7 @@ import {
 } from "@/components/primitives/popover";
 import type { PopoverContentProps } from "@/components/primitives/popover";
 import { popupMotion } from "@/lib/constella/motion";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import {
   popupSurface,
   visuallyHidden,
@@ -52,10 +52,6 @@ import {
 } from "@/lib/constella/tokens.stylex";
 
 const modelPickerDetailsSides = ["inline-start", "inline-end"] as const;
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 const hoverDelay = Number(durations.hoverCardDelay.slice(0, -"ms".length));
 

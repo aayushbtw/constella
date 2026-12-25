@@ -35,8 +35,7 @@ import {
   strokes,
 } from "@/lib/constella/tokens.stylex";
 
-type MarkdownProps = Omit<MarkdownPrimitiveProps, "extensions"> & {
-  extensions?: MarkdownPrimitiveProps["extensions"];
+type MarkdownProps = MarkdownPrimitiveProps & {
   /** While the answer is still arriving: unclosed fences, lists and emphasis render as if closed. */
   streaming?: boolean;
   sx?: Sx;

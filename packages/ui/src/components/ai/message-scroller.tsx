@@ -21,7 +21,7 @@ import {
   ScrollBar,
   scrollHideDelay,
 } from "@/components/primitives/scroll-area";
-import type { Sx } from "@/lib/constella/styles";
+import type { Styled } from "@/lib/constella/styles";
 import { withStyles } from "@/lib/constella/styles";
 import {
   durations,
@@ -32,10 +32,6 @@ import {
   space,
   strokes,
 } from "@/lib/constella/tokens.stylex";
-
-type Styled<T> = Omit<T, "className" | "style"> & {
-  sx?: Sx;
-};
 
 const messageScrollerPositions = ["start", "end"] as const;
 
