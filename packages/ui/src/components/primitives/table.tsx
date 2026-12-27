@@ -1,7 +1,6 @@
 "use client";
 
 import * as stylex from "@stylexjs/stylex";
-import { createContext, use } from "react";
 import type { ComponentProps } from "react";
 
 import { ScrollArea } from "@/components/primitives/scroll-area";
@@ -41,6 +40,12 @@ const lastRow = ":is(tbody > :last-child > *, tfoot > :last-child > *)";
 // A cell holding a checkbox hugs it, so the column stays as narrow as the box.
 const checkbox = ":has([data-slot='checkbox'])";
 
+// Child combinators, not descendant: a table nested in a cell keeps its own size and mode.
+const small = ":is([data-size='sm'] > * > * > *)";
+
+// Reference tables a reader only reads: rows keep their marked fills but don't answer the pointer.
+const live = ":not([data-interactive='false'] > * > *)";
+
 const styles = stylex.create({
   container: {
     width: "100%",
@@ -69,19 +74,19 @@ const styles = stylex.create({
       default: "transparent",
       [media.hover]: {
         default: "transparent",
-        [`:hover${idle}`]: colors.fillSubtle,
+        [`:hover${idle}${live}`]: colors.fillSubtle,
         [checked]: colors.fill,
         [open]: colors.fillStrong,
       },
-      [`:has([aria-expanded='true'])${idle}`]: colors.fillSubtle,
-      [`:active${idle}`]: colors.fillSubtle,
+      [`:has([aria-expanded='true'])${idle}${live}`]: colors.fillSubtle,
+      [`:active${idle}${live}`]: colors.fillSubtle,
       [checked]: colors.fill,
       // One row at a time, so it can stand a step above the checked ones.
       [open]: colors.fillStrong,
     },
     boxShadow: {
       default: null,
-      [marked]: {
+      [`${marked}${live}`]: {
         default: unlit,
         [media.hover]: { default: unlit, ":hover": lit },
         ":has([aria-expanded='true'])": lit,
@@ -92,19 +97,14 @@ const styles = stylex.create({
     transitionProperty: "background-color, box-shadow",
     transitionTimingFunction: "ease",
   },
-  // Reference tables a reader only reads: rows keep their marked fills but don't answer the pointer.
-  rowStatic: {
-    backgroundColor: {
-      default: "transparent",
-      [checked]: colors.fill,
-      [open]: colors.fillStrong,
-    },
-    boxShadow: null,
-  },
   head: {
     color: colors.textSecondary,
     fontWeight: fontWeights.regular,
-    height: `calc(${sizes.controlLg} + ${space.xxs})`,
+    // Dense rows for data a reader scans, like logs and usage.
+    height: {
+      default: `calc(${sizes.controlLg} + ${space.xxs})`,
+      [small]: sizes.controlMd,
+    },
     paddingBlock: 0,
     paddingInlineEnd: {
       default: space.sm,
@@ -124,7 +124,7 @@ const styles = stylex.create({
       default: 0,
       ":is(tfoot > :first-child > *)": strokes.border,
     },
-    paddingBlock: space.xs,
+    paddingBlock: { default: space.xs, [small]: space.xxs },
     paddingInlineEnd: {
       default: space.sm,
       [checkbox]: 0,
@@ -134,21 +134,11 @@ const styles = stylex.create({
     verticalAlign: "middle",
     whiteSpace: "nowrap",
   },
-  // Dense rows for data a reader scans, like logs and usage.
-  headSm: {
-    height: sizes.controlMd,
-  },
-  cellSm: {
-    paddingBlock: space.xxs,
-  },
   caption: {
     color: colors.textMuted,
     marginBlockStart: space.md,
   },
 });
-
-const TableSizeContext = createContext<TableSize>("default");
-const TableInteractiveContext = createContext(true);
 
 function Table({
   interactive = true,
@@ -157,24 +147,21 @@ function Table({
   ...props
 }: TableProps) {
   return (
-    <TableInteractiveContext value={interactive}>
-      <TableSizeContext value={size}>
-        <ScrollArea
-          scrollbar="horizontal"
-          sx={styles.container}
-          viewportSx={scrollFade.x}
-        >
-          <table
-            data-size={size}
-            data-slot="table"
-            {...withStyles(
-              props,
-              stylex.props([typeStyles.textMd, styles.table], sx)
-            )}
-          />
-        </ScrollArea>
-      </TableSizeContext>
-    </TableInteractiveContext>
+    <ScrollArea
+      scrollbar="horizontal"
+      sx={styles.container}
+      viewportSx={scrollFade.x}
+    >
+      <table
+        data-interactive={interactive}
+        data-size={size}
+        data-slot="table"
+        {...withStyles(
+          props,
+          stylex.props([typeStyles.textMd, styles.table], sx)
+        )}
+      />
+    </ScrollArea>
   );
 }
 
@@ -200,53 +187,28 @@ function TableFooter({ sx, ...props }: Styled<ComponentProps<"tfoot">>) {
 }
 
 function TableRow({ sx, ...props }: Styled<ComponentProps<"tr">>) {
-  const interactive = use(TableInteractiveContext);
-
   return (
     <tr
       data-slot="table-row"
-      {...withStyles(
-        props,
-        stylex.props(styles.row, !interactive && styles.rowStatic, sx)
-      )}
+      {...withStyles(props, stylex.props(styles.row, sx))}
     />
   );
 }
 
 function TableHead({ sx, ...props }: Styled<ComponentProps<"th">>) {
-  const size = use(TableSizeContext);
-
   return (
     <th
       data-slot="table-head"
-      {...withStyles(
-        props,
-        stylex.props(
-          styles.divider,
-          styles.head,
-          size === "sm" && styles.headSm,
-          sx
-        )
-      )}
+      {...withStyles(props, stylex.props(styles.divider, styles.head, sx))}
     />
   );
 }
 
 function TableCell({ sx, ...props }: Styled<ComponentProps<"td">>) {
-  const size = use(TableSizeContext);
-
   return (
     <td
       data-slot="table-cell"
-      {...withStyles(
-        props,
-        stylex.props(
-          styles.divider,
-          styles.cell,
-          size === "sm" && styles.cellSm,
-          sx
-        )
-      )}
+      {...withStyles(props, stylex.props(styles.divider, styles.cell, sx))}
     />
   );
 }
