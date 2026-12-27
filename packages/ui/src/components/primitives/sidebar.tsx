@@ -87,7 +87,8 @@ interface SidebarContextValue {
   setOpen: (open: boolean) => void;
   setOpenMobile: (open: boolean) => void;
   state: "collapsed" | "expanded";
-  toggleSidebar: () => void;
+  /** `instant` skips the animation, for a toggle as frequent as a keyboard one. */
+  toggleSidebar: (options?: { instant?: boolean }) => void;
 }
 
 const SidebarContext = createContext<SidebarContextValue | null>(null);
@@ -117,9 +118,6 @@ const RailContext = createContext<{
 // The trigger's own view-transition name while the section changes, so it holds still
 // instead of sliding out and back in with the header.
 const TriggerNameContext = createContext<string | null>(null);
-
-// Toggles without the animation: a keyboard action is too frequent to animate.
-const KeyboardToggleContext = createContext<(() => void) | null>(null);
 
 // The media token is a full at-rule; matchMedia takes only its query.
 const desktopQuery = media.md.slice("@media ".length);
@@ -874,18 +872,18 @@ function SidebarProvider({
     [onOpenChange]
   );
 
-  const toggleSidebar = useCallback(() => {
-    if (isMobile) {
-      setOpenMobile(!openMobile);
-    } else {
-      setOpen(!open);
-    }
-  }, [isMobile, open, openMobile, setOpen]);
+  const toggleSidebar = useCallback(
+    ({ instant: skip = false }: { instant?: boolean } = {}) => {
+      if (isMobile) {
+        setOpenMobile(!openMobile);
+      } else {
+        setOpen(!open);
+      }
 
-  const toggleFromKeyboard = useCallback(() => {
-    toggleSidebar();
-    setInstant(true);
-  }, [toggleSidebar]);
+      setInstant(skip);
+    },
+    [isMobile, open, openMobile, setOpen]
+  );
 
   const changeSection = useCallback(
     (
@@ -920,7 +918,13 @@ function SidebarProvider({
     []
   );
 
-  useShortcut("mod+b", toggleFromKeyboard, { description: "Toggle sidebar" });
+  useShortcut(
+    "mod+b",
+    () => {
+      toggleSidebar({ instant: true });
+    },
+    { description: "Toggle sidebar" }
+  );
 
   const context = useMemo<SidebarContextValue>(
     () => ({
@@ -947,13 +951,11 @@ function SidebarProvider({
 
   return (
     <SidebarContext value={context}>
-      <KeyboardToggleContext value={toggleFromKeyboard}>
-        <div
-          data-instant={instant || undefined}
-          data-slot="sidebar-wrapper"
-          {...withStyles(props, stylex.props(styles.wrapper, sx))}
-        />
-      </KeyboardToggleContext>
+      <div
+        data-instant={instant || undefined}
+        data-slot="sidebar-wrapper"
+        {...withStyles(props, stylex.props(styles.wrapper, sx))}
+      />
     </SidebarContext>
   );
 }
@@ -1102,7 +1104,6 @@ function SidebarTrigger({
   const inSheet = use(InSheetContext);
   const name = use(TriggerNameContext);
   const triggerSx = [name !== null && styles.triggerName(name), sx];
-  const toggleFromKeyboard = use(KeyboardToggleContext);
   const { rail, tooltipSide } = use(RailContext);
   const hint = useShortcutHint("mod+b");
 
@@ -1143,11 +1144,7 @@ function SidebarTrigger({
               const result = onClick?.(event, details);
 
               // Enter or Space: a keyboard toggle, so it skips the animation.
-              if (details.source === "keyboard" && toggleFromKeyboard) {
-                toggleFromKeyboard();
-              } else {
-                toggleSidebar();
-              }
+              toggleSidebar({ instant: details.source === "keyboard" });
 
               return result;
             }}
@@ -1250,7 +1247,9 @@ function SidebarRail({
   return (
     <SidebarButton
       aria-label="Sidebar rail"
-      onClick={toggleSidebar}
+      onClick={() => {
+        toggleSidebar();
+      }}
       tabIndex={-1}
       title="Toggle sidebar"
       {...withStyles(props, stylex.props(styles.rail, sx))}
