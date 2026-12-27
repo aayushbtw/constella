@@ -121,9 +121,6 @@ const TriggerNameContext = createContext<string | null>(null);
 // Toggles without the animation: a keyboard action is too frequent to animate.
 const KeyboardToggleContext = createContext<(() => void) | null>(null);
 
-// Tells a row's button whether its label is cut off, so its tooltip can show it whole.
-const LabelContext = createContext<((truncated: boolean) => void) | null>(null);
-
 // The media token is a full at-rule; matchMedia takes only its query.
 const desktopQuery = media.md.slice("@media ".length);
 
@@ -157,7 +154,6 @@ function useIsMobile() {
 // can't measure, and a long label must never paint hard-clipped.
 function useTruncated(enabled: boolean) {
   const ref = useRef<HTMLElement>(null);
-  const report = use(LabelContext);
   const [truncated, setTruncated] = useState(enabled);
   useLayoutEffect(() => {
     const node = ref.current;
@@ -167,7 +163,6 @@ function useTruncated(enabled: boolean) {
         enabled && node !== null && node.scrollWidth > node.clientWidth;
 
       setTruncated(next);
-      report?.(next);
     }
 
     measure();
@@ -188,7 +183,7 @@ function useTruncated(enabled: boolean) {
       resize.disconnect();
       content.disconnect();
     };
-  }, [enabled, report]);
+  }, [enabled]);
 
   return { ref, truncated };
 }
@@ -1453,7 +1448,6 @@ function SidebarMenuButton({
   withEnd?: boolean;
 }) {
   const { rail, tooltipSide } = use(RailContext);
-  const [truncated, setTruncated] = useState(false);
 
   const own = mergeProps(
     {
@@ -1476,31 +1470,37 @@ function SidebarMenuButton({
   );
 
   if (tooltip === undefined) {
-    return (
-      <LabelContext value={null}>
-        <SidebarButton {...own} data-slot={slot} render={render} />
-      </LabelContext>
-    );
+    return <SidebarButton {...own} data-slot={slot} render={render} />;
   }
 
   return (
-    <LabelContext value={setTruncated}>
-      <Tooltip disabled={!(rail || truncated)} type="label">
-        <TooltipTrigger
-          // A link row must not get `type`, and a button row gets it from SidebarButton.
-          render={({ type: _type, ...trigger }) => (
-            <SidebarButton
-              {...mergeProps(trigger, own)}
-              data-slot={slot}
-              render={render}
-            />
-          )}
-        />
-        <TooltipContent align="center" side={tooltipSide}>
-          {tooltip}
-        </TooltipContent>
-      </Tooltip>
-    </LabelContext>
+    <Tooltip
+      onOpenChange={(open, { cancel, event }) => {
+        const row =
+          event?.target instanceof Element
+            ? event.target.closest("[data-sidebar-menu-button]")
+            : undefined;
+
+        if (open && !rail && row?.querySelector("[data-truncated]") === null) {
+          cancel();
+        }
+      }}
+      type="label"
+    >
+      <TooltipTrigger
+        // A link row must not get `type`, and a button row gets it from SidebarButton.
+        render={({ type: _type, ...trigger }) => (
+          <SidebarButton
+            {...mergeProps(trigger, own)}
+            data-slot={slot}
+            render={render}
+          />
+        )}
+      />
+      <TooltipContent align="center" side={tooltipSide}>
+        {tooltip}
+      </TooltipContent>
+    </Tooltip>
   );
 }
 
