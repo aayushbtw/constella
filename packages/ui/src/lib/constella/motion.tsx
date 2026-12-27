@@ -77,8 +77,15 @@ interface SkipMotionProps<
   /** Also skips while the enclosing root of the same family does, as a submenu under its menu. */
   inherit?: boolean;
   skips?: (value: Value, details: Details) => boolean;
-  /** A controlled root's value. A later change from the app's value isn't the keyboard's, so it animates. */
+  /** A controlled root's value. A later change from the app's value isn't the keyboard's, so it animates. Arrays match by members. */
   value?: Value;
+}
+
+function sameValue(value: ChangeValue, other?: ChangeValue) {
+  return Array.isArray(value) && Array.isArray(other)
+    ? value.length === other.length &&
+        value.every((item) => other.includes(item))
+    : value === other;
 }
 
 /** One popup family's skip: its root wraps its open-change handlers here, and its parts read the value for `data-skip-motion`. */
@@ -99,7 +106,9 @@ function createSkipMotion() {
     const inherited = use(Skip);
     const [skipped, handleChange, reset] = useSkipMotion(onOpenChange, skips);
     const [changedTo, setChangedTo] = useState<Value>();
-    const skip = skipped && (value === undefined || value === changedTo);
+
+    const skip =
+      skipped && (value === undefined || sameValue(value, changedTo));
 
     function handleOpenChange(next: Value, details: Details) {
       handleChange(next, details);

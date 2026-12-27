@@ -10,10 +10,9 @@ import {
   Accordion as AccordionPrimitive,
   AccordionTrigger as AccordionTriggerPrimitive,
 } from "@ui-sdk/react/accordion";
-import { createContext, use, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 
-import { useSkipMotion } from "@/lib/constella/motion";
+import { createSkipMotion } from "@/lib/constella/motion";
 import type { Styled } from "@/lib/constella/styles";
 import { typeStyles, withStyles } from "@/lib/constella/styles";
 import {
@@ -154,40 +153,22 @@ const styles = stylex.create({
   },
 });
 
-const Instant = createContext(false);
-
-function sameItems<Value>(items: readonly Value[], other?: readonly Value[]) {
-  return (
-    other !== undefined &&
-    items.length === other.length &&
-    items.every((item) => other.includes(item))
-  );
-}
+const [AccordionSkipMotion, useAccordionSkipMotion] = createSkipMotion();
 
 function Accordion<Value extends string = string>({
   onValueChange,
   sx,
-  value,
   ...props
 }: Styled<ComponentProps<typeof AccordionPrimitive<Value>>>) {
-  const [skip, handleValueChange] = useSkipMotion(onValueChange);
-  const [lastChange, setLastChange] = useState<Value[]>();
-  const valueIsLastChange = value === undefined || sameItems(value, lastChange);
-
   return (
-    <Instant value={skip && valueIsLastChange}>
-      <AccordionPrimitive<Value>
-        onValueChange={(next, details) => {
-          handleValueChange(next, details);
-
-          if (!details.canceled) {
-            setLastChange(next);
-          }
-        }}
-        value={value}
-        {...withStyles(props, stylex.props(styles.root, sx))}
-      />
-    </Instant>
+    <AccordionSkipMotion onOpenChange={onValueChange} value={props.value}>
+      {({ onOpenChange: handleValueChange }) => (
+        <AccordionPrimitive<Value>
+          onValueChange={handleValueChange}
+          {...withStyles(props, stylex.props(styles.root, sx))}
+        />
+      )}
+    </AccordionSkipMotion>
   );
 }
 
@@ -213,7 +194,7 @@ function AccordionTrigger({ children, sx, ...props }: AccordionTriggerProps) {
   return (
     <AccordionHeaderPrimitive {...stylex.props(styles.header)}>
       <AccordionTriggerPrimitive
-        data-accordion-instant={use(Instant) || undefined}
+        data-accordion-instant={useAccordionSkipMotion() || undefined}
         {...withStyles(
           props,
           stylex.props(typeStyles.textMd, styles.trigger, sx)
@@ -245,7 +226,7 @@ type AccordionContentProps = Styled<
 function AccordionContent({ children, sx, ...props }: AccordionContentProps) {
   return (
     <AccordionPanelPrimitive
-      data-accordion-instant={use(Instant) || undefined}
+      data-accordion-instant={useAccordionSkipMotion() || undefined}
       {...withStyles(props, stylex.props(styles.panel))}
     >
       <div
