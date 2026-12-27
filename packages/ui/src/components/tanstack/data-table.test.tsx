@@ -1764,7 +1764,7 @@ describe("data-table", () => {
     ]);
   });
 
-  it.each([0, 2])(
+  it.each([0, 2, 6])(
     "a click on a checkbox that wobbles %ipx selects its row",
     (by) => {
       render(<Basic />);

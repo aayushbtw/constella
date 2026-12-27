@@ -1,7 +1,7 @@
 "use client";
 
 import * as stylex from "@stylexjs/stylex";
-import { announce, bindDrag, dragThreshold } from "@ui-sdk/core";
+import { announce, bindDrag } from "@ui-sdk/core";
 import { use } from "react";
 import type { PointerEvent } from "react";
 
@@ -160,7 +160,8 @@ const selectOnDrag =
         getSelection()?.removeAllRanges();
       },
       // Without one, the body captures the pointer on press and the checkbox never gets its click.
-      threshold: dragThreshold,
+      // Above core's 3px, so a click that wobbles on its checkbox still toggles the row.
+      threshold: 10,
     });
   };
 
