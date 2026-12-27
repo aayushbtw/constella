@@ -3,7 +3,7 @@
 import { ArrowUp02Icon, StopIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import * as stylex from "@stylexjs/stylex";
-import { createInputHistory } from "@ui-sdk/core";
+import { createInputHistory, keepFocus } from "@ui-sdk/core";
 import { createInputController } from "@ui-sdk/react/textarea";
 import type { InputController } from "@ui-sdk/react/textarea";
 import {
@@ -408,6 +408,25 @@ function SubmitIcons({
   );
 }
 
+// A ref's cleanup runs before React removes the element, while it can still hold focus.
+const followFocus = (element: HTMLButtonElement) => () => {
+  const { form } = element;
+
+  if (form !== null && document.activeElement === element) {
+    keepFocus(() => {
+      const next = form.querySelector<HTMLButtonElement>(
+        "[data-slot=prompt-input-stop], [data-slot=prompt-input-submit]"
+      );
+
+      return (
+        (next?.disabled === true
+          ? form.querySelector<HTMLElement>("[data-prompt-input-textarea]")
+          : next) ?? undefined
+      );
+    });
+  }
+};
+
 /** Sends the prompt. While an answer streams, a Stop button named by `stopLabel` takes its place and calls `onStop`. Enter sends only while Send is shown, enabled and not busy. */
 function PromptInputSubmit({
   disabled,
@@ -455,26 +474,6 @@ function PromptInputSubmit({
       setSwapsInstantly(event.currentTarget.matches(":focus-visible"));
     },
   };
-
-  const focusFollows = useRef(false);
-
-  // A ref's cleanup runs before React removes the element, while it can still hold focus.
-  const followFocus = useCallback((element: HTMLButtonElement | null) => {
-    if (element !== null && focusFollows.current) {
-      focusFollows.current = false;
-      element.focus();
-
-      if (document.activeElement !== element) {
-        element.form
-          ?.querySelector<HTMLElement>("[data-prompt-input-textarea]")
-          ?.focus();
-      }
-    }
-
-    return () => {
-      focusFollows.current = document.activeElement === element;
-    };
-  }, []);
 
   return shown === "stop" ? (
     <InputGroupButton
