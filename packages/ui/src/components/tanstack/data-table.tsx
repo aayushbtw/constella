@@ -39,7 +39,7 @@ import {
   hasSelection,
   isSelectable,
   isSelecting,
-  useDragSelect,
+  selectOnDrag,
 } from "@/components/tanstack/data-table-selection";
 import { useDataTableVirtualizer } from "@/components/tanstack/use-data-table-virtualizer";
 import type { Sx } from "@/lib/constella/styles";
@@ -305,9 +305,8 @@ function DataTable<
     onRowClick
   );
 
-  const { handlePointerDown, handlePointerOver } = useDragSelect({
+  const handlePointerDown = selectOnDrag({
     onDragEnd: handle.api.selection.setAnchor,
-    rows,
     table: selectable,
   });
 
@@ -366,7 +365,6 @@ function DataTable<
       </TableHeader>
       <TableBody
         onPointerDown={handlePointerDown}
-        onPointerOver={handlePointerOver}
         ref={body}
         sx={[styles.body, stale && styles.busy]}
       >

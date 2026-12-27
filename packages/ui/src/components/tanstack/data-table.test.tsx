@@ -739,6 +739,17 @@ function selectedEmails() {
 
 const shiftPress = { button: 0, pointerType: "mouse", shiftKey: true };
 
+const held = { button: 0, buttons: 1, clientY: 0, pointerType: "mouse" };
+
+// What a browser sends as the held mouse moves onto `target`, `clientY` pixels below the press.
+async function dragOnto(target: Element, clientY: number) {
+  const under = vi.spyOn(document, "elementFromPoint").mockReturnValue(target);
+  fireEvent.pointerOver(target, { ...held, clientY });
+  fireEvent.pointerMove(target, { ...held, clientY });
+  await act(settle);
+  under.mockRestore();
+}
+
 describe("data-table", () => {
   beforeEach(() => {
     approve = false;
@@ -1284,16 +1295,15 @@ describe("data-table", () => {
   it("a drag across the checkboxes is announced once, when it ends", async () => {
     render(<Bar />);
     const said = announcements();
-    const mouse = { button: 0, pointerType: "mouse" };
 
-    fireEvent.pointerDown(checkboxIn("ken@acme.com"), mouse);
-    fireEvent.pointerOver(checkboxIn("abe@acme.com"), mouse);
-    fireEvent.pointerOver(checkboxIn("dee@acme.com"), mouse);
+    fireEvent.pointerDown(checkboxIn("ken@acme.com"), held);
+    await dragOnto(checkboxIn("abe@acme.com"), 41);
+    await dragOnto(checkboxIn("dee@acme.com"), 82);
     await quiet();
 
     expect(said).toStrictEqual([]);
 
-    fireEvent.pointerUp(window, mouse);
+    fireEvent.pointerUp(checkboxIn("dee@acme.com"), { ...held, buttons: 0 });
     await quiet();
 
     expect(said).toStrictEqual(["3 selected"]);
@@ -1731,14 +1741,13 @@ describe("data-table", () => {
 
   it("a drag across the checkboxes selects the rows, back over them restores them, and a Shift-click ranges from where it ended", async () => {
     render(<RowClick />);
-    const mouse = { button: 0, pointerType: "mouse" };
-    fireEvent.pointerDown(checkboxIn("ken@acme.com"), mouse);
-    fireEvent.pointerOver(checkboxIn("abe@acme.com"), mouse);
+    fireEvent.pointerDown(checkboxIn("ken@acme.com"), held);
+    await dragOnto(checkboxIn("abe@acme.com"), 41);
 
     expect(selectedEmails()).toStrictEqual(["ken@acme.com", "abe@acme.com"]);
 
-    fireEvent.pointerOver(checkboxIn("ken@acme.com"), mouse);
-    fireEvent.pointerUp(window, mouse);
+    await dragOnto(checkboxIn("ken@acme.com"), 0);
+    fireEvent.pointerUp(checkboxIn("ken@acme.com"), { ...held, buttons: 0 });
 
     expect(selectedEmails()).toStrictEqual(["ken@acme.com"]);
 
@@ -1754,4 +1763,18 @@ describe("data-table", () => {
       "dee@acme.com",
     ]);
   });
+
+  it.each([0, 2])(
+    "a click on a checkbox that wobbles %ipx selects its row",
+    (by) => {
+      render(<Basic />);
+      const target = checkboxIn("abe@acme.com");
+      fireEvent.pointerDown(target, held);
+      fireEvent.pointerMove(target, { ...held, clientX: by, clientY: by });
+      fireEvent.pointerUp(target, { ...held, buttons: 0, clientX: by });
+      fireEvent.click(target);
+
+      expect(selectedEmails()).toStrictEqual(["abe@acme.com"]);
+    }
+  );
 });

@@ -1,8 +1,8 @@
 "use client";
 
 import * as stylex from "@stylexjs/stylex";
-import { announce } from "@ui-sdk/core";
-import { use, useEffect, useRef } from "react";
+import { announce, bindDrag, dragThreshold } from "@ui-sdk/core";
+import { use } from "react";
 import type { PointerEvent } from "react";
 
 import { Checkbox } from "@/components/primitives/checkbox";
@@ -32,7 +32,7 @@ interface SelectableTable {
   atoms: { rowSelection?: { get: () => Readonly<Record<string, boolean>> } };
   getIsAllRowsSelected: () => boolean;
   getIsSomeRowsSelected: () => boolean;
-  getRowModel: () => { rows: readonly unknown[] };
+  getRowModel: () => { rows: readonly { id: string }[] };
   setRowSelection: (selection: Record<string, true>) => void;
   toggleAllRowsSelected: (value?: boolean) => void;
 }
@@ -104,54 +104,22 @@ function paintRange(rows: readonly { id: string }[], range: Drag, to: number) {
   }
 }
 
-function useDragSelect({
-  onDragEnd,
-  rows,
-  table,
-}: {
-  onDragEnd: (id: string) => void;
-  rows: readonly { id: string }[];
-  table: SelectableTable | undefined;
-}) {
-  const drag = useRef<Drag | null>(null);
-
-  useEffect(() => {
-    // The checkbox under the release would toggle again, so its click is dropped.
-    const swallow = (event: Event) => {
-      event.stopPropagation();
-      event.preventDefault();
-    };
-
-    const end = () => {
-      if (drag.current !== null && drag.current.was.size > 0) {
-        window.addEventListener("click", swallow, { capture: true });
-        setTimeout(() => {
-          window.removeEventListener("click", swallow, { capture: true });
-        }, 0);
-        onDragEnd(drag.current.endId);
-
-        if (table !== undefined) {
-          announceSelection(table);
-        }
-      }
-
-      drag.current = null;
-    };
-
-    window.addEventListener("pointerup", end);
-    window.addEventListener("pointercancel", end);
-
-    return () => {
-      window.removeEventListener("pointerup", end);
-      window.removeEventListener("pointercancel", end);
-    };
-  }, [onDragEnd, table]);
-
-  const handlePointerDown = (event: PointerEvent<HTMLElement>) => {
+/** The table body's `pointerdown` handler: a mouse press on a row's checkbox, dragged across rows, sets them all as it set the first. */
+const selectOnDrag =
+  ({
+    onDragEnd,
+    table,
+  }: {
+    onDragEnd: (id: string) => void;
+    table: SelectableTable | undefined;
+  }) =>
+  (event: PointerEvent<HTMLElement>) => {
     const from = rowIndexOf(event.target);
-    const row = rows[from];
+    const row = table?.getRowModel().rows[from];
+    const body = event.currentTarget;
 
     if (
+      table === undefined ||
       event.pointerType !== "mouse" ||
       event.button !== 0 ||
       event.shiftKey ||
@@ -163,29 +131,38 @@ function useDragSelect({
       return;
     }
 
-    drag.current = {
+    const range: Drag = {
       endId: row.id,
       from,
       to: from,
       value: !row.getIsSelected(),
       was: new Map(),
     };
+
+    bindDrag(body, event.nativeEvent, {
+      onEnd: () => {
+        if (range.was.size > 0 && body.isConnected) {
+          onDragEnd(range.endId);
+          announceSelection(table);
+        }
+      },
+      onMove: ({ x, y }) => {
+        const hit = document.elementFromPoint(x, y);
+
+        const to =
+          hit !== null && body.contains(hit) ? rowIndexOf(hit) : Number.NaN;
+
+        if (Number.isNaN(to) || to === range.to) {
+          return;
+        }
+
+        paintRange(table.getRowModel().rows, range, to);
+        getSelection()?.removeAllRanges();
+      },
+      // Without one, the body captures the pointer on press and the checkbox never gets its click.
+      threshold: dragThreshold,
+    });
   };
-
-  const handlePointerOver = (event: PointerEvent<HTMLElement>) => {
-    const { current } = drag;
-    const to = rowIndexOf(event.target);
-
-    if (current === null || Number.isNaN(to) || to === current.to) {
-      return;
-    }
-
-    paintRange(rows, current, to);
-    getSelection()?.removeAllRanges();
-  };
-
-  return { handlePointerDown, handlePointerOver };
-}
 
 const rowHovered =
   ":is(:is([data-slot='table-row'], [data-slot='data-table-row']):hover *)";
@@ -328,5 +305,5 @@ export {
   hasSelection,
   isSelectable,
   isSelecting,
-  useDragSelect,
+  selectOnDrag,
 };
