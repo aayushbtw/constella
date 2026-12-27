@@ -3,7 +3,7 @@
 import { Copy01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { announce } from "@ui-sdk/core";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/primitives/button";
@@ -41,15 +41,8 @@ function CopyButton({
   variant = "ghost",
   ...props
 }: CopyButtonProps) {
-  const [copied, setCopied] = useState(false);
-  const timeout = useRef<ReturnType<typeof setTimeout>>(null);
-
-  useEffect(
-    () => () => {
-      clearTimeout(timeout.current ?? undefined);
-    },
-    []
-  );
+  // A fresh token per copy, so a later copy's window outlives an earlier one's timer.
+  const [copied, setCopied] = useState<object>();
 
   async function copy() {
     const text = read(value);
@@ -70,10 +63,10 @@ function CopyButton({
     }
 
     announce("Copied");
-    setCopied(true);
-    clearTimeout(timeout.current ?? undefined);
-    timeout.current = setTimeout(() => {
-      setCopied(false);
+    const token = {};
+    setCopied(token);
+    setTimeout(() => {
+      setCopied((current) => (current === token ? undefined : current));
     }, confirmFor);
   }
 
@@ -95,7 +88,7 @@ function CopyButton({
       <SwapIcon
         aria-hidden
         data-icon={labelled ? "inline-start" : undefined}
-        value={copied ? "copied" : "copy"}
+        value={copied === undefined ? "copy" : "copied"}
       >
         <SwapIconItem value="copied">
           <HugeiconsIcon
