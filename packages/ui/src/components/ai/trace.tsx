@@ -58,8 +58,6 @@ const Step = createContext<StepContext>({
   state: undefined,
 });
 
-const InTrigger = createContext<"run" | "step" | undefined>(undefined);
-
 // True once the Trace has mounted: only a step that arrives after it gets an entrance, so a
 // run read back from history, or rendered on the server, lands without one.
 const Live = createContext(false);
@@ -78,6 +76,8 @@ const hovered = ":is(a:hover > *, button:hover > *)";
 const pressed =
   ":is(a:active > *, button:active > *, :where([aria-haspopup], [data-slot='hover-card-trigger'])[data-open] > *)";
 
+const inStepTrigger = ":is([data-trace-trigger='step'] *)";
+const inRunTrigger = ":is([data-trace-trigger='run'] *)";
 const triggerHovered = ":is([data-slot='collapsible-trigger']:hover *)";
 const triggerFocused = ":is([data-slot='collapsible-trigger']:focus-visible *)";
 
@@ -214,7 +214,6 @@ const styles = stylex.create({
     color: colors.dangerText,
   },
   markLayer: {
-    display: "flex",
     gridArea: "1 / 1",
     transitionDuration: {
       default: durations.hover,
@@ -229,6 +228,7 @@ const styles = stylex.create({
   },
   // The outgoing layer shrinks and softens, so the two never double-expose.
   markIdle: {
+    display: { default: "contents", [inStepTrigger]: "flex" },
     filter: {
       default: "none",
       [triggerFocused]: `blur(${motion.crossfadeTextBlur})`,
@@ -249,6 +249,7 @@ const styles = stylex.create({
     },
   },
   markActive: {
+    display: { default: "none", [inStepTrigger]: "flex" },
     filter: {
       default: `blur(${motion.crossfadeTextBlur})`,
       [triggerFocused]: "none",
@@ -301,12 +302,9 @@ const styles = stylex.create({
     whiteSpace: "nowrap",
   },
   description: {
-    color: colors.textMuted,
+    color: { default: colors.textMuted, [inRunTrigger]: "inherit" },
     flexShrink: 0,
     fontVariantNumeric: "tabular-nums",
-  },
-  descriptionInRun: {
-    color: "inherit",
   },
   descriptionError: {
     color: colors.dangerText,
@@ -566,12 +564,11 @@ function TraceLine({ sx, ...props }: Styled<ComponentProps<"span">>) {
 function TraceStepTrigger({ children, sx, ...props }: TraceTriggerProps) {
   return (
     <CollapsibleTrigger
+      data-trace-trigger="step"
       render={<button type="button" {...stylex.props(styles.action, sx)} />}
       {...props}
     >
-      <InTrigger value="step">
-        <TraceLine>{children}</TraceLine>
-      </InTrigger>
+      <TraceLine>{children}</TraceLine>
     </CollapsibleTrigger>
   );
 }
@@ -579,7 +576,6 @@ function TraceStepTrigger({ children, sx, ...props }: TraceTriggerProps) {
 /** The step's icon on the rail, red when it failed. In a `TraceStepTrigger` it reveals a chevron. */
 function TraceMarker({ children, sx }: { children: ReactNode; sx?: Sx }) {
   const { state } = use(Step);
-  const inStepTrigger = use(InTrigger) === "step";
 
   return (
     <span
@@ -591,18 +587,12 @@ function TraceMarker({ children, sx }: { children: ReactNode; sx?: Sx }) {
         sx
       )}
     >
-      {inStepTrigger ? (
-        <>
-          <span {...stylex.props(styles.markLayer, styles.markIdle)}>
-            {children}
-          </span>
-          <span {...stylex.props(styles.markLayer, styles.markActive)}>
-            <Chevron />
-          </span>
-        </>
-      ) : (
-        children
-      )}
+      <span {...stylex.props(styles.markLayer, styles.markIdle)}>
+        {children}
+      </span>
+      <span {...stylex.props(styles.markLayer, styles.markActive)}>
+        <Chevron />
+      </span>
     </span>
   );
 }
@@ -648,7 +638,6 @@ function TraceSubject({ sx, ...props }: Styled<ComponentProps<"span">>) {
 /** A count or a duration after the title; it doesn't truncate. */
 function TraceDescription({ sx, ...props }: Styled<ComponentProps<"span">>) {
   const { state } = use(Step);
-  const inRun = use(InTrigger) === "run";
 
   return (
     <>
@@ -659,7 +648,6 @@ function TraceDescription({ sx, ...props }: Styled<ComponentProps<"span">>) {
           props,
           stylex.props(
             styles.description,
-            inRun && styles.descriptionInRun,
             state === "error" && styles.descriptionError,
             sx
           )
@@ -703,15 +691,14 @@ function TraceCollapsibleTrigger({
 }: TraceTriggerProps) {
   return (
     <CollapsibleTrigger
+      data-trace-trigger="run"
       render={<button type="button" {...stylex.props(styles.action, sx)} />}
       {...props}
     >
-      <InTrigger value="run">
-        <span {...stylex.props([typeStyles.textSm, styles.line])}>
-          {children}
-          <Chevron />
-        </span>
-      </InTrigger>
+      <span {...stylex.props([typeStyles.textSm, styles.line])}>
+        {children}
+        <Chevron />
+      </span>
     </CollapsibleTrigger>
   );
 }
