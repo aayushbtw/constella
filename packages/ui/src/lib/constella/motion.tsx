@@ -12,6 +12,7 @@ import {
 } from "@/lib/constella/tokens.stylex";
 
 interface OpenChangeDetails {
+  readonly canceled?: boolean;
   reason: string;
   source: string;
 }
@@ -58,33 +59,55 @@ function useSkipMotion<
   return [skip, handleChange, reset] as const;
 }
 
-interface OpenChangeHandlers<Details extends OpenChangeDetails> {
-  onOpenChange?: (open: boolean, details: Details) => void;
+interface OpenChangeHandlers<
+  Value extends ChangeValue,
+  Details extends OpenChangeDetails,
+> {
+  onOpenChange?: (value: Value, details: Details) => void;
   onOpenChangeComplete?: (open: boolean) => void;
 }
 
 interface SkipMotionProps<
+  Value extends ChangeValue,
   Details extends OpenChangeDetails,
-> extends OpenChangeHandlers<Details> {
-  children: (handlers: Required<OpenChangeHandlers<Details>>) => ReactNode;
+> extends OpenChangeHandlers<Value, Details> {
+  children: (
+    handlers: Required<OpenChangeHandlers<Value, Details>>
+  ) => ReactNode;
   /** Also skips while the enclosing root of the same family does, as a submenu under its menu. */
   inherit?: boolean;
-  skips?: (open: boolean, details: Details) => boolean;
+  skips?: (value: Value, details: Details) => boolean;
+  /** A controlled root's value. A later change from the app's value isn't the keyboard's, so it animates. */
+  value?: Value;
 }
 
 /** One popup family's skip: its root wraps its open-change handlers here, and its parts read the value for `data-skip-motion`. */
 function createSkipMotion() {
   const Skip = createContext(false);
 
-  function SkipMotion<Details extends OpenChangeDetails>({
+  function SkipMotion<
+    Value extends ChangeValue = boolean,
+    Details extends OpenChangeDetails = OpenChangeDetails,
+  >({
     children,
     inherit = false,
     onOpenChange,
     onOpenChangeComplete,
     skips,
-  }: SkipMotionProps<Details>) {
+    value,
+  }: SkipMotionProps<Value, Details>) {
     const inherited = use(Skip);
-    const [skip, handleOpenChange, reset] = useSkipMotion(onOpenChange, skips);
+    const [skipped, handleChange, reset] = useSkipMotion(onOpenChange, skips);
+    const [changedTo, setChangedTo] = useState<Value>();
+    const skip = skipped && (value === undefined || value === changedTo);
+
+    function handleOpenChange(next: Value, details: Details) {
+      handleChange(next, details);
+
+      if (value !== undefined && details.canceled !== true) {
+        setChangedTo(next);
+      }
+    }
 
     // A controlled `open` fires no onOpenChange, so the next open must not keep the last close's skip.
     function handleOpenChangeComplete(open: boolean) {

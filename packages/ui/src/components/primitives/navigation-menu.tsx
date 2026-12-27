@@ -18,19 +18,12 @@ import type {
   NavigationMenuProps as NavigationMenuPrimitiveProps,
   NavigationMenuValueChangeReason,
 } from "@ui-sdk/react/navigation-menu";
-import {
-  createContext,
-  use,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { createContext, use, useEffect, useRef, useState } from "react";
 import type { ComponentProps, ReactNode } from "react";
 import { flushSync } from "react-dom";
 
 import { buttonStyles } from "@/components/primitives/button";
-import { popupMotion, useSkipMotion } from "@/lib/constella/motion";
+import { createSkipMotion, popupMotion } from "@/lib/constella/motion";
 import type { Styled } from "@/lib/constella/styles";
 import {
   popupReset,
@@ -237,19 +230,20 @@ function skipsMotion(
 
 const moveFor = Number.parseFloat(durations.move);
 
-const Motion = createContext({ moving: false, skip: false });
+const [NavigationMenuSkipMotion, useNavigationMenuSkipMotion] =
+  createSkipMotion();
+
+const Moving = createContext(false);
 
 const InPanel = createContext(false);
 
 const Nested = createContext(false);
 
 function Viewport() {
-  const { moving, skip } = use(Motion);
-
   return (
     <NavigationMenuViewportPrimitive
-      data-moving={moving || undefined}
-      data-skip-motion={skip || undefined}
+      data-moving={use(Moving) || undefined}
+      data-skip-motion={useNavigationMenuSkipMotion() || undefined}
       sideOffset={Number(offsets.popover)}
       {...stylex.props(
         [
@@ -276,22 +270,10 @@ function NavigationMenu<Value extends string = string>({
   sx,
   ...props
 }: NavigationMenuProps<Value>) {
-  const [skipped, handleValueChange] = useSkipMotion(
-    onValueChange,
-    skipsMotion
-  );
-
-  const [lastChange, setLastChange] = useState<Value | null>();
-
-  // A later change from the app's `value` isn't the keyboard's, so it animates.
-  const skip =
-    skipped && (props.value === undefined || props.value === lastChange);
-
   const nested = use(InPanel);
   const [moving, setMoving] = useState(false);
   const open = useRef((props.value ?? props.defaultValue ?? null) !== null);
   const settle = useRef(0);
-  const state = useMemo(() => ({ moving, skip }), [moving, skip]);
 
   useEffect(
     () => () => {
@@ -303,40 +285,47 @@ function NavigationMenu<Value extends string = string>({
   return (
     <InPanel value={false}>
       <Nested value={nested}>
-        <Motion value={state}>
-          <NavigationMenuPrimitive<Value>
-            onValueChange={(next, details) => {
-              handleValueChange(next, details);
-
-              if (details.canceled) {
-                return;
-              }
-
-              setLastChange(next);
-              const switching = open.current && next !== null;
-              open.current = next !== null;
-              clearTimeout(settle.current);
-
-              if (!switching) {
-                setMoving(false);
-
-                return;
-              }
-
-              // ui-sdk rewrites the viewport's inset right after this callback, so the transition has to be on first.
-              flushSync(() => {
-                setMoving(true);
-              });
-              settle.current = window.setTimeout(() => {
-                setMoving(false);
-              }, moveFor);
-            }}
-            {...withStyles(props, stylex.props(styles.root, sx))}
+        <Moving value={moving}>
+          <NavigationMenuSkipMotion
+            onOpenChange={onValueChange}
+            skips={skipsMotion}
+            value={props.value}
           >
-            {children}
-            {nested ? null : <Viewport />}
-          </NavigationMenuPrimitive>
-        </Motion>
+            {({ onOpenChange: handleValueChange }) => (
+              <NavigationMenuPrimitive<Value>
+                onValueChange={(next, details) => {
+                  handleValueChange(next, details);
+
+                  if (details.canceled) {
+                    return;
+                  }
+
+                  const switching = open.current && next !== null;
+                  open.current = next !== null;
+                  clearTimeout(settle.current);
+
+                  if (!switching) {
+                    setMoving(false);
+
+                    return;
+                  }
+
+                  // ui-sdk rewrites the viewport's inset right after this callback, so the transition has to be on first.
+                  flushSync(() => {
+                    setMoving(true);
+                  });
+                  settle.current = window.setTimeout(() => {
+                    setMoving(false);
+                  }, moveFor);
+                }}
+                {...withStyles(props, stylex.props(styles.root, sx))}
+              >
+                {children}
+                {nested ? null : <Viewport />}
+              </NavigationMenuPrimitive>
+            )}
+          </NavigationMenuSkipMotion>
+        </Moving>
       </Nested>
     </InPanel>
   );
@@ -371,7 +360,7 @@ function NavigationMenuTrigger({
 >) {
   return (
     <NavigationMenuTriggerPrimitive
-      data-skip-motion={use(Motion).skip || undefined}
+      data-skip-motion={useNavigationMenuSkipMotion() || undefined}
       {...withStyles(
         props,
         stylex.props(buttonStyles({ variant: "ghost" }), sx)
@@ -402,7 +391,7 @@ function NavigationMenuContent({
   return (
     <InPanel value>
       <NavigationMenuContentPrimitive
-        data-skip-motion={use(Motion).skip || undefined}
+        data-skip-motion={useNavigationMenuSkipMotion() || undefined}
         sideOffset={nested ? Number(offsets.popover) : undefined}
         {...withStyles(
           props,
@@ -463,7 +452,7 @@ function NavigationMenuIndicator({
 }: Styled<ComponentProps<typeof NavigationMenuIndicatorPrimitive>>) {
   return (
     <NavigationMenuIndicatorPrimitive
-      data-moving={use(Motion).moving || undefined}
+      data-moving={use(Moving) || undefined}
       {...withStyles(props, stylex.props(styles.indicator, sx))}
     />
   );

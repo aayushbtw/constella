@@ -6,10 +6,9 @@ import {
   Collapsible as CollapsiblePrimitive,
   CollapsibleTrigger as CollapsibleTriggerPrimitive,
 } from "@ui-sdk/react/collapsible";
-import { createContext, use, useState } from "react";
 import type { ComponentProps } from "react";
 
-import { useSkipMotion } from "@/lib/constella/motion";
+import { createSkipMotion } from "@/lib/constella/motion";
 import type { Styled } from "@/lib/constella/styles";
 import { withStyles } from "@/lib/constella/styles";
 import { durations, easings, media } from "@/lib/constella/tokens.stylex";
@@ -55,30 +54,22 @@ const styles = stylex.create({
 });
 
 // Per root, so a nested collapsible opened by keyboard doesn't snap its parent.
-const Instant = createContext(false);
+const [CollapsibleSkipMotion, useCollapsibleSkipMotion] = createSkipMotion();
 
 function Collapsible({
   onOpenChange,
-  open,
   sx,
   ...props
 }: Styled<ComponentProps<typeof CollapsiblePrimitive>>) {
-  const [skip, handleOpenChange] = useSkipMotion(onOpenChange);
-  const [toggledTo, setToggledTo] = useState<boolean>();
-  // A later change from the app's `open` isn't the keyboard's, so it animates.
-  const instant = skip && (open === undefined || open === toggledTo);
-
   return (
-    <Instant value={instant}>
-      <CollapsiblePrimitive
-        onOpenChange={(next, details) => {
-          setToggledTo(next);
-          handleOpenChange(next, details);
-        }}
-        open={open}
-        {...withStyles(props, stylex.props(sx))}
-      />
-    </Instant>
+    <CollapsibleSkipMotion onOpenChange={onOpenChange} value={props.open}>
+      {({ onOpenChange: handleOpenChange }) => (
+        <CollapsiblePrimitive
+          onOpenChange={handleOpenChange}
+          {...withStyles(props, stylex.props(sx))}
+        />
+      )}
+    </CollapsibleSkipMotion>
   );
 }
 
@@ -89,7 +80,7 @@ function CollapsibleTrigger({
 }: Styled<ComponentProps<typeof CollapsibleTriggerPrimitive>>) {
   return (
     <CollapsibleTriggerPrimitive
-      data-collapsible-instant={use(Instant) || undefined}
+      data-collapsible-instant={useCollapsibleSkipMotion() || undefined}
       {...withStyles(props, stylex.props(sx))}
     />
   );
@@ -101,7 +92,7 @@ function CollapsibleContent({
 }: Styled<ComponentProps<typeof CollapsiblePanelPrimitive>>) {
   return (
     <CollapsiblePanelPrimitive
-      data-collapsible-instant={use(Instant) || undefined}
+      data-collapsible-instant={useCollapsibleSkipMotion() || undefined}
       {...withStyles(props, stylex.props(styles.content, sx))}
     />
   );

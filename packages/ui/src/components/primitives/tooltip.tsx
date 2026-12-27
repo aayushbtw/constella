@@ -7,10 +7,9 @@ import {
   TooltipTrigger as TooltipTriggerPrimitive,
 } from "@ui-sdk/react/tooltip";
 import type { TooltipProps } from "@ui-sdk/react/tooltip";
-import { createContext, use, useMemo } from "react";
 import type { ComponentProps } from "react";
 
-import { popupMotion, useSkipMotion } from "@/lib/constella/motion";
+import { createSkipMotion, popupMotion } from "@/lib/constella/motion";
 import type { Styled } from "@/lib/constella/styles";
 import { popupReset, typeStyles, withStyles } from "@/lib/constella/styles";
 import {
@@ -45,24 +44,23 @@ const styles = stylex.create({
   },
 });
 
-const TooltipContext = createContext<{ skip: boolean }>({ skip: false });
+const [TooltipSkipMotion, useTooltipSkipMotion] = createSkipMotion();
 
 function Tooltip({
   delay = Number.parseFloat(durations.tooltipDelay),
   onOpenChange,
   ...props
 }: TooltipProps) {
-  const [skip, handleOpenChange] = useSkipMotion(onOpenChange);
-  const context = useMemo(() => ({ skip }), [skip]);
-
   return (
-    <TooltipContext value={context}>
-      <TooltipPrimitive
-        delay={delay}
-        onOpenChange={handleOpenChange}
-        {...props}
-      />
-    </TooltipContext>
+    <TooltipSkipMotion onOpenChange={onOpenChange}>
+      {({ onOpenChange: handleOpenChange }) => (
+        <TooltipPrimitive
+          delay={delay}
+          onOpenChange={handleOpenChange}
+          {...props}
+        />
+      )}
+    </TooltipSkipMotion>
   );
 }
 
@@ -78,11 +76,9 @@ function TooltipContent({
   sx,
   ...props
 }: Styled<ComponentProps<typeof TooltipContentPrimitive>>) {
-  const { skip } = use(TooltipContext);
-
   return (
     <TooltipContentPrimitive
-      data-skip-motion={skip || undefined}
+      data-skip-motion={useTooltipSkipMotion() || undefined}
       sideOffset={sideOffset}
       {...withStyles(
         props,
