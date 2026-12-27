@@ -10,19 +10,12 @@ import type {
   HoverCardController,
   HoverCardProps,
 } from "@ui-sdk/react/hover-card";
-import {
-  createContext,
-  use,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { createContext, use, useEffect, useRef, useState } from "react";
 import type { ComponentProps } from "react";
 import { flushSync } from "react-dom";
 
 import { popoverStyles } from "@/components/primitives/popover";
-import { popupMotion, useSkipMotion } from "@/lib/constella/motion";
+import { createSkipMotion, popupMotion } from "@/lib/constella/motion";
 import type { Styled } from "@/lib/constella/styles";
 import { popupSurface, typeStyles, withStyles } from "@/lib/constella/styles";
 import {
@@ -59,7 +52,9 @@ const openDelay = Number.parseFloat(durations.hoverCardDelay);
 const closeAfter = Number.parseFloat(durations.hoverCardCloseDelay);
 const moveFor = Number.parseFloat(durations.move);
 
-const Motion = createContext({ moving: false, skip: false });
+const [HoverCardSkipMotion, useHoverCardSkipMotion] = createSkipMotion();
+
+const Moving = createContext(false);
 
 function HoverCard({
   closeDelay = closeAfter,
@@ -68,11 +63,9 @@ function HoverCard({
   onPayloadChange,
   ...props
 }: HoverCardProps) {
-  const [skip, handleOpenChange] = useSkipMotion(onOpenChange);
   const [moving, setMoving] = useState(false);
   const isOpen = useRef(props.open ?? props.defaultOpen ?? false);
   const settle = useRef(0);
-  const state = useMemo(() => ({ moving, skip }), [moving, skip]);
 
   useEffect(
     () => () => {
@@ -82,47 +75,51 @@ function HoverCard({
   );
 
   return (
-    <Motion value={state}>
-      <HoverCardPrimitive
-        closeDelay={closeDelay}
-        delay={delay}
-        onOpenChange={(nextOpen, details) => {
-          handleOpenChange(nextOpen, details);
+    <Moving value={moving}>
+      <HoverCardSkipMotion onOpenChange={onOpenChange}>
+        {({ onOpenChange: handleOpenChange }) => (
+          <HoverCardPrimitive
+            closeDelay={closeDelay}
+            delay={delay}
+            onOpenChange={(nextOpen, details) => {
+              handleOpenChange(nextOpen, details);
 
-          if (details.canceled) {
-            return;
-          }
+              if (details.canceled) {
+                return;
+              }
 
-          isOpen.current = nextOpen;
+              isOpen.current = nextOpen;
 
-          if (!nextOpen) {
-            clearTimeout(settle.current);
-            setMoving(false);
-          }
-        }}
-        onPayloadChange={(payload, details) => {
-          onPayloadChange?.(payload, details);
+              if (!nextOpen) {
+                clearTimeout(settle.current);
+                setMoving(false);
+              }
+            }}
+            onPayloadChange={(payload, details) => {
+              onPayloadChange?.(payload, details);
 
-          if (
-            details.canceled ||
-            !isOpen.current ||
-            details.reason === "trigger-focus"
-          ) {
-            return;
-          }
+              if (
+                details.canceled ||
+                !isOpen.current ||
+                details.reason === "trigger-focus"
+              ) {
+                return;
+              }
 
-          // ui-sdk rewrites the inset right after this callback, so the transition has to be on first.
-          flushSync(() => {
-            setMoving(true);
-          });
-          clearTimeout(settle.current);
-          settle.current = window.setTimeout(() => {
-            setMoving(false);
-          }, moveFor);
-        }}
-        {...props}
-      />
-    </Motion>
+              // ui-sdk rewrites the inset right after this callback, so the transition has to be on first.
+              flushSync(() => {
+                setMoving(true);
+              });
+              clearTimeout(settle.current);
+              settle.current = window.setTimeout(() => {
+                setMoving(false);
+              }, moveFor);
+            }}
+            {...props}
+          />
+        )}
+      </HoverCardSkipMotion>
+    </Moving>
   );
 }
 
@@ -138,12 +135,10 @@ function HoverCardContent<Payload = unknown>({
   sx,
   ...props
 }: HoverCardContentProps<Payload>) {
-  const { moving, skip } = use(Motion);
-
   return (
     <HoverCardContentPrimitive<Payload>
-      data-moving={moving || undefined}
-      data-skip-motion={skip || undefined}
+      data-moving={use(Moving) || undefined}
+      data-skip-motion={useHoverCardSkipMotion() || undefined}
       sideOffset={sideOffset}
       {...withStyles(
         props,
