@@ -317,6 +317,6 @@ Use the `collapsible` prop on `Sidebar` to choose how it closes. Collapsed to ic
 | `SidebarMenuAction` | `showOnHover` |
 | `SidebarMenuSkeleton` | `showIcon` |
 | `SidebarHeader`, `SidebarContent`, `SidebarFooter` | `swap` |
-| `useSidebar` | `state`, `open`, `setOpen`, `openMobile`, `setOpenMobile`, `isMobile`, `toggleSidebar`, `changeSection(direction, update)` |
+| `useSidebar` | `state`, `open`, `setOpen`, `openMobile`, `setOpenMobile`, `isMobile`, `toggleSidebar({ instant })`, `changeSection(direction, update)` |
 
 Every part takes `sx`, applied last.
