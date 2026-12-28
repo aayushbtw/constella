@@ -230,7 +230,7 @@ These don't gate landing. The fixes above found them.
 | --- | --- |
 | Markdown footnote ids repeat | Fixed in [#159](https://github.com/aayushbtw/constella/pull/159): each Markdown root prefixes footnote ids with `useId` |
 | Sidebar collapse and nav | Scoped out of [#142](https://github.com/aayushbtw/constella/pull/142) on the advisor's call. The sidebar's own collapse needs a sidebar primitive, because the rail must stay visible. Navigation Menu now ships (horizontal); the sidebar's nav stays a plain list, and the ui-sdk docs sidebar is a plain nav |
-| Sidebar names | The trigger inside the mobile sheet is still named "Close sidebar". The demo account row is named "shadcn Pro" since [#164](https://github.com/aayushbtw/constella/pull/164) |
+| Sidebar names | Fixed in [#182](https://github.com/aayushbtw/constella/pull/182): the trigger inside the mobile sheet is named "Toggle sidebar" and sets `aria-expanded`. The demo account row's name, "shadcn Pro", is correct: a row's `tooltip` is its accessible name ([#164](https://github.com/aayushbtw/constella/pull/164)) |
 | Prompt Input's `/` menu in dev | Not reproduced on 0.1.0-beta.26 (2026-12-28): on a fresh dev server, typing `/` in the docs demo opens the menu with its 4 commands, with no console errors (`~/.local/share/pw/dev-slash.mjs`) |
 | Popup border resets | Fixed in [#168](https://github.com/aayushbtw/constella/pull/168): shared as `popupReset.borderless` |
 | Agent audit's trigger-and-popup test can't fail | Fixed in [#165](https://github.com/aayushbtw/constella/pull/165) |
