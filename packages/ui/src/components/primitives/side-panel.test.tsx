@@ -51,7 +51,7 @@ function Activity({ keepMounted = false }: { keepMounted?: boolean }) {
       <SidePanel controller={activity}>
         <SidePanelSlot data-testid="slot">
           <SidePanelContent<Event>
-            aria-label="Event details"
+            aria-label={keepMounted ? "Event details" : undefined}
             keepMounted={keepMounted}
           >
             {({ payload }) => (
@@ -207,7 +207,7 @@ describe("side-panel", () => {
 
     expect(opened.ok, opened.error?.message).toBe(true);
 
-    await screen.findByRole("dialog", { name: "Changed model" });
+    await screen.findByText("From ben@acme.com");
 
     const entries = agent
       .snapshot()

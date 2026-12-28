@@ -301,8 +301,8 @@ function ModelPickerItem({
     <CommandItem
       aria-checked={selected}
       aria-describedby={shown ? detailsId : undefined}
-      onSelect={(event) => {
-        const result = onSelect?.(event);
+      onSelect={(event, details) => {
+        const result = onSelect?.(event, details);
         // Lands before close(); see useSkipMotion in motion.tsx.
         flushSync(() => {
           setPicked(true);

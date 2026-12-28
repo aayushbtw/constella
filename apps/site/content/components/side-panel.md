@@ -64,7 +64,7 @@ Put a `SidePanelSlot` after the whole page, header included, in a flex row, with
 
 The panel opens there, in the page's flow, so the content narrows beside it instead of being covered. It's a non-modal dialog: the content stays usable, Close shuts it, and so does Escape while focus is in the panel.
 
-To open one panel from many rows, give each row a `SidePanelTrigger` with the same `controller` and its own `payload`. The content reads the payload from its state, and a press on another row swaps it in while the panel stays open. The row that opened it carries `data-open`, and focus goes back to it on Close. A panel with several triggers has no name while it's closed, so the demo keeps its content mounted with an `aria-label`, which names it for an agent until a title does.
+To open one panel from many rows, give each row a `SidePanelTrigger` with the same `controller` and its own `payload`. The content reads the payload from its state, and a press on another row swaps it in while the panel stays open. The row that opened it carries `data-open`, and focus goes back to it on Close. A panel with several triggers has no name while it's closed, so the demo keeps its content mounted with an `aria-label`. A screen reader then reads that label over its title, open or closed; an agent reads the title once it opens.
 
 The header is one row, so a `SidePanelDescription` goes first in the body. It names the panel's description for screen readers, as a dialog's does.
 

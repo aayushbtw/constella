@@ -6,14 +6,14 @@ allowBuilds:
   sharp: true
   workerd: true
 catalog:
-  "@ui-sdk/core": 0.1.0-beta.24
-  "@ui-sdk/react": 0.1.0-beta.24
+  "@ui-sdk/core": 0.1.0-beta.26
+  "@ui-sdk/react": 0.1.0-beta.26
   vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
   vite-plus: 1.12.0
   vitest: 5.1.2
 minimumReleaseAgeExclude:
-  - "@ui-sdk/core@0.1.0-beta.24"
-  - "@ui-sdk/react@0.1.0-beta.24"
+  - "@ui-sdk/core@0.1.0-beta.26"
+  - "@ui-sdk/react@0.1.0-beta.26"
   - "@voidzero-dev/vite-plus-core@8.4.5000"
   - "@voidzero-dev/vite-plus-darwin-arm64@1.12.0"
   - "@voidzero-dev/vite-plus-darwin-x64@1.12.0"

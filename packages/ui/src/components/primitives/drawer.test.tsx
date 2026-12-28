@@ -79,6 +79,7 @@ function giveTheSheetASize() {
       cancel: () => {},
       commitStyles: () => {},
       finished: Promise.resolve(),
+      pause: () => {},
       removeEventListener: () => {},
     }),
   });

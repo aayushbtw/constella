@@ -571,7 +571,9 @@ describe("prompt-input", () => {
 
   it.each([
     ["apple", "Meta+Enter"],
+    ["apple", "Control+Enter"],
     ["other", "Control+Enter"],
+    ["other", "Meta+Enter"],
   ] as const)(
     "on %s, %s with the list open neither picks nor submits",
     async (platform, keys) => {
@@ -590,9 +592,10 @@ describe("prompt-input", () => {
     }
   );
 
-  it("on other, Meta+Enter with the list open submits the draft without picking", async () => {
+  it("on other, Meta+Enter once Esc closes the list submits the draft", async () => {
     const onSubmit = renderComposer();
     await type("/tr");
+    await press("Escape");
     await press("Meta+Enter");
 
     expect(onSubmit.mock.calls).toStrictEqual([["/tr"]]);

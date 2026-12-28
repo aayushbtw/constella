@@ -34,7 +34,7 @@ function Row({ onPick }: { onPick?: OnPick }) {
 
 describe("suggestions", () => {
   // ui-sdk 0.1.0-beta.13 lists every scroll area unnamed and with no actions.
-  it("an agent finds every suggestion by name and picks each as the agent, and sees only the row's scroll area besides", async () => {
+  it("an agent finds every suggestion by name and picks each as the agent, and nothing unnamed besides", async () => {
     const onPick = vi.fn<OnPick>();
     render(<Row onPick={onPick} />);
 
@@ -47,7 +47,7 @@ describe("suggestions", () => {
       entries()
         .filter((entry) => entry.label === undefined)
         .map(({ actions, component }) => ({ actions, component }))
-    ).toStrictEqual([{ actions: [], component: "scroll-area" }]);
+    ).toStrictEqual([]);
 
     const result = await agent.act({
       steps: suggestions.map((suggestion) => ({

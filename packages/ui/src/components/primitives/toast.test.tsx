@@ -212,10 +212,11 @@ describe(toast, () => {
     expect(pressableRows()).toStrictEqual(["Third"]);
   });
 
-  it("an expanded stack makes every toast reachable", async () => {
+  it("a stack expanded by keyboard focus makes every toast reachable", async () => {
     stack();
 
     act(() => {
+      fireEvent.keyDown(document.body, { key: "Tab" });
       screen.getAllByRole("button", { name: "Close" })[0].focus();
     });
 

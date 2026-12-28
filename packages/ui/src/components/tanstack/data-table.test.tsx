@@ -98,7 +98,7 @@ function expectNamed(labels: string[]) {
     entries
       .filter((entry) => (entry.label ?? "") === "")
       .map(({ actions, component }) => ({ actions, component }))
-  ).toStrictEqual([{ actions: [], component: "scroll-area" }]);
+  ).toStrictEqual([]);
 
   const found = entries.map((entry) => entry.label);
 

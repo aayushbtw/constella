@@ -182,7 +182,7 @@ Name the textarea with `aria-label`, like the example's "Message". The agent set
 | `PromptInput` | Skips a submit while its `PromptInputSubmit` can't send, and records each prompt that goes through for its textarea's history |
 | `PromptInputTextarea` | Submits on Enter. ArrowUp and ArrowDown step through earlier prompts. Takes every Textarea prop but `controller`, which the history writes through |
 | `PromptInputCommand` | ui-sdk's [Trigger Menu](https://ui-sdk.dev/docs/react/components/trigger-menu) root. Takes `triggers`, and holds a visually hidden status that tells screen readers how many commands match |
-| `PromptInputCommandTextarea` | `PromptInputTextarea` as the trigger menu's field. While the list is open, the arrows move the highlight, Enter and Tab pick, and Esc closes the list and keeps the text. Only plain Enter picks. Enter sends, and so do Ctrl+Enter on a Mac and Meta+Enter elsewhere; other modified Enters do neither |
+| `PromptInputCommandTextarea` | `PromptInputTextarea` as the trigger menu's field. While the list is open, the arrows move the highlight, Enter and Tab pick, and Esc closes the list and keeps the text. Only plain Enter picks, and Ctrl+Enter and Meta+Enter do nothing. Once it's closed, Enter sends, and so do Ctrl+Enter on a Mac and Meta+Enter elsewhere; other modified Enters do neither |
 | `PromptInputCommandContent` | The popup on the composer, as wide as it, above it or below it when there's no room. Takes `side` (default `"top"`), `align` (default `"start"`) and `sideOffset` |
 | `PromptInputCommandList` | Trigger Menu's list, drawn as a Command list |
 | `PromptInputCommandItem` | A Command row. A pick runs its `onSelect`, then inserts what the trigger's `insert` returns, or `/`, its `label` and a space |

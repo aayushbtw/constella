@@ -51,7 +51,7 @@ plain text
 
 describe(Markdown, () => {
   // ui-sdk 0.1.0-beta.13 lists every scroll area unnamed and with no actions.
-  it("an agent finds Copy code by name and copies the block, and sees only the table's scroll area besides", async () => {
+  it("an agent finds Copy code by name and copies the block, and nothing unnamed besides", async () => {
     const writeText = stubClipboard();
     render(<Markdown>{answer}</Markdown>);
 
@@ -64,7 +64,7 @@ describe(Markdown, () => {
       entries()
         .filter((entry) => entry.label === undefined)
         .map(({ actions, component }) => ({ actions, component }))
-    ).toStrictEqual([{ actions: [], component: "scroll-area" }]);
+    ).toStrictEqual([]);
 
     const result = await agent.act({
       steps: [{ action: "press", ref: "Copy code" }],

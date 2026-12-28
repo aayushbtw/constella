@@ -148,17 +148,17 @@ describe("scroll-area", () => {
       entries
         .filter((entry) => entry.component !== "button")
         .map(({ actions, component }) => ({ actions, component }))
-    ).toStrictEqual([{ actions: [], component: "scroll-area" }]);
+    ).toStrictEqual([]);
   });
 
-  // ui-sdk 0.1.0-beta.13 lists every scroll area as a `scroll-area` entry with no actions, unnamed unless its root has an `aria-label`.
-  it("the only unnamed snapshot entry is the scroll area", () => {
+  it("an unnamed scroll area stays out of an agent's snapshot", () => {
     render(<SuggestionRow />);
 
     expect(
-      onPage()
-        .filter((entry) => entry.label === undefined)
-        .map(({ actions, component }) => ({ actions, component }))
-    ).toStrictEqual([{ actions: [], component: "scroll-area" }]);
+      onPage().filter(
+        (entry) =>
+          entry.label === undefined || entry.component === "scroll-area"
+      )
+    ).toStrictEqual([]);
   });
 });
