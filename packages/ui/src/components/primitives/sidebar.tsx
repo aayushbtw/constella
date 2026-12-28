@@ -1106,11 +1106,13 @@ function SidebarTrigger({
   const triggerSx = [name !== null && styles.triggerName(name), sx];
   const { rail, tooltipSide } = use(RailContext);
   const hint = useShortcutHint("mod+b");
+  const label = ariaLabel ?? "Toggle sidebar";
 
   if (inSheet) {
     return (
       <Button
-        aria-label={ariaLabel ?? "Close sidebar"}
+        aria-expanded={openMobile}
+        aria-label={label}
         data-slot="sidebar-trigger"
         onClick={(event, details) => {
           const result = onClick?.(event, details);
@@ -1127,8 +1129,6 @@ function SidebarTrigger({
       </Button>
     );
   }
-
-  const label = ariaLabel ?? "Toggle sidebar";
 
   return (
     <Tooltip type={kbd === undefined ? "label" : "description"}>
