@@ -1,4 +1,10 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { setPlatform } from "@ui-sdk/core/testing";
 import { createAgent } from "@ui-sdk/react/agent";
 import { useState } from "react";
@@ -423,6 +429,54 @@ describe("sidebar", () => {
       screen.findByRole("dialog", { name: "Sidebar" })
     ).resolves.toBeInstanceOf(Element);
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("on a narrow screen the trigger in the sheet keeps its name and closes the sheet", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      addEventListener: () => {},
+      matches: false,
+      media: query,
+      removeEventListener: () => {},
+    }));
+    render(
+      <SidebarProvider>
+        <Sidebar>
+          <SidebarContent>
+            <SidebarTrigger />
+            <SidebarTrigger aria-label="Hide menu" />
+          </SidebarContent>
+        </Sidebar>
+        <main>
+          <SidebarTrigger />
+        </main>
+      </SidebarProvider>
+    );
+
+    const pageTrigger = await screen.findByRole("button", {
+      expanded: false,
+      name: "Toggle sidebar",
+    });
+
+    fireEvent.click(pageTrigger);
+
+    const sheet = within(
+      await screen.findByRole("dialog", { name: "Sidebar" })
+    );
+
+    expect(sheet.queryByRole("button", { name: "Close sidebar" })).toBeNull();
+    expect(
+      sheet.getByRole("button", { expanded: true, name: "Hide menu" })
+    ).toBeInstanceOf(Element);
+
+    fireEvent.click(
+      sheet.getByRole("button", { expanded: true, name: "Toggle sidebar" })
+    );
+
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog", { name: "Sidebar" })).toBeNull();
+    });
+
+    expect(pageTrigger.getAttribute("aria-expanded")).toBe("false");
   });
 
   it("a row that opens a collapsible sub-menu is expanded, and an agent closes it", async () => {
