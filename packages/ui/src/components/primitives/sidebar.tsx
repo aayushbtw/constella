@@ -1447,6 +1447,7 @@ function SidebarMenuButton({
   withEnd?: boolean;
 }) {
   const { rail, tooltipSide } = use(RailContext);
+  const row = useRef<HTMLButtonElement>(null);
 
   const own = mergeProps(
     {
@@ -1474,19 +1475,15 @@ function SidebarMenuButton({
 
   return (
     <Tooltip
-      onOpenChange={(open, { cancel, event }) => {
-        const row =
-          event?.target instanceof Element
-            ? event.target.closest("[data-sidebar-menu-button]")
-            : undefined;
-
-        if (open && !rail && row?.querySelector("[data-truncated]") === null) {
+      onOpenChange={(open, { cancel }) => {
+        if (open && !rail && !row.current?.querySelector("[data-truncated]")) {
           cancel();
         }
       }}
       type="label"
     >
       <TooltipTrigger
+        ref={row}
         // A link row must not get `type`, and a button row gets it from SidebarButton.
         render={({ type: _type, ...trigger }) => (
           <SidebarButton

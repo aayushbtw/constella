@@ -1,4 +1,5 @@
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -40,6 +41,7 @@ import {
   SidebarMenuAction,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuLabel,
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
@@ -147,6 +149,27 @@ function ShortcutApp({ dialog }: { dialog: boolean }) {
   );
 }
 
+function TooltipRow() {
+  return (
+    <SidebarProvider defaultOpen={false}>
+      <Sidebar collapsible="icon">
+        <SidebarContent>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton tooltip="Inbox">
+                <SidebarMenuLabel>Inbox</SidebarMenuLabel>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarContent>
+      </Sidebar>
+      <main>
+        <SidebarTrigger />
+      </main>
+    </SidebarProvider>
+  );
+}
+
 const collapsed = () =>
   document.querySelector<HTMLElement>("[data-slot='sidebar']")?.dataset
     .collapsible === "icon";
@@ -162,6 +185,7 @@ describe("sidebar", () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
@@ -530,6 +554,54 @@ describe("sidebar", () => {
     expect(screen.queryByRole("button", { name: "Installation" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Theming" })).toBeNull();
   });
+
+  it.each([
+    { label: "fits", rail: false, scrollWidth: 100, shows: false },
+    { label: "is cut off", rail: false, scrollWidth: 200, shows: true },
+    { label: "fits", rail: true, scrollWidth: 100, shows: true },
+  ])(
+    "opened by an agent, a row whose label $label shows its tooltip: $shows (rail: $rail)",
+    async ({ rail, scrollWidth, shows }) => {
+      vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(100);
+      vi.spyOn(Element.prototype, "scrollWidth", "get").mockReturnValue(
+        scrollWidth
+      );
+      render(<TooltipRow />);
+
+      const inbox = await screen.findByRole("button", { name: "Inbox" });
+
+      // A closed tooltip isn't in the snapshot, so its ref is read while the rail shows it.
+      fireEvent.pointerEnter(inbox, { pointerType: "mouse" });
+      fireEvent.pointerMove(inbox, { pointerType: "mouse" });
+      await screen.findByRole("tooltip");
+
+      const tooltip = entries().find((entry) => entry.component === "tooltip");
+
+      expect(tooltip, "the open tooltip has no entry").toBeDefined();
+
+      fireEvent.keyDown(document.body, { key: "Escape" });
+      await waitFor(() => {
+        expect(screen.queryByRole("tooltip")).toBeNull();
+      });
+
+      if (!rail) {
+        fireEvent.click(screen.getByRole("button", { name: "Toggle sidebar" }));
+      }
+
+      expect(collapsed()).toBe(rail);
+      expect(inbox.querySelector("[data-truncated]") !== null).toBe(
+        !rail && scrollWidth > 100
+      );
+
+      await act(async () => {
+        await agent.act({
+          steps: [{ action: "setOpen", args: [true], ref: tooltip?.ref ?? "" }],
+        });
+      });
+
+      expect(screen.queryByRole("tooltip") !== null).toBe(shows);
+    }
+  );
 
   it("a row a menu trigger renders keeps its row attribute", async () => {
     render(
